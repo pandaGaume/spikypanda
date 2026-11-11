@@ -12,6 +12,31 @@ Le projet est positionné comme **plateforme de recherche ouverte** (open source
 
 Construit au-dessus de l'écosystème SpikyPanda + CyanMycelium, HELIOS sert simultanément trois usages : véhicule de recherche académique (cyber-physical systems, control, space architecture), démonstrateur technologique (VR/AR pour pitches industriels et institutionnels), et préfiguration d'un système opérationnel déployable sur matériel embarqué qualifié vol.
 
+Cette fiche décrit la conception, et la rédige au présent. Ce qui est effectivement implémenté est listé dans la section suivante.
+
+---
+
+## État d'avancement (11 novembre 2026)
+
+Trois statuts sont utilisés. **Spécifié** : décrit dans un document, pas de code. **Implémenté** : le code existe dans un dépôt. **Démontré** : exécuté sur du matériel réel, avec un enregistrement conservé.
+
+| Élément de cette fiche | Statut | Précision |
+|---|---|---|
+| Procédé CO2 vers CH4 (section 1) : électrolyseur, capture, compresseur, mélangeur, réacteur de Sabatier, condenseur, séparation, purification | Spécifié | Le plugin `@spiky-panda/plugin-helios` est volontairement vide en V0.1 ; ces nœuds y sont prévus pour la V0.2. |
+| Variante ISRU (section 2) | Spécifié | |
+| Framework ISimGraph v2 (section 3) | Spécifié, en partie implémenté | Solveur Cash-Karp à pas adaptatif implémenté, ordre mesuré 5,02 pour un ordre théorique de 5 (`report/phase7/phase7-solver-certification.md`). Les solveurs raides et DAE ne sont pas commencés. |
+| Outils spectraux (section 4) | Spécifié | |
+| Les 28 agents du manifest (section 5) | Spécifié | Les primitives génériques dont ils ont besoin existent comme nœuds : moniteur de conservation, bus d'alertes, arbitre, arrêt d'urgence, instantané et restauration (`packages/dev/plugins/logic`, `packages/dev/plugins/control`). |
+| Runtime SpikyPanda (section 6) | Implémenté | Nœuds de support vie avec tests : équipage, épurateur de CO2, air de cabine, atmosphère, échanges entre volumes (`packages/dev/plugins/physics`). |
+| Runtime CyanMycelium sur microcontrôleur (section 6) | Implémenté, mesuré sur carte ESP32-S3 | Aucun agent HELIOS n'y est déployé. |
+| Plugin Unreal (section 6) | Spécifié | La structure du plugin est posée dans CyanMycelium ; il n'est pas fonctionnel. |
+| Couche VR/AR (section 7) | Spécifié | |
+| Direction de scénario par modèle de langage (section 8) | Spécifié | Le principe qu'elle suppose, un modèle de langage qui n'agit qu'à travers une surface MCP qui valide chaque action, est démontré dans un autre rôle (voir ci-dessous). |
+
+**Ce qui a été démontré, hors de HELIOS.** La démonstration publique [`co2-scrubber-governed-agent`](https://github.com/pandaGaume/co2-scrubber-governed-agent) applique l'architecture en cinq niveaux de cette fiche à un équipement du même domaine : l'épurateur de CO2 d'un habitat lunaire. Un modèle de langage y supervise une mise en service. Il fait rédiger une procédure d'essai, la fait approuver par un responsable scientifique puis autoriser par un commandant, et l'exécute à travers un serveur d'autorisation. La carte ESP32-S3 revalide chaque commande et refuse ce qui sort de son enveloppe. Le moteur, la turbine et la carte sont réels ; l'atmosphère de la cabine est simulée. Une mise en service complète a été enregistrée le 27 octobre 2026 : 8 paliers de vitesse observés sur la carte, deux décisions humaines enregistrées avant l'exécution, un dossier vérifiable hors ligne. C'est une exécution de référence, pas une statistique de fiabilité.
+
+Cette démonstration ne contient ni le réacteur de Sabatier, ni les 28 agents, ni la direction de scénario. Elle porte sur la propriété d'inversion décrite plus bas : le niveau qui raisonne le mieux a le moins d'autorité sur la machine.
+
 ---
 
 ## Contexte et motivation
@@ -227,13 +252,15 @@ HELIOS définit **28 agents autonomes** distribués sur les équipements du PFD 
 
 **Runtime 1 : SpikyPanda** (TypeScript + WebGPU). Environnement de design et d'entraînement. Pas de contraintes de footprint. Contient l'intégralité du framework (simulation, training, diagnostic spectral, génération artifacts).
 
-**Runtime 2 : CyanMycelium MCU** (C++14 portable). Cible matérielle physique. Inférence ONNX quantisée int8, footprint typique 50-300 KB par MCU pour l'ensemble des agents d'un équipement. Cibles défauts : STM32H7, ESP32-S3. **Code portable HPSC-ready** : aucun intrinsic spécifique, aucune dépendance OS, prêt pour migration RISC-V multicore avec accélérateur ML quand HPSC devient accessible (production silicon 2026-2027).
+**Runtime 2 : CyanMycelium MCU** (C++17 portable). Cible matérielle physique. Inférence ONNX quantisée int8. Le runtime mesuré sur ESP32-S3 occupe entre 143 et 222 ko selon la configuration, hors modèles. Cible mesurée sur carte : ESP32-S3. Le STM32H7 est visé ; aucun portage n'existe à ce jour. **Code portable HPSC-ready** : aucun intrinsic spécifique, aucune dépendance OS, prêt pour migration RISC-V multicore avec accélérateur ML quand HPSC devient accessible (production silicon 2026-2027).
 
-**Runtime 3 : CyanMycelium Unreal plugin** (C++ + Blueprint). Cible démonstrative et étude utilisateur. Plugin Unreal Engine 5 hébergeant CyanMycelium et un SimGraph C++ minimal. **Surface Blueprint riche** : chaque type d'agent, port, alerte, scénario est exposé comme nœud Blueprint utilisable sans écrire de C++. Ce choix est dimensionnant pour l'accessibilité de la plateforme aux contributeurs non-C++.
+**Runtime 3 : CyanMycelium Unreal plugin** (C++ + Blueprint). Cible démonstrative et étude utilisateur. Plugin Unreal Engine 5 hébergeant CyanMycelium et un SimGraph C++ minimal. **Surface Blueprint riche** : chaque type d'agent, port, alerte, scénario est exposé comme nœud Blueprint utilisable sans écrire de C++. Ce choix est dimensionnant pour l'accessibilité de la plateforme aux contributeurs non-C++. État au 11 novembre 2026 : la structure du plugin est posée dans CyanMycelium, il n'est pas fonctionnel, et la surface Blueprint décrite ici reste à construire.
 
 **Format portable** : un seul manifest JSON consommé identiquement par les trois runtimes. SpikyPanda l'utilise pour la simulation, MCU pour le pilotage matériel, Unreal pour le digital twin. Pas de divergence possible entre simulation et déploiement.
 
 **Bus de télémétrie** : MQTT par défaut. Les runtimes déployés remontent observations capteurs, sorties agents et métriques de performance vers SpikyPanda pour monitoring, replay, et déclenchement de retraining quand drift détecté.
+
+**Liaison entre agents et équipements** : depuis l'automne 2026, la voie construite pour les commandes et les états est un serveur d'autorisation MCP (`@cyanmycelium/mcp-broker`). Une carte s'y publie elle-même par un client C99 embarqué, et chaque appel y est autorisé selon trois critères : qui appelle, quel outil, sur quelle ressource. Chaque appel est journalisé. Le MQTT reste le bus de télémétrie prévu.
 
 ### 7. Couche expérience VR/AR
 
@@ -276,7 +303,7 @@ Un exemple concret. Briefing en début de session : « mois 8 d'une mission luna
 
 Trois rôles légitimes pour le LLM dans HELIOS : la direction de scénario en simulation d'entraînement (le cœur de l'usage, décrit ici), l'évaluation post-session et le debrief, et l'assistance à la conception en amont (exploration de variantes, screening rapide avant validation par solveur de référence). Le LLM n'intervient pas dans la boucle de contrôle des agents safety, pas dans l'intégration physique du SimGraph, et pas dans la fermeture en temps réel d'une action sur un actuateur d'un système déployé.
 
-Sur le déploiement du LLM lui-même. En phase initiale et pour les études universitaires, l'inférence se fait via API cloud (Claude ou GPT). La latence d'une seconde reste acceptable pour de la direction de scénario, et la qualité de raisonnement disponible en cloud reste supérieure aux modèles locaux quantisés. Pour un usage opérationnel à terme (simulateurs isolés, éventuellement en orbite), le portage vers un modèle local quantisé (Llama 3.x ou équivalent) est prévu. L'interface entre HELIOS et le LLM est abstraite derrière un provider, donc le basculement reste transparent côté code applicatif.
+Sur le déploiement du LLM lui-même. En phase initiale et pour les études universitaires, l'inférence se fait via API cloud (Claude ou GPT). La latence d'une seconde reste acceptable pour de la direction de scénario, et la qualité de raisonnement disponible en cloud reste supérieure aux modèles locaux quantisés. Pour un usage opérationnel à terme (simulateurs isolés, éventuellement en orbite), le portage vers un modèle local quantisé (Llama 3.x ou équivalent) est prévu. L'interface entre HELIOS et le LLM est abstraite derrière un provider, donc le basculement reste transparent côté code applicatif. Cette abstraction a été éprouvée dans la démonstration `co2-scrubber-governed-agent` : le fournisseur du modèle y est un fichier de configuration, et la même démonstration a tourné avec Claude et avec NVIDIA Nemotron.
 
 Une limite à connaître. La qualité du scenario director dépend largement de la bibliothèque de scénarios fournie comme exemples au LLM. Sans un effort initial sérieux (10 à 20 scénarios narratifs détaillés avec annotations pédagogiques explicites), le LLM tend à générer des variantes superficielles ou physiquement implausibles. Cet effort de seed est probablement le plus gros risque de la feature, plus que la latence ou le coût d'inférence.
 
@@ -322,6 +349,8 @@ Le développement complet de ce cadre, sa filiation théorique, son lien avec la
 
 Cette double décision (open source + non-ITAR) maximise l'impact scientifique et le potentiel de collaboration, tout en simplifiant les questions de gouvernance et d'IP.
 
+**Précision sur les licences (11 novembre 2026).** La décision ci-dessus vaut pour HELIOS lui-même. Les briques dont il dépend ont chacune leur licence. SpikyPanda (les paquets `@spiky-panda`, dont le plugin HELIOS) est sous Business Source License 1.1 depuis le 20 septembre 2026 : elle autorise l'évaluation, la recherche et l'enseignement, demande une licence commerciale pour un autre usage en production, et devient Apache 2.0 le 16 septembre 2030. CyanMycelium est sous licence MIT d'après son README. Le serveur d'autorisation MCP, sa bibliothèque et la démonstration de l'épurateur sont sous Apache 2.0.
+
 ### Compatibilité programmes de recherche spatiale
 
 L'architecture vise une compatibilité native avec les programmes publics suivants, sans contractualisation initiale (compatibilités de design, pas engagements) :
@@ -339,10 +368,11 @@ L'architecture vise une compatibilité native avec les programmes publics suivan
 | Couche | Technologie |
 |---|---|
 | Frontend design | TypeScript, WebGPU (SpikyPanda) |
-| Runtime kernel | C++14 portable (CyanMycelium) |
+| Runtime kernel | C++17 portable (CyanMycelium) |
 | Modèles ML | ONNX (quantisation int8 pour MCU) |
 | Format manifest | JSON |
-| MCU cible | STM32H7, ESP32-S3 (HPSC compatible) |
+| MCU cible | ESP32-S3 (mesuré sur carte), STM32H7 (visé), compatibilité HPSC recherchée |
+| Liaison agents et équipements | MCP par serveur d'autorisation (`@cyanmycelium/mcp-broker`), client C99 embarqué |
 | Visualisation 3D | Unreal Engine 5 + Blueprint |
 | VR | Meta Quest 3 (phase 1) |
 | AR | Apple Vision Pro (phase 2) |
@@ -423,7 +453,12 @@ Documents HELIOS, dans ce répertoire :
 - [`embodied-ai-architecture.fr.md`](embodied-ai-architecture.fr.md) : cadre conceptuel de l'architecture d'IA incarnée multi-niveau.
 - [`isimgraph-v2-notes.fr.md`](isimgraph-v2-notes.fr.md) : design détaillé du framework ISimGraph v2, stratégie solveur, outils spectraux, glossaire multi-niveau de tous les acronymes utilisés.
 - [`agent-manifest-v1.fr.md`](agent-manifest-v1.fr.md) : spec complète des 28 agents (inputs, outputs, role par agent, criticité par nœud).
+- [`sim-framework-api-v2.draft.fr.md`](sim-framework-api-v2.draft.fr.md) : second jet de l'API du framework de simulation, dont dépendent les nœuds de procédé à venir.
 - [`website-brief.fr.md`](website-brief.fr.md), [`website-copy.fr-en.md`](website-copy.fr-en.md), [`website-visuals-specs.fr.md`](website-visuals-specs.fr.md) : matériaux de production du site web.
+
+Démonstration voisine, dans un dépôt distinct :
+
+- [`co2-scrubber-governed-agent`](https://github.com/pandaGaume/co2-scrubber-governed-agent) : l'architecture en cinq niveaux appliquée à un épurateur de CO2 réel, avec son dossier de preuve du 27 octobre 2026.
 
 Documents de contexte dans le repo SpikyPanda (dépendances externes, hors de ce répertoire autonome) :
 
