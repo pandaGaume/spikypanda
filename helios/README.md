@@ -30,6 +30,7 @@ Cette démonstration n'est pas HELIOS : elle ne contient ni le réacteur de Saba
 ```
 helios/
 ├── README.md                        ce fichier
+├── helios-brief.fr.md               brief : spécifications fonctionnelles et techniques, état à jour
 ├── project-overview.fr.md           fiche projet complète
 ├── embodied-ai-architecture.fr.md   cadre conceptuel IA incarnée multi-niveau
 ├── isimgraph-v2-notes.fr.md         design du framework de simulation
@@ -42,14 +43,18 @@ helios/
 ├── website-visuals-specs.fr.md      specs des visuels du site
 ├── figures/
 │   ├── pfd.png                          schéma du procédé (PFD)
-│   ├── lunar-base-overview.webp         vue d'ensemble d'une base lunaire (illustration)
-│   └── shackleton-base-phase-1.fr.webp  la même base, annotée en français (illustration)
+│   ├── lunar-base-overview.webp                  vue d'ensemble d'une base lunaire (illustration)
+│   ├── shackleton-base-phase-1.fr.webp           la même base, annotée en français (illustration)
+│   ├── helios-closed-loop-overview.fr.webp       HELIOS : la base, la boucle fermée et des chiffres cibles (illustration)
+│   └── helios-autonomous-habitat-status.fr.webp  HELIOS : la boucle CO2 vers CH4, 13 équipements, 28 agents, statut au 11 novembre 2026 (illustration)
 └── private/                         documents de travail
 ```
 
-Les deux vues de la base lunaire sont des images de synthèse, faites pour la présentation. Elles ne représentent ni une installation existante ni une télémétrie, et les valeurs qu'elles affichent (visibilité solaire, échelle) sont indicatives.
+Les quatre vues de la base lunaire sont des images de synthèse, faites pour la présentation. Elles ne représentent ni une installation existante ni une télémétrie. Les valeurs qu'elles affichent (puissance installée, taux de recyclage, productions journalières, visibilité solaire, échelle) sont des cibles ou des ordres de grandeur, pas des résultats : l'état réel du projet est celui de `helios-brief.fr.md`.
 
 ## Documents et ordre de lecture
+
+Pour savoir où en est HELIOS et comment il se construit aujourd'hui, commencer par **`helios-brief.fr.md`** : ce que HELIOS doit faire, fonction par fonction, avec le statut de chacune ; l'état de chaque équipement ; ce que les travaux de 2026 changent dans la conception ; la feuille de route révisée.
 
 Pour découvrir le projet, lire dans cet ordre :
 
