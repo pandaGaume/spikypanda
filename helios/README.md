@@ -41,9 +41,13 @@ helios/
 ├── website-copy.fr-en.md            contenu rédigé du site (FR/EN)
 ├── website-visuals-specs.fr.md      specs des visuels du site
 ├── figures/
-│   └── pfd.png                      schéma du procédé (PFD)
+│   ├── pfd.png                          schéma du procédé (PFD)
+│   ├── lunar-base-overview.webp         vue d'ensemble d'une base lunaire (illustration)
+│   └── shackleton-base-phase-1.fr.webp  la même base, annotée en français (illustration)
 └── private/                         documents de travail
 ```
+
+Les deux vues de la base lunaire sont des images de synthèse, faites pour la présentation. Elles ne représentent ni une installation existante ni une télémétrie, et les valeurs qu'elles affichent (visibilité solaire, échelle) sont indicatives.
 
 ## Documents et ordre de lecture
 
