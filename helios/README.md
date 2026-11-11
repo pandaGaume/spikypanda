@@ -47,8 +47,15 @@ helios/
 │   ├── shackleton-base-phase-1.fr.webp           la même base, annotée en français (illustration)
 │   ├── helios-closed-loop-overview.fr.webp       HELIOS : la base, la boucle fermée et des chiffres cibles (illustration)
 │   └── helios-autonomous-habitat-status.fr.webp  HELIOS : la boucle CO2 vers CH4, 13 équipements, 28 agents, statut au 11 novembre 2026 (illustration)
+├── 3d/
+│   ├── build_helios_base.py             script Blender qui construit la base, en deux niveaux de détail
+│   ├── helios-base-low.png              rendu de la version low poly
+│   ├── helios-base-high.png             rendu de la version affinée
+│   └── helios-base-*-eclss.png          vues rapprochées de la plateforme ECLSS
 └── private/                         documents de travail
 ```
+
+Le dossier `3d/` contient un modèle de la base construit entièrement par script dans Blender, à partir de l'illustration `helios-autonomous-habitat-status.fr.webp`. Les dimensions sont lues sur l'image, pas tirées d'un plan, et le détail des équipements est plausible, pas dimensionné. Les fichiers `.blend` ne sont pas versionnés : le script les reconstruit (`blender --python build_helios_base.py -- low` ou `-- high`).
 
 Les quatre vues de la base lunaire sont des images de synthèse, faites pour la présentation. Elles ne représentent ni une installation existante ni une télémétrie. Les valeurs qu'elles affichent (puissance installée, taux de recyclage, productions journalières, visibilité solaire, échelle) sont des cibles ou des ordres de grandeur, pas des résultats : l'état réel du projet est celui de `helios-brief.fr.md`.
 
