@@ -27,6 +27,12 @@
         small: { width: 32, height: 32, maxDisparity: 16, outW: 28, outH: 28 },
     };
 
+    function updateModelParameterCount() {
+        spSetModelParameterCount(spCountStereoPresetParameters(document.getElementById("preset").value));
+    }
+    document.getElementById("preset").addEventListener("change", updateModelParameterCount);
+    updateModelParameterCount();
+
     function log(msg) {
         logEl.textContent += msg + "\n";
         logEl.scrollTop = logEl.scrollHeight;
@@ -360,6 +366,7 @@
 
         try {
             stereoGraph = S.buildStereoFromPreset(presetValue);
+            spSetModelParameterCount(spCountGraphParameters(stereoGraph));
         } catch (e) {
             log("ERROR building model: " + e.message);
             setStatus("Build failed.");

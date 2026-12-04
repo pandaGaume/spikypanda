@@ -16,7 +16,6 @@ import type {
     ISession,
     SchedulingMode,
 } from "./execution.interfaces";
-import { Scheduler } from "./execution.scheduler";
 import { Session } from "./execution.session";
 
 /**
@@ -600,7 +599,7 @@ export class RuntimeGraph<N extends IRuntimeNode = IRuntimeNode, L extends IChan
 
     public async runAsync(t: number, session?: ISession): Promise<void> {
         const target = session ?? this._ensureDefaultSession();
-        await Scheduler.RunStaticAsync(target, t);
+        await target.runAsync(t);
     }
 
     /**

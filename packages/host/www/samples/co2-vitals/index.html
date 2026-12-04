@@ -17,7 +17,7 @@
                     <a href="../../index.html">Home</a>
                     <a href="../co2-mpc/">Sample 1 (CO2)</a>
                     <a href="../kws/">KWS</a>
-                    <a href="../motor/">Motor</a>
+                    <a href="../motor/vibration/">Motor</a>
                 </div>
             </nav>
             <h1>CO2 Control: Human Impact</h1>
@@ -35,7 +35,7 @@
                 <p>A chemical scrubber can remove CO2, but it draws power. Solar input varies, batteries have to survive the 14-day lunar night, and no one is going to help from outside. Earth is 2.5 seconds of round-trip latency away; in an emergency that is too long. A small controller, on a chip inside the habitat, has to decide by itself when to turn the scrubber on, at what power, and for how long.</p>
                 <p>The simulator gives you three scrubber states and three controllers. Pick any combination, press Start, watch the cabin dynamics unfold for as long as you want. Switch controller or scrubber state and the previous run stays on the right for comparison.</p>
                 <p><strong>Scrubber states.</strong> <em>Oversized</em> is a brand-new, over-dimensioned unit (anything works here). <em>Normal</em> is the nominal end-of-life regime. <em>Degraded</em> is a partially clogged or tired unit where max capacity barely covers three crew at rest. <em>Minimal</em> is the failure mode: the scrubber can only sustain one or two crew. Three is unsustainable; the habitat will have to lose someone.</p>
-                <p><strong>Controllers.</strong> <em>Predictive (AI)</em> runs a tiny world model (a 401-parameter neural net, about 2.2 KB of ONNX) plus a planner: at every step it rolls out the next 30 simulated minutes against several candidate action sequences and picks the one with the lowest cost. <em>Reactive threshold</em> is a bang-bang controller: above 3500 ppm turn scrubber high, below 2500 turn it off. Simple, effective, no anticipation. <em>No control</em> leaves the scrubber off; included so you can see how fast CO2 climbs with nothing to remove it.</p>
+                <p><strong>Controllers.</strong> <em>Predictive (AI)</em> runs a tiny world model (a neural net whose parameter count is shown beside the simulation controls, about 2.2 KB of ONNX) plus a planner: at every step it rolls out the next 30 simulated minutes against several candidate action sequences and picks the one with the lowest cost. <em>Reactive threshold</em> is a bang-bang controller: above 3500 ppm turn scrubber high, below 2500 turn it off. Simple, effective, no anticipation. <em>No control</em> leaves the scrubber off; included so you can see how fast CO2 climbs with nothing to remove it.</p>
                 <p>The whole decision loop runs entirely in your browser on the same SpikyPanda runtime that runs on an ESP32 class microcontroller, under 2 ms per step. No cloud, no GPU, no network.</p>
             </div>
         </div>
@@ -102,6 +102,8 @@
                     No control
                 </label>
             </div>
+
+            <p class="metrics-help" style="margin-top:10px;">Model parameters (weights + biases): <strong id="modelParameterCount" aria-live="polite">Loading model...</strong></p>
 
             <canvas class="co2-chart" id="chart-co2"></canvas>
             <canvas class="co2-chart crew-chart" id="chart-crew"></canvas>

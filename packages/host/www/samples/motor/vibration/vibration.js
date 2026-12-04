@@ -25,6 +25,18 @@
     const AXIS_COLORS = ["#ff4444", "#44ff44", "#4488ff"];
     const AXIS_NAMES = ["X", "Y", "Z"];
 
+    function updateModelParameterCount() {
+        spSetModelParameterCount(spCountRnnParameters(
+            3,
+            Number(document.getElementById("hiddenSize").value),
+            NUM_CLASSES,
+            document.getElementById("cellType").value
+        ));
+    }
+    document.getElementById("cellType").addEventListener("change", updateModelParameterCount);
+    document.getElementById("hiddenSize").addEventListener("change", updateModelParameterCount);
+    updateModelParameterCount();
+
     function log(msg) {
         logEl.textContent += msg + "\n";
         logEl.scrollTop = logEl.scrollHeight;
@@ -360,6 +372,7 @@
             drawSignal(trainData[0]);
         }
 
+        updateModelParameterCount();
         setStatus("Data ready. Click Train.");
         setProgress(0);
         btnLoad.disabled = false;
@@ -399,6 +412,7 @@
             return;
         }
 
+        spSetModelParameterCount(spCountGraphParameters(rnnGraph, "rnn"));
         log("RNN graph: " + rnnGraph.nodes.length + " neurons, " + rnnGraph.links.length + " synapses");
 
         runtime = new S.RnnInferenceRuntime(rnnGraph);

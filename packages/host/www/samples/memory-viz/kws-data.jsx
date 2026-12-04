@@ -97,7 +97,7 @@ let SRAM_TENSORS  = [];       // subset planned by the strategies (working set)
 let FLASH_TENSORS = [];       // constants/initializers, static, never recycled
 let FLASH_BYTES   = 0;        // sum of FLASH_TENSORS sizes (a single number)
 let ALLOCATIONS   = {};
-let FILE_META     = { name: "kws_conv_tiny.onnx", nodes: 0, tensors: 0 };
+let FILE_META     = { name: "kws_conv_tiny.onnx", nodes: 0, tensors: 0, parameterCount: 0 };
 
 // --- memory region classification -------------------------------------------
 // On ESP32, weights live in flash (read-only, slow); activations / inputs /
@@ -246,7 +246,7 @@ async function loadOnnxBytes(bytes, displayName) {
   // back to whatever the dummy infer reported.
   applyInitializerDtypes(graph, parsed);
 
-  return projectGraph(graph, bytes, displayName, C);
+  return projectGraph(graph, bytes, displayName, C, spCountOnnxParameters(parsed));
 }
 
 function applyInitializerDtypes(graph, parsed) {
@@ -329,7 +329,7 @@ async function loadKwsData() {
   return loadOnnxBytes(bytes, "kws_conv_tiny.onnx");
 }
 
-async function projectGraph(graph, bytes, displayName, C) {
+async function projectGraph(graph, bytes, displayName, C, parameterCount) {
   // schedule and extract lifetimes via the core module
   const scheduler        = new C.KahnFifoScheduler();
   const scheduledKernels = scheduler.linearize(graph);
@@ -415,6 +415,7 @@ async function projectGraph(graph, bytes, displayName, C) {
     name:    displayName || "model.onnx",
     nodes:   NODES.length,
     tensors: BASE_TENSORS.length,
+    parameterCount,
   };
 
   // re-publish so memory-viz.jsx + child components see the new data

@@ -5,26 +5,9 @@ import { IChannel, ILinkRef, ILinkState, INodeState, IRuntimeGraph, IRuntimeNode
 import { Scheduler } from "./execution.scheduler";
 import { StartNode } from "./start.node";
 import { StopNode } from "./stop.node";
+import { declaredPortFor } from "./execution.port-resolution";
 
 type DeclaredPort = { slot: string | number; gating?: boolean; kind?: "stream" | "signal" };
-
-/** A slot's family: `delta_CO2_3` and `delta_CO2_0` are one family, the variadic pool an editor grows by index. */
-const slotFamily = (slot: string | number): string => String(slot).replace(/_?\d+$/, "");
-
-/**
- * The declared input port a channel lands on: the one with the slot's
- * name, or, for a slot of a variadic pool the node declares by its first
- * index only (`delta_CO2_1` next to a declared `delta_CO2_0`), the one of
- * the same family. A channel into a pool keeps the pool's kind: a signal
- * pool does not gate, and does not turn into a stream nobody drains.
- */
-function declaredPortFor(declared: ReadonlyArray<DeclaredPort> | undefined, slot: string | number): DeclaredPort | undefined {
-    if (!declared) return undefined;
-    const exact = declared.find((p) => p.slot === slot);
-    if (exact) return exact;
-    const family = slotFamily(slot);
-    return declared.find((p) => typeof p.slot === "string" && slotFamily(p.slot) === family);
-}
 
 /**
  * Concrete ISession built on **per-node input buffers**.
@@ -188,6 +171,160 @@ export class Session implements ISession {
         this.reset();
     }
 
+    /**
+     * Reconcile a host-approved topology edit between traversals without
+     * resetting retained nodes, solver state, clocks, or unrelated buffers.
+     * Retained channels keep their identity; a replaced wire must be a new
+     * channel instance. Solver ownership remains the host's responsibility.
+     */
+    public reconcileTopology(nodes: ReadonlyArray<IRuntimeNode>, links: ReadonlyArray<IChannel>): void {
+        if (this.asyncRunning) throw new Error("This session already has an active async traversal");
+        const oldNodes = [...this.graph.nodes];
+        const oldLinks = [...this.graph.links] as IChannel[];
+        const nextNodes = [...nodes];
+        const nextLinks = [...links];
+        const nextNodeSet = new Set(nextNodes);
+        const nextLinkIndices = new Map(nextLinks.map((link, index) => [link, index]));
+        const oldStates = new Map(oldNodes.map((node, index) => [node, this.nodeStates[index]]));
+        const addedNodes: IRuntimeNode[] = [];
+        const nextStates = nextNodes.map((node) => {
+            const retained = oldStates.get(node);
+            if (retained) return retained;
+            addedNodes.push(node);
+            const state: INodeState = node.createNodeState?.() ?? { linksReady: 0 };
+            state.inputBuffers ??= new Map();
+            state.inputCapacity ??= new Map();
+            return state;
+        });
+        const incomingSets = (channels: ReadonlyArray<IChannel>): Map<IRuntimeNode, Map<string | number, Set<IChannel>>> => {
+            const result = new Map<IRuntimeNode, Map<string | number, Set<IChannel>>>();
+            for (const link of channels) {
+                const destination = link.ofin as IRuntimeNode | null;
+                if (!destination) continue;
+                let slots = result.get(destination);
+                if (!slots) result.set(destination, slots = new Map());
+                const slot = inSlotOf(link);
+                let set = slots.get(slot);
+                if (!set) slots.set(slot, set = new Set());
+                set.add(link);
+            }
+            return result;
+        };
+        const previousIncoming = incomingSets(oldLinks);
+        const nextIncoming = incomingSets(nextLinks);
+        const previousQueue = [...this.queue];
+        const previousDeferred = [...this.deferred];
+        const previousPartitions = { inputs: this.graph.inputs, outputs: this.graph.outputs, hiddens: this.graph.hiddens };
+        const previousCaches = { required: this._required, signals: this._isSignalChannel, sources: this._isTrueSource, proxy: this._linkStatesProxy };
+        const previousIndices = new Map([...oldLinks, ...nextLinks].map(link => [link, (link as IChannel & { _idx?: number })._idx]));
+        const previousSolvers = [...this._solvers];
+        const snapshots = this.nodeStates.map(state => ({
+            state,
+            linksReady: state.linksReady,
+            buffers: [...(state.inputBuffers ?? [])].map(([slot, buffer]) => ({ slot, buffer, values: [...buffer] })),
+            signals: [...(state.inputSignals ?? [])],
+            capacities: [...(state.inputCapacity ?? [])],
+        }));
+        try {
+            for (let index = 0; index < nextNodes.length; index++) {
+                const node = nextNodes[index];
+                const state = nextStates[index];
+                const previousSlots = previousIncoming.get(node);
+                const nextSlots = nextIncoming.get(node);
+                const slots = new Set([...(previousSlots?.keys() ?? []), ...(nextSlots?.keys() ?? [])]);
+                for (const slot of slots) {
+                    const previous = previousSlots?.get(slot);
+                    const next = nextSlots?.get(slot);
+                    if (previous?.size === next?.size && previous && next && [...previous].every(link => next.has(link))) continue;
+                    state.inputBuffers?.delete(slot);
+                    state.inputSignals?.delete(slot);
+                }
+            }
+
+            const remapRef = (ref: ILinkRef): ILinkRef | undefined => {
+                const link = oldLinks[ref.linkIndex];
+                const index = nextLinkIndices.get(link);
+                if (index === undefined) return undefined;
+                return index === ref.linkIndex ? ref : { ...ref, linkIndex: index };
+            };
+            const queue: (ILinkRef | IRuntimeNode)[] = [];
+            for (const entry of this.queue) {
+                if ((entry as ILinkRef).kind === "linkRef") {
+                    const ref = remapRef(entry as ILinkRef);
+                    if (ref) queue.push(ref);
+                } else if (nextNodeSet.has(entry as IRuntimeNode)) queue.push(entry);
+            }
+            const deferred: ILinkRef[] = [];
+            for (const entry of this.deferred) {
+                const ref = remapRef(entry);
+                if (ref) deferred.push(ref);
+            }
+            this.queue.splice(0, this.queue.length, ...queue);
+            this.deferred.splice(0, this.deferred.length, ...deferred);
+            this.graph.nodes.splice(0, this.graph.nodes.length, ...nextNodes);
+            this.graph.links.splice(0, this.graph.links.length, ...nextLinks);
+            this.nodeStates.splice(0, this.nodeStates.length, ...nextStates);
+            for (const link of oldLinks) {
+                if (!nextLinkIndices.has(link)) delete (link as IChannel & { _idx?: number })._idx;
+            }
+            for (let index = 0; index < nextLinks.length; index++) {
+                (nextLinks[index] as IChannel & { _idx?: number })._idx = index;
+            }
+            const incomingNodes = new Set(nextLinks.map(link => link.ofin));
+            const outgoingNodes = new Set(nextLinks.map(link => link.oini));
+            this.graph.inputs = nextNodes.filter(node => !incomingNodes.has(node));
+            this.graph.outputs = nextNodes.filter(node => !outgoingNodes.has(node));
+            this.graph.hiddens = nextNodes.filter(node => incomingNodes.has(node) && outgoingNodes.has(node));
+            this._required = this._computeRequiredInputs();
+            this._populateSignalKinds();
+            this._populateTrueSourceFlags();
+            for (const state of nextStates) {
+                state.inputCapacity ??= new Map();
+                state.inputCapacity.clear();
+                state.linksReady = 0;
+                for (const [slot, buffer] of state.inputBuffers ?? []) {
+                    if (buffer.length > 0 && !isControlSlot(slot)) state.linksReady++;
+                }
+            }
+            this._populateCapacities();
+            this._linkStatesProxy = this._buildLinkStatesProxy();
+            for (const node of addedNodes) node.reset(this);
+        } catch (error) {
+            this.graph.nodes.splice(0, this.graph.nodes.length, ...oldNodes);
+            this.graph.links.splice(0, this.graph.links.length, ...oldLinks);
+            this.graph.inputs = previousPartitions.inputs;
+            this.graph.outputs = previousPartitions.outputs;
+            this.graph.hiddens = previousPartitions.hiddens;
+            this.nodeStates.splice(0, this.nodeStates.length, ...oldNodes.map(node => oldStates.get(node)!));
+            for (const snapshot of snapshots) {
+                const { state } = snapshot;
+                state.linksReady = snapshot.linksReady;
+                state.inputBuffers?.clear();
+                for (const { slot, buffer, values } of snapshot.buffers) {
+                    buffer.splice(0, buffer.length, ...values);
+                    state.inputBuffers?.set(slot, buffer);
+                }
+                state.inputSignals?.clear();
+                for (const [slot, value] of snapshot.signals) state.inputSignals?.set(slot, value);
+                state.inputCapacity?.clear();
+                for (const [slot, value] of snapshot.capacities) state.inputCapacity?.set(slot, value);
+            }
+            for (const [link, index] of previousIndices) {
+                const channel = link as IChannel & { _idx?: number };
+                if (index === undefined) delete channel._idx;
+                else channel._idx = index;
+            }
+            this.queue.splice(0, this.queue.length, ...previousQueue);
+            this.deferred.splice(0, this.deferred.length, ...previousDeferred);
+            this._solvers.splice(0, this._solvers.length, ...previousSolvers);
+            this._required = previousCaches.required;
+            this._isSignalChannel = previousCaches.signals;
+            this._isTrueSource = previousCaches.sources;
+            this._linkStatesProxy = previousCaches.proxy;
+            throw error;
+        }
+    }
+
     /** Read-only accessor used by the scheduler to decide seeding. */
     public isTrueSource(node: IRuntimeNode): boolean {
         const idx = (this.graph.nodes as ReadonlyArray<IRuntimeNode>).indexOf(node);
@@ -205,6 +342,13 @@ export class Session implements ISession {
 
     public setInput(channelIndex: number, value: unknown): void {
         this.publish(channelIndex, value);
+    }
+
+    private readonly workListeners = new Set<() => void>();
+
+    public onWorkAvailable(listener: () => void): () => void {
+        this.workListeners.add(listener);
+        return () => { this.workListeners.delete(listener); };
     }
 
     public getOutput(channelIndex: number): unknown {
@@ -250,6 +394,7 @@ export class Session implements ISession {
             return;
         }
         this.queue.push(ref);
+        for (const listener of this.workListeners) listener();
     }
 
     /**
@@ -373,7 +518,7 @@ export class Session implements ISession {
         }
     }
 
-    public run(t: number): void {
+    private prepareRun(t: number): void {
         // Advance the session clock BEFORE the scheduler drains, so any
         // deferred LinkRef whose `validAtTick` has come due is moved
         // back to the main queue and treated as a fresh publish for
@@ -435,6 +580,26 @@ export class Session implements ISession {
             this.deferred.length = writeIdx;
         }
 
+    }
+
+    public async runAsync(t: number): Promise<void> {
+        if (this.asyncRunning) throw new Error("This session already has an active async traversal");
+        this.asyncRunning = true;
+        try {
+            this.prepareRun(t);
+            if (this.graph.mode === "dynamic") await Scheduler.RunDynamicAsync(this, t);
+            else if (this.graph.mode === "static") await Scheduler.RunStaticAsync(this, t);
+            else throw new Error(`scheduler not implemented for mode "${this.graph.mode}"`);
+        } finally {
+            this.asyncRunning = false;
+        }
+    }
+
+    private asyncRunning = false;
+
+    public run(t: number): void {
+        if (this.asyncRunning) throw new Error("This session already has an active async traversal");
+        this.prepareRun(t);
         if (this.graph.mode === "dynamic") {
             Scheduler.RunDynamic(this, t);
             return;
@@ -505,6 +670,7 @@ export class Session implements ISession {
     }
 
     public reset(): void {
+        if (this.asyncRunning) throw new Error("This session already has an active async traversal");
         // Drop scheduler queue + deferred queue + every per-slot buffer,
         // and rewind the session clock so any node that re-seeds future
         // events at reset (FeedbackChannel) starts from a fresh epoch.
@@ -702,8 +868,8 @@ export class Session implements ISession {
      * Walk every source port declaration on each node and remember the
      * highest capacity advertised for the destination of each channel.
      * Falls back to 1 per slot when nothing is declared. Capacities are
-     * resolved once at construction; subsequent topology changes need
-     * the session to be rebuilt anyway.
+     * resolved at construction and rebuilt by reconcileTopology after
+     * a host-approved edit.
      */
     private _populateCapacities(): void {
         const links = this.graph.links as ReadonlyArray<IChannel>;

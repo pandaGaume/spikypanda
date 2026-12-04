@@ -1,6 +1,6 @@
-import { IOlink } from "../graph/graph.interfaces";
+import { IEnabled, IOlink } from "../graph/graph.interfaces";
 import { ApplyTo, isApplyToRelation } from "../graph/graph.olink";
-import { IChannel, IDeclaresPorts, IPortDescriptor, ISession, inSlotOf } from "../execution/execution.interfaces";
+import { IChannel, IConnectionEndpoint, IDeclaresPorts, IPortDescriptor, ISession, IValidatesConnections, inSlotOf } from "../execution/execution.interfaces";
 import type { ICartesian, ICartesian3 } from "../geometry/geometry.interfaces";
 import type { Nullable } from "../types";
 import { TransformNode } from "./transform.node";
@@ -32,6 +32,11 @@ import { TransformNode } from "./transform.node";
 export interface IFaultDescriptor {
     target: string;
     value: number;
+}
+
+/** Physical targets a descriptor-producing output can emit into a fault bank. */
+export interface IFaultDescriptorSource {
+    readonly faultOutputTargets: Readonly<Record<string, ReadonlyArray<string>>>;
 }
 
 /** Lightweight structural guard; matches duck-typed objects too. */
@@ -101,12 +106,12 @@ function isFaultSlot(slot: string): boolean {
  *
  * This is a CORE primitive (previously vendored inside the physics plugin).
  */
-export class FaultableNode extends TransformNode implements IDeclaresPorts {
+export class FaultableNode extends TransformNode implements IDeclaresPorts, IValidatesConnections {
     /** First variadic fault slot. The editor grows fault_1, fault_2, ... */
     public static readonly INPUT_FAULT_0 = "fault_0";
 
-    /** Reusable port block: spread into subclass inputPorts. */
-    public static readonly FAULT_INPUT_PORTS: ReadonlyArray<IPortDescriptor> = [{ slot: FaultableNode.INPUT_FAULT_0, optional: true, type: "any" }];
+    /** Reusable, non-gating fault bank. Silent sources must not stall the model's other inputs. */
+    public static readonly FAULT_INPUT_PORTS: ReadonlyArray<IPortDescriptor> = [{ slot: FaultableNode.INPUT_FAULT_0, optional: true, gating: false, type: "any" }];
 
     /** Aggregated transform + fault input ports. */
     public static readonly BASE_INPUT_PORTS: ReadonlyArray<IPortDescriptor> = [...TransformNode.TRANSFORM_INPUT_PORTS, ...FaultableNode.FAULT_INPUT_PORTS];
@@ -148,6 +153,26 @@ export class FaultableNode extends TransformNode implements IDeclaresPorts {
      */
     protected acceptsFault(_fault: IFault): boolean {
         return true;
+    }
+
+    /** Report only incompatibilities the model's existing fault filters establish. */
+    public validateInputConnection(source: IConnectionEndpoint, slot: string | number): string | undefined {
+        if (!isFaultSlot(String(slot))) return undefined;
+        const producer = source.node as Partial<IFaultDescriptorSource & IFault & IDeclaresPorts> | null | undefined;
+        if (!producer) return undefined;
+
+        const outputType = source.type ?? producer.outputPorts?.find((port) => port.slot === source.slot)?.type;
+        if (outputType === "fault" && typeof producer.applyTo === "function") {
+            return this.acceptsFault(producer as IFault)
+                ? undefined
+                : `Fault operator "${producer.faultType ?? String(source.slot)}" is not supported on input "${String(slot)}".`;
+        }
+
+        const targets = producer.faultOutputTargets?.[String(source.slot)];
+        if (!targets) return undefined;
+        const unsupported = [...new Set(targets)].filter((target) => !this.acceptFault({ target, value: 0 }));
+        if (unsupported.length === 0) return undefined;
+        return `Fault target ${unsupported.map((target) => `"${target}"`).join(", ")} from output "${String(source.slot)}" is not supported on input "${String(slot)}".`;
     }
 
     /**
@@ -221,7 +246,8 @@ export class FaultableNode extends TransformNode implements IDeclaresPorts {
                 },
             };
             for (const link of applyLinks) {
-                const fault = link.oini as unknown as Partial<IFault> | null;
+                const fault = link.oini as unknown as Partial<IFault & IEnabled> | null;
+                if ((link as Partial<IEnabled>).enabled === false || fault?.enabled === false) continue;
                 if (fault && typeof fault.applyTo === "function" && this.acceptsFault(fault as IFault)) {
                     (fault as IFault).applyTo(this, ctx);
                 }

@@ -13,6 +13,18 @@ interface IBinding {
     sub: { dispose(): void } | null;
 }
 
+function isReadOnlyProperty(target: unknown, key: string): boolean {
+    let owner = target;
+    while (owner !== null && (typeof owner === "object" || typeof owner === "function")) {
+        const descriptor = Object.getOwnPropertyDescriptor(owner, key);
+        if (descriptor) {
+            return "value" in descriptor ? descriptor.writable === false : typeof descriptor.set !== "function";
+        }
+        owner = Object.getPrototypeOf(owner);
+    }
+    return false;
+}
+
 /**
  * Design-time data propagation for a GraphViewer.
  *
@@ -26,8 +38,8 @@ interface IBinding {
  * Convention: slot names ARE property names. A node exposing an output
  * port "vec3" must also have a getter named "vec3" returning the slot's
  * value; a node receiving on input port "position" must have an
- * editable setter named "position". Mismatch yields silently no-op
- * bindings — diagnosable via `console.warn` traces on write failure.
+ * editable setter named "position". Read-only target properties are skipped;
+ * runtime channels deliver their inputs independently of editor bindings.
  *
  * Control-plane slots (those whose name starts with "_", e.g.
  * `_enable` / `_enabled`) are intentionally skipped: they are
@@ -104,6 +116,7 @@ export class LiveBinder implements IDisposable {
         const fromSlot = (conn.from as { name: string }).name;
         const toSlot = (conn.to as { name: string }).name;
         if (fromSlot.startsWith("_") || toSlot.startsWith("_")) return;
+        if (isReadOnlyProperty(toData, toSlot)) return;
 
         const write = (): void => {
             try {

@@ -4,6 +4,7 @@ import { GraphNode } from "../graph/graph.node";
 import { Nullable } from "../types";
 import { CONTROL_PORT_ENABLE, CONTROL_PORT_ENABLED, ENABLE_INPUT_PORT, ENABLED_OUTPUT_PORT, isControlSlot, publishControlOutput } from "./control-ports";
 import { IChannel, IDeclaresControlPorts, IPortDescriptor, IRuntimeNode, ISession, inSlotOf } from "./execution.interfaces";
+import { declaredPortFor } from "./execution.port-resolution";
 
 /** Shared frozen empty result so a slot miss in the routing cache costs
  *  no allocation. */
@@ -17,6 +18,7 @@ const EMPTY_CHANNELS: ReadonlyArray<IChannel> = Object.freeze([]);
  */
 export class RuntimeNode<B = unknown> extends GraphNode<B> implements IRuntimeNode<B>, IDeclaresControlPorts {
     @cloneable public enabled: boolean;
+    @cloneable public asyncMode: "blocking" | "concurrent" = "blocking";
 
     /**
      * Default to true: every plain RuntimeNode supports the enable
@@ -82,6 +84,10 @@ export class RuntimeNode<B = unknown> extends GraphNode<B> implements IRuntimeNo
                 continue;
             }
             if (!session.linkStates[idx].ready) {
+                // Non-gating inputs may be silent this tick. Use the same
+                // variadic-family resolution as the session's ready counter.
+                const ports = (this as unknown as { inputPorts?: ReadonlyArray<IPortDescriptor> }).inputPorts;
+                if (declaredPortFor(ports, inSlotOf(link))?.gating === false) continue;
                 return false;
             }
         }

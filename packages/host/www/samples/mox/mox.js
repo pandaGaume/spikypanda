@@ -166,6 +166,7 @@
     function updatePresetInfo() {
         const p = PRESETS[presetSel.value];
         if (p && presetInfo) presetInfo.innerHTML = p.description;
+        if (p) spSetModelParameterCount(spCountRnnParameters(p.inputSize, p.hiddenSize, NUM_CLASSES, p.cellType));
     }
     presetSel.addEventListener("change", updatePresetInfo);
     updatePresetInfo();
@@ -472,6 +473,7 @@
 
         if (trainData.length > 0) drawSignal(trainData[0]);
 
+        updatePresetInfo();
         setStatus("Data ready. Click Train.");
         setProgress(0);
         btnLoad.disabled = false;
@@ -515,6 +517,7 @@
             return;
         }
 
+        spSetModelParameterCount(spCountGraphParameters(rnnGraph, "rnn"));
         log("RNN graph: " + rnnGraph.nodes.length + " neurons, " + rnnGraph.links.length + " synapses");
 
         runtime = new S.RnnInferenceRuntime(rnnGraph);

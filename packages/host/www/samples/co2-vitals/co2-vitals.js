@@ -733,8 +733,9 @@ function rebuildMpc(adapterGraph) {
 
 // ── Load dynamics ─────────────────────────────────────────────────────
 function loadDynamics() {
+    spSetModelParameterCount("Loading model...");
     RT = window.SpikypandaOnnx;
-    if (!RT) { co2Log("ERROR: runtime not loaded"); return; }
+    if (!RT) { spSetModelParameterCount("Model unavailable"); co2Log("ERROR: runtime not loaded"); return; }
     co2Log("Loading dynamics model...");
     fetch(MODEL_URL)
         .then(function(resp) { if (!resp.ok) throw new Error("HTTP " + resp.status); return resp.arrayBuffer(); })
@@ -742,6 +743,7 @@ function loadDynamics() {
             var bytes = new Uint8Array(buf);
             co2Log("Model loaded: " + (bytes.length / 1024).toFixed(1) + " KB");
             var parsed = RT.OnnxParser.parse(bytes);
+            spSetModelParameterCount(spCountOnnxParameters(parsed));
             var registry = RT.createDefaultRegistry();
             var builder = new RT.OnnxGraphBuilder(registry);
             var result = builder.build(parsed);
@@ -750,7 +752,7 @@ function loadDynamics() {
             rebuildMpc(createMpcAdapter());
             co2Log("MPC pipeline ready. Click Start.");
         })
-        .catch(function(err) { co2Log("ERROR loading dynamics: " + err.message); });
+        .catch(function(err) { spSetModelParameterCount("Model unavailable"); co2Log("ERROR loading dynamics: " + err.message); });
 }
 
 // ── Chart ─────────────────────────────────────────────────────────────

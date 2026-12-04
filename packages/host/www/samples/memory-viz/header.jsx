@@ -122,7 +122,12 @@ function Header({ loaded, onLoad, policy, setPolicy, order, setOrder, theme, set
             dark ? "bg-[#0f0f0f] border-[#1f1f1f]" : "bg-neutral-50 border-neutral-200"
           }`}>
             <IconFile size={13} className="text-emerald-400" />
-            <span className={`text-xs font-mono ${dark ? "text-neutral-100" : "text-neutral-900"}`}>{FILE_META.name}</span>
+            <div className="flex flex-col gap-0.5">
+              <span className={`text-xs font-mono ${dark ? "text-neutral-100" : "text-neutral-900"}`}>{FILE_META.name}</span>
+              <span className="text-[10px] font-mono text-neutral-500" title="Stored initializer elements; excludes activations.">
+                Model parameters (initializer values): <span id="modelParameterCount" aria-live="polite">{FILE_META.parameterCount.toLocaleString("en-US")}</span>
+              </span>
+            </div>
             <span className={`text-[11px] font-mono ${dark ? "text-neutral-500" : "text-neutral-500"}`}>
               · {FILE_META.nodes} nodes · {FILE_META.tensors} tensors
             </span>

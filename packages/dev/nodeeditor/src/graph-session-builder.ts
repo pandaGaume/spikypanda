@@ -16,6 +16,7 @@ import {
 import type { GraphViewer } from "./components/graph-viewer";
 import type { NodeUI } from "./node-ui";
 import type { Port } from "./port";
+import type { Connection } from "./connection";
 import { isRuntimeChannel, materializeConnectionLink } from "./link-model";
 
 /**
@@ -57,6 +58,8 @@ import { isRuntimeChannel, materializeConnectionLink } from "./link-model";
 export function buildSessionFromViewer(viewer: GraphViewer): {
     session: Session;
     channels: Channel[];
+    /** Runtime instances owned by each cable, retained for live fault edits. */
+    connectionLinks: ReadonlyMap<Connection, IOlink>;
 } {
     // Step 1: sync config-links → SceneItem / SimGraphNode metadata.
     syncConfigLinksFromCanvas(viewer);
@@ -77,6 +80,7 @@ export function buildSessionFromViewer(viewer: GraphViewer): {
     // a fault operator (`from`) applies its physics to a model (`to`), read by
     // the model's fire() via opsc(ApplyTo), never as a port payload.
     const structuralLinks: IOlink[] = [];
+    const connectionLinks = new Map<Connection, IOlink>();
     for (const conn of viewer.connections) {
         if (conn.linkKind === "config") continue;
         const fromNode = _findRuntimeNodeByPort(viewer, conn.from, "output");
@@ -92,6 +96,7 @@ export function buildSessionFromViewer(viewer: GraphViewer): {
         }
         if (conn.linkKind === "structural") {
             structuralLinks.push(runtimeLink);
+            connectionLinks.set(conn, runtimeLink);
             continue;
         }
         if (!isRuntimeChannel(runtimeLink)) {
@@ -101,6 +106,7 @@ export function buildSessionFromViewer(viewer: GraphViewer): {
             continue;
         }
         builder.withLinks(runtimeLink as Channel);
+        connectionLinks.set(conn, runtimeLink);
     }
 
     const graph = builder.build();
@@ -158,6 +164,7 @@ export function buildSessionFromViewer(viewer: GraphViewer): {
     return {
         session,
         channels: [...(graph.links as Channel[]), ...(structuralLinks as unknown as Channel[])],
+        connectionLinks,
     };
 }
 

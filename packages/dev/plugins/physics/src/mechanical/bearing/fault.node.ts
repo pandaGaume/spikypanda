@@ -1,5 +1,5 @@
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Bearing fault generator — computes the four classical defect
@@ -29,7 +29,9 @@ import type { ICartesian, Nullable } from "spikypanda-core";
  * Geometry editables: ballCount, ballDiameter, pitchDiameter, contactAngle.
  * Amplitude editables: outerRaceAmplitude, innerRaceAmplitude, ballSpinAmplitude, cageAmplitude.
  */
-export class BearingFaultNode extends RuntimeNode implements IDeclaresPorts {
+export class BearingFaultNode extends RuntimeNode implements IDeclaresPorts, IFaultDescriptorSource {
+    public readonly faultOutputTargets = { outputSignal: ["tau"] } as const;
+
     @cloneable private _ballCount: number = 8;
     @cloneable private _ballDiameter: number = 7.94e-3; // [m]
     @cloneable private _pitchDiameter: number = 33.5e-3; // [m]

@@ -30,6 +30,7 @@ export type { FileHandler } from "./file-handler";
 export { NodeUI } from "./node-ui";
 export { Port } from "./port";
 export { Connection, ConnectionPreview, deriveLinkKind } from "./connection";
+export { validateConnection } from "./connection-validation";
 export type { LinkKind } from "./connection";
 export { NavigationStack, SIM_GRAPH_TYPE_ID, SUB_GRAPH_JSON_KEY } from "./navigation-stack";
 export type { NavigationLevel } from "./navigation-stack";

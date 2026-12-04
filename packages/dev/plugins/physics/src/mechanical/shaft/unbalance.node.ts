@@ -1,5 +1,5 @@
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Shaft unbalance — sinusoidal modulation at 1× the shaft rotation
@@ -14,7 +14,9 @@ import type { ICartesian, Nullable } from "spikypanda-core";
  * place this node in series on the `loadTorque` line (or on a measured
  * vibration channel) to introduce a classic 1× unbalance signature.
  */
-export class ShaftUnbalanceNode extends RuntimeNode implements IDeclaresPorts {
+export class ShaftUnbalanceNode extends RuntimeNode implements IDeclaresPorts, IFaultDescriptorSource {
+    public readonly faultOutputTargets = { outputSignal: ["tau"] } as const;
+
     @cloneable private _amplitude: number = 0.005;
     @cloneable private _phase: number = 0;
 

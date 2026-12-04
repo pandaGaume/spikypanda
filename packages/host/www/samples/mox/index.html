@@ -14,7 +14,7 @@
                 <a href="../../index.html" class="nav-logo">SpikyPanda</a>
                 <div class="nav-links">
                     <a href="../../index.html">Home</a>
-                    <a href="../motor/">Motor RNN</a>
+                    <a href="../motor/vibration/">Motor RNN</a>
                     <a href="../motor_current/">Motor Current</a>
                     <a href="../motor_monitor/">Motor Monitor</a>
                     <a href="../kws/">KWS</a>
@@ -133,6 +133,7 @@
                     </select>
                 </div>
             </div>
+            <p aria-live="polite" style="margin-top:10px;">Model parameters (weights + biases): <strong id="modelParameterCount">-</strong></p>
             <div class="preset-info" id="presetInfo">
                 <strong>Compact GRU</strong> - Single GRU cell, hidden=16, 37 neurons, 592 synapses, fed by the 18 base channels (3 shared + 3 per-sensor x 5 sensors). Measured at 95.5% accuracy and 0.20 ms per window with best-weights checkpointing, this is the champion preset and the Pumba candidate: smallest footprint, beats the paper's 89.7% (5-layer LSTM + distillation) by 5.8 points.
             </div>

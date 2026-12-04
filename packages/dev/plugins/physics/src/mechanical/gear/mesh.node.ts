@@ -1,5 +1,5 @@
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Gear mesh — produces a sinusoidal gear-mesh component at the meshing
@@ -13,7 +13,9 @@ import type { ICartesian, Nullable } from "spikypanda-core";
  * The Gaussian pulse is integrated over each shaft revolution so the
  * spectral signature has the right sideband structure around f_mesh.
  */
-export class GearMeshNode extends RuntimeNode implements IDeclaresPorts {
+export class GearMeshNode extends RuntimeNode implements IDeclaresPorts, IFaultDescriptorSource {
+    public readonly faultOutputTargets = { outputSignal: ["tau"] } as const;
+
     @cloneable private _toothCount: number = 24;
     @cloneable private _meshAmplitude: number = 0.003;
     @cloneable private _toothFaultAmplitude: number = 0;

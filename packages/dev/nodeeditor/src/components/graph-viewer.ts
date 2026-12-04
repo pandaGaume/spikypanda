@@ -15,6 +15,7 @@ import { lightSkin } from "../styles/skins/light";
 import { transparentDarkSkin, transparentLightSkin } from "../styles/skins/transparent";
 import { arePortTypesCompatible, ExportProfile, EXPORT_PROFILES, NodeDef, PORT_COLORS, SerializedConnection, SerializedGraph } from "../types";
 import { DebugBus } from "../debug-bus";
+import { validateConnection } from "../connection-validation";
 import type { ILinkRegistry, INodeRegistry, IRuntimeNode } from "spikypanda-core";
 import type { Dashboard, ISerializedDashboard } from "../dashboard";
 
@@ -107,6 +108,66 @@ export class GraphViewer {
     onConnectionAdded: ((conn: Connection) => void) | null = null;
     /** A connection was just removed from connections[]. */
     onConnectionRemoved: ((conn: Connection) => void) | null = null;
+
+    private _connectionWarnings = new Map<Connection, ReadonlyArray<string>>();
+    private _connectionWarningHost?: HTMLDivElement;
+    private _lastConnectionRejection?: string;
+    private _loadingConnections = false;
+    private _loadConnectionWarnings: string[] = [];
+
+    /** Current incompatibility diagnostics, keyed by their cable. */
+    get connectionWarnings(): ReadonlyMap<Connection, ReadonlyArray<string>> {
+        return (this._connectionWarnings ??= new Map());
+    }
+
+    /** Recheck declared port contracts and plugin validation hooks after an edit. */
+    validateConnections(): void {
+        const previous = this.connectionWarnings;
+        const next = new Map<Connection, ReadonlyArray<string>>();
+        for (const conn of this.connections) {
+            const from = this._fromNodeOf(conn);
+            const to = this._toNodeOf(conn);
+            if (!from || !to) continue;
+            const details = validateConnection(from, to, conn.from, conn.to);
+            if (details.length === 0) continue;
+            const messages = details.map((detail) => `${from.label}.${conn.from.name} -> ${to.label}.${conn.to.name}: ${detail}`);
+            next.set(conn, messages);
+            for (const message of messages) {
+                if (!previous.get(conn)?.includes(message)) DebugBus.instance.log("warn", "connection", message);
+            }
+        }
+        this._connectionWarnings = next;
+        this._renderConnectionWarnings();
+    }
+
+    private _renderConnectionWarnings(): void {
+        if (!this.host) return;
+        const messages = [...(this._loadConnectionWarnings ?? []), this._lastConnectionRejection, ...Array.from(this.connectionWarnings.values()).flat()].filter((message): message is string => !!message);
+        if (!this._connectionWarningHost && messages.length === 0) return;
+        if (!this._connectionWarningHost) {
+            const panel = document.createElement("div");
+            panel.className = "ne-connection-warnings";
+            panel.setAttribute("role", "status");
+            panel.setAttribute("aria-live", "polite");
+            panel.setAttribute("aria-label", "Connection warnings");
+            this.host.appendChild(panel);
+            this._connectionWarningHost = panel;
+        }
+        const panel = this._connectionWarningHost;
+        panel.hidden = messages.length === 0;
+        panel.replaceChildren();
+        if (messages.length === 0) return;
+        const title = document.createElement("strong");
+        title.textContent = "Connection warnings";
+        panel.appendChild(title);
+        const list = document.createElement("ul");
+        for (const message of messages) {
+            const item = document.createElement("li");
+            item.textContent = message;
+            list.appendChild(item);
+        }
+        panel.appendChild(list);
+    }
     /** A new node was just added to nodes[] (via addNode or a load). */
     onNodeAdded: ((node: NodeUI) => void) | null = null;
     /** A node was just removed from nodes[]. Fires BEFORE the node's
@@ -249,6 +310,8 @@ export class GraphViewer {
         const model = createConnectionLinkModel(this._linkRegistry, from.type, to.type, from.name, to.name, linkKind, persistedModel);
         const conn = new Connection(from, to, this.svg, this.currentProfile.connectionStroke, linkKind, model);
         this.connections.push(conn);
+        this._lastConnectionRejection = undefined;
+        this.validateConnections();
         if (this.onConnectionAdded) this.onConnectionAdded(conn);
         return conn;
     }
@@ -257,10 +320,10 @@ export class GraphViewer {
      *  control arrays too, so a wire on a `_completed`/`_start` control port is
      *  resolved like a data wire. */
     private _fromNodeOf(c: Connection): NodeUI {
-        return this.nodes.find((n) => n.outputs.includes(c.from) || n.controlOutputs.includes(c.from))!;
+        return this.nodes.find((n) => n.outputs.includes(c.from) || n.controlOutputs?.includes(c.from))!;
     }
     private _toNodeOf(c: Connection): NodeUI {
-        return this.nodes.find((n) => n.inputs.includes(c.to) || n.controlInputs.includes(c.to))!;
+        return this.nodes.find((n) => n.inputs.includes(c.to) || n.controlInputs?.includes(c.to))!;
     }
 
     /** Serialize a connection's endpoints. Control-plane ports index their
@@ -284,7 +347,13 @@ export class GraphViewer {
     /** Surface a connection refusal both in the browser console (for
      *  developers) and in the in-app DebugConsole (for end users). */
     private _reportRejection(from: Port, to: Port, reason: string): void {
-        const msg = `${from.name} (${from.type}) → ${to.name} (${to.type}): ${reason}`;
+        const fromNode = this.nodes.find((node) => node.outputs.includes(from) || node.inputs.includes(from) || node.controlOutputs?.includes(from) || node.controlInputs?.includes(from));
+        const toNode = this.nodes.find((node) => node.outputs.includes(to) || node.inputs.includes(to) || node.controlOutputs?.includes(to) || node.controlInputs?.includes(to));
+        const msg = `${fromNode?.label ?? "Node"}.${from.name} (${from.type}) -> ${toNode?.label ?? "Node"}.${to.name} (${to.type}): ${reason}`;
+        const warning = `Connection not added: ${msg}`;
+        if (this._loadingConnections) (this._loadConnectionWarnings ??= []).push(warning);
+        else this._lastConnectionRejection = warning;
+        this._renderConnectionWarnings();
         console.warn(`[graph-viewer] rejected connection ${msg}`);
         DebugBus.instance.log("warn", "graph-viewer", `Rejected connection ${msg}`);
     }
@@ -319,6 +388,8 @@ export class GraphViewer {
         const idx = this.connections.indexOf(conn);
         if (idx >= 0) this.connections.splice(idx, 1);
         conn.remove();
+        this._connectionWarnings?.delete(conn);
+        this._renderConnectionWarnings();
         if (this.onConnectionRemoved) this.onConnectionRemoved(conn);
     }
 
@@ -327,9 +398,13 @@ export class GraphViewer {
     }
 
     clear(): void {
+        this._lastConnectionRejection = undefined;
+        this._loadConnectionWarnings = [];
         while (this.connections.length > 0) this.removeConnection(this.connections[0]);
         while (this.nodes.length > 0) this.removeNode(this.nodes[0]);
         this.selectedNodes.clear();
+        this._connectionWarnings?.clear();
+        this._renderConnectionWarnings();
         if (this.onSelectionChanged) this.onSelectionChanged([]);
     }
 
@@ -364,6 +439,7 @@ export class GraphViewer {
             const headerEl = node.el.querySelector(".ne-node-header") as HTMLElement | null;
             if (headerEl) headerEl.style.background = String(changes.get("color"));
         }
+        this.validateConnections();
     }
 
     // ── Skin / theming ─────────────────────────────────────────────────
@@ -563,6 +639,7 @@ export class GraphViewer {
         if (linkRegistry) this._linkRegistry = linkRegistry;
         const data = JSON.parse(json);
         this.clear();
+        this._loadConnectionWarnings = [];
 
         const layout = data.layout ?? data;
         const model = data.model;
@@ -648,19 +725,38 @@ export class GraphViewer {
             nodeMap.set(sn.id, node);
         }
 
-        for (const sc of layoutConns) {
-            const fromNode = nodeMap.get(sc.fromNodeId);
-            const toNode = nodeMap.get(sc.toNodeId);
-            if (fromNode && toNode) {
-                // Control-plane endpoints index the control arrays (re-applied
-                // from the registry meta by enrichNodeDefFromMeta above); data
-                // endpoints keep the legacy outputs/inputs index.
-                const fromPort = (sc.fromControl ? fromNode.controlOutputs : fromNode.outputs)[sc.fromPortIndex];
-                const toPort = (sc.toControl ? toNode.controlInputs : toNode.inputs)[sc.toPortIndex];
-                if (fromPort && toPort) {
-                    const savedModel = modelConns?.find((candidate: { id?: string }) => candidate.id === sc.id);
-                    this.connect(fromPort, toPort, savedModel ? { typeId: savedModel.typeId, data: savedModel.data } : undefined);
+        // Port reconciliation must see the complete restored wiring before it
+        // trims empty slots, otherwise a later saved endpoint can disappear.
+        const addedConnections: Connection[] = [];
+        const onConnectionAdded = this.onConnectionAdded;
+        this.onConnectionAdded = (conn) => { addedConnections.push(conn); };
+        this._loadingConnections = true;
+        try {
+            for (const sc of layoutConns) {
+                const fromNode = nodeMap.get(sc.fromNodeId);
+                const toNode = nodeMap.get(sc.toNodeId);
+                if (fromNode && toNode) {
+                    // Control-plane endpoints index the control arrays (re-applied
+                    // from the registry meta by enrichNodeDefFromMeta above); data
+                    // endpoints keep the legacy outputs/inputs index.
+                    const fromPort = (sc.fromControl ? fromNode.controlOutputs : fromNode.outputs)[sc.fromPortIndex];
+                    const toPort = (sc.toControl ? toNode.controlInputs : toNode.inputs)[sc.toPortIndex];
+                    if (fromPort && toPort) {
+                        const savedModel = modelConns?.find((candidate: { id?: string }) => candidate.id === sc.id);
+                        this.connect(fromPort, toPort, savedModel ? { typeId: savedModel.typeId, data: savedModel.data } : undefined);
+                    } else {
+                        this._loadConnectionWarnings.push(`Connection not restored: ${fromNode.label} -> ${toNode.label}: a saved port is missing.`);
+                    }
+                } else {
+                    this._loadConnectionWarnings.push(`Connection not restored: ${sc.fromNodeId} -> ${sc.toNodeId}: a saved node is missing.`);
                 }
+            }
+        } finally {
+            this._loadingConnections = false;
+            this._renderConnectionWarnings();
+            this.onConnectionAdded = onConnectionAdded;
+            for (const conn of addedConnections) {
+                if (this.onConnectionAdded) this.onConnectionAdded(conn);
             }
         }
 

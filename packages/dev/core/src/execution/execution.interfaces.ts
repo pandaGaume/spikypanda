@@ -77,6 +77,23 @@ export function inSlotOf(link: IChannel): string | number {
 // Node execution contract
 // =====================================================================
 
+/** The model and port at one end of a proposed or restored connection. */
+export interface IConnectionEndpoint {
+    readonly node: unknown;
+    readonly slot: string | number;
+    readonly type?: string;
+}
+
+/**
+ * Optional, model-owned connection diagnostics. Returning a message reports
+ * an incompatible connection; returning undefined leaves it accepted.
+ * Validators inspect the endpoints without running or changing either model.
+ */
+export interface IValidatesConnections {
+    validateInputConnection?(source: IConnectionEndpoint, slot: string | number): string | undefined;
+    validateOutputConnection?(target: IConnectionEndpoint, slot: string | number): string | undefined;
+}
+
 /**
  * A graph node with an execution contract. Reuses INode for topology
  * (id, position, onsc(), opsc()) and adds the dataflow lifecycle:
@@ -106,6 +123,8 @@ export function inSlotOf(link: IChannel): string | number {
  * for this node.
  */
 export interface IRuntimeNode<B = unknown> extends INode<B>, IEnabled {
+    /** Opt-in concurrent async firing; the native traversal owns its lifetime. */
+    readonly asyncMode?: "blocking" | "concurrent";
     isReady(session: ISession): boolean;
     fire(session: ISession, t: number): void;
     /**
@@ -414,6 +433,8 @@ export interface IStaticRunOptions {
  * touching this base.
  */
 export interface ISession {
+    /** Native queue wakeup used while concurrent async nodes are pending. */
+    onWorkAvailable?(listener: () => void): () => void;
     /** Awaitable delivery boundary; implementations retain session-owned buffers. */
     deliverLinkRefsAsync?(refs: readonly ILinkRef[], t: number): Promise<void>;
     readonly graph: IRuntimeGraph;
@@ -631,6 +652,8 @@ export interface ISession {
     linkStateOf(channel: IOlink): ILinkState | undefined;
 
     run(t: number): void;
+    /** Await async nodes using this graph's native scheduling mode. */
+    runAsync(t: number): Promise<void>;
     reset(): void;
 
     /**

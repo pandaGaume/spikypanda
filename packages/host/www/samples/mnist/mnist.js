@@ -23,6 +23,22 @@
     function setStatus(msg) { statusEl.textContent = msg; }
     function setProgress(pct) { progressFill.style.width = pct + "%"; }
 
+    function updateModelParameterCount() {
+        const preset = document.getElementById("preset").value;
+        const config = {
+            width: trainData ? trainData.width : 28,
+            height: trainData ? trainData.height : 28,
+            channels: trainData ? trainData.channels : 1,
+            numClasses: 10,
+        };
+        if (preset.startsWith("vit-")) {
+            const vitPreset = preset === "vit-tiny" ? S.VitPresets.tiny : S.VitPresets.small;
+            spSetModelParameterCount(spCountVitParameters({ ...vitPreset, ...config }, "classification"));
+        } else {
+            spSetModelParameterCount(spCountCnnPresetParameters(preset, config));
+        }
+    }
+
     function drawDigit(pixels, w, h, canvas) {
         canvas.width = w;
         canvas.height = h;
@@ -51,6 +67,7 @@
             if (!trainResp.ok || !testResp.ok) throw new Error("Failed to load data files. Run: node scripts/prepare-mnist.mjs");
             trainData = await trainResp.json();
             testData = await testResp.json();
+            updateModelParameterCount();
             log(`Loaded ${trainData.count} train + ${testData.count} test samples (${trainData.width}x${trainData.height}x${trainData.channels})`);
             setStatus("Ready. Select a preset and click Train.");
         } catch (e) {
@@ -104,6 +121,7 @@
         const epochs = parseInt(document.getElementById("epochs").value);
 
         buildModel();
+        spSetModelParameterCount(spCountGraphParameters(graph, "classification"));
         setStatus("Training...");
 
         const totalSteps = epochs * trainData.count;
@@ -205,5 +223,7 @@
     btnTrain.addEventListener("click", train);
     btnTest.addEventListener("click", test);
 
+    document.getElementById("preset").addEventListener("change", updateModelParameterCount);
+    updateModelParameterCount();
     loadData();
 })();

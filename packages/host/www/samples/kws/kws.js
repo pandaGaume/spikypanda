@@ -150,8 +150,10 @@ function runInference(mfccData, nFrames) {
 
 // ── Load ONNX Model ────────────────────────────────────────────────
 function loadOnnxModel() {
+    spSetModelParameterCount("Loading model...");
     var RT = window.SpikypandaOnnx;
     if (!RT) {
+        spSetModelParameterCount("Model unavailable");
         kwsLog("SpikypandaOnnx bundle not found - inference disabled");
         return;
     }
@@ -171,9 +173,12 @@ function loadOnnxModel() {
 
             var parsed = RT.OnnxParser.parse(bytes);
             if (!parsed) {
+                spSetModelParameterCount("Model unavailable");
                 kwsLog("ERROR: Failed to parse ONNX model");
                 return;
             }
+            var parameterCount = spCountOnnxParameters(parsed);
+            spSetModelParameterCount(parameterCount);
             kwsLog("Parsed: " + parsed.nodes.length + " nodes, " + parsed.initializers.length + " initializers");
 
             var ops = [];
@@ -189,9 +194,10 @@ function loadOnnxModel() {
 
             kwsLog("ONNX pipeline ready - toggle checkbox to compare backends");
             document.getElementById("info-model").textContent =
-                "kws_conv_tiny (6,156 params / " + (bytes.length / 1024).toFixed(0) + " KB) - LOADED";
+                "kws_conv_tiny (" + parameterCount.toLocaleString("en-US") + " params / " + (bytes.length / 1024).toFixed(0) + " KB) - LOADED";
         })
         .catch(function (err) {
+            spSetModelParameterCount("Model unavailable");
             kwsLog("ERROR loading model: " + err.message);
         });
 }
@@ -412,5 +418,5 @@ buildGrid();
 clearSpectrogram();
 kwsLog("SpikyPanda KWS Demo loaded");
 kwsLog("Classes: " + LABELS.join(", "));
-document.getElementById("info-model").textContent = "kws_conv_tiny (6,156 params / 25 KB) - loading...";
+document.getElementById("info-model").textContent = "kws_conv_tiny - loading...";
 loadOnnxModel();

@@ -15,7 +15,7 @@
                 <a href="../../index.html" class="nav-logo">SpikyPanda</a>
                 <div class="nav-links">
                     <a href="../../index.html">Home</a>
-                    <a href="../motor/">Motor RNN</a>
+                    <a href="../motor/vibration/">Motor RNN</a>
                     <a href="../mox/">MOx Gas</a>
                     <a href="../lidar/">LiDAR</a>
                     <a href="../stereo/">Stereo Depth</a>
@@ -37,7 +37,7 @@
                 <p><strong>Wake words and voice commands</strong> &mdash; Keyword spotting (KWS) is the task of detecting a small set of predefined words in a continuous audio stream. It powers "Hey Siri", "OK Google", and embedded voice controls. The key constraint: the model must run on-device with ultra-low latency and minimal power.</p>
                 <p><strong>Why on-device?</strong> &mdash; Sending audio to a server adds 100-300ms of latency, requires an internet connection, and raises privacy concerns. A model running locally on a microcontroller responds in under 10ms, works offline, and never transmits audio data.</p>
                 <p><strong>SpikyPanda approach</strong> &mdash; Train a small CNN model in PyTorch, export to ONNX, validate against onnxruntime with our 152-test conformance suite, then deploy via the SpikyPanda TypeScript runtime (browser) or CyanMycelium C++ runtime (MCU). Same model, same results, every platform.</p>
-                <p><strong>Model size</strong> &mdash; The tiny model used here has 6,156 parameters and fits in 25 KB. For comparison, a typical voice assistant model is 50-500 MB. Our model is 2,000x smaller and runs on a $3 chip.</p>
+                <p><strong>Model size</strong> &mdash; The parameter count of the loaded model is shown beside the demo controls. The model fits in 25 KB. For comparison, a typical voice assistant model is 50-500 MB. Our model is 2,000x smaller and runs on a $3 chip.</p>
             </div>
         </div>
 
@@ -60,7 +60,7 @@
 
             <div class="kws-pipeline">
                 <code>Microphone</code> &rarr; <code>MFCC (40&times;101)</code> &rarr; <code>SpikyPanda ONNX</code> &rarr; <code>Keyword</code>
-                <br/>25 KB model &bull; 6,156 parameters &bull; ~2ms inference
+                <br/>25 KB model &bull; ~2ms inference
             </div>
 
             <div class="kws-status" id="status-box">
@@ -78,6 +78,8 @@
                 <span id="backend-label" style="margin-left:8px; font-size:0.8em; color:var(--primary);">spikypanda</span>
                 <span id="status" style="margin-left:12px;"></span>
             </div>
+
+            <p class="metrics-help" style="margin-top:10px;">Model parameters (weights + biases): <strong id="modelParameterCount" aria-live="polite">Loading model...</strong></p>
 
             <canvas class="spectrogram-canvas" id="spectrogram"></canvas>
 

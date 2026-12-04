@@ -270,8 +270,10 @@ function createMpcAdapter() {
 
 // ── Load dynamics model and build MPC pipeline ────────────────────────
 function loadDynamics() {
+    spSetModelParameterCount("Loading model...");
     RT = window.SpikypandaOnnx;
     if (!RT) {
+        spSetModelParameterCount("Model unavailable");
         co2Log("ERROR: SpikypandaOnnx bundle not loaded");
         document.getElementById("info-status").textContent = "Runtime missing";
         return;
@@ -288,6 +290,8 @@ function loadDynamics() {
             co2Log("Model loaded: " + (bytes.length / 1024).toFixed(1) + " KB");
 
             var parsed = RT.OnnxParser.parse(bytes);
+            var parameterCount = spCountOnnxParameters(parsed);
+            spSetModelParameterCount(parameterCount);
             co2Log("Parsed: " + parsed.nodes.length + " ops, " + parsed.initializers.length + " initializers");
 
             var ops = [];
@@ -303,7 +307,7 @@ function loadDynamics() {
             dynamicsInputName = result.inputNames[0];
 
             document.getElementById("info-model").textContent =
-                "401 parameters, " + (bytes.length / 1024).toFixed(1) + " KB\n" +
+                parameterCount.toLocaleString("en-US") + " parameters, " + (bytes.length / 1024).toFixed(1) + " KB\n" +
                 "Fits easily on an ESP32 (320 KB RAM)\n" +
                 "Ops used: " + ops.join(", ") + "\n" +
                 "One prediction = ~0.05 ms in browser";
@@ -316,6 +320,7 @@ function loadDynamics() {
             document.getElementById("info-status").textContent = "Ready";
         })
         .catch(function(err) {
+            spSetModelParameterCount("Model unavailable");
             co2Log("ERROR loading dynamics: " + err.message);
             document.getElementById("info-status").textContent = "Load error";
         });

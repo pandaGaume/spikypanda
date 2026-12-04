@@ -16,7 +16,7 @@
                 <div class="nav-links">
                     <a href="../../index.html">Home</a>
                     <a href="../kws/">KWS</a>
-                    <a href="../motor/">Motor</a>
+                    <a href="../motor/vibration/">Motor</a>
                     <a href="../lidar/">LiDAR</a>
                     <a href="../stereo/">Stereo</a>
                 </div>
@@ -73,7 +73,7 @@
                 <h2>Technical pipeline</h2><span class="collapsible-arrow">&#9660;</span>
             </div>
             <div class="collapsible-body metrics-help">
-                <p>The Predictive controller runs entirely in your browser using the same SpikyPanda runtime that runs on an ESP32. The dynamics model is a tiny neural network with 401 parameters (2.2 KB ONNX file, Gemm and Relu ops only, all validated by our 156 conformance tests). It takes the current CO2, the current crew size, and a candidate scrubber action, and predicts the CO2 value one minute later.</p>
+                <p>The Predictive controller runs entirely in your browser using the same SpikyPanda runtime that runs on an ESP32. The dynamics model is a tiny neural network (parameter count shown beside the simulation controls; 2.2 KB ONNX file, Gemm and Relu ops only, all validated by our 156 conformance tests). It takes the current CO2, the current crew size, and a candidate scrubber action, and predicts the CO2 value one minute later.</p>
                 <p>Three new compute graph nodes wrap this dynamics model: RolloutNode unrolls it 30 times forward to simulate a 30-minute window. ObjectiveNode scores the simulated trajectory with a cost function (penalize high CO2, penalize energy). ShootingSelectorNode samples 30 candidate action sequences, scores each via rollout + cost, returns the first action of the best one.</p>
                 <p>The whole decision loop, sense plus think plus act, takes roughly 2 ms in the browser and under 50 ms on an ESP32 running the compiled C++ version. No cloud, no GPU, no dependencies beyond the runtime bundle.</p>
                 <p>The article "Factor Graphs and World Models" (gtsam.org, 2026) describes this pattern as Sense-Think-Act with Graphs. The past graph estimates state from sensors. The future graph rolls out candidate actions and picks one. Both share the dynamics model. This page is a runnable instance of that idea.</p>
@@ -121,6 +121,8 @@
                 </label>
                 <span id="status" style="margin-left:12px;"></span>
             </div>
+
+            <p class="metrics-help" style="margin-top:10px;">Model parameters (weights + biases): <strong id="modelParameterCount" aria-live="polite">Loading model...</strong></p>
 
             <canvas class="co2-chart" id="chart-co2"></canvas>
 

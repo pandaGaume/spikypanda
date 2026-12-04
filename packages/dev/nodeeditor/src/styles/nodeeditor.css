@@ -508,6 +508,37 @@
     -webkit-user-select: none;
 }
 
+.ne-viewer {
+    position: relative;
+}
+
+.ne-connection-warnings {
+    position: absolute;
+    z-index: 20;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    max-height: min(160px, 60%);
+    overflow: auto;
+    padding: 8px 12px;
+    border: 1px solid var(--ne-color-warning, #e8b62d);
+    border-radius: 4px;
+    background: var(--ne-color-surface-popover, #20202b);
+    color: var(--ne-color-warning, #e8b62d);
+    font-size: 12px;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.ne-connection-warnings[hidden] {
+    display: none;
+}
+
+.ne-connection-warnings ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
 .ne-panel {
     flex-shrink: 0;
     width: 0;

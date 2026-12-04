@@ -44,6 +44,35 @@
     function setStatus(msg) { statusEl.textContent = msg; }
     function setProgress(pct) { progressFill.style.width = pct + "%"; }
 
+    function updateModelParameterCount() {
+        const preset = document.getElementById("preset").value;
+        const size = parseInt(document.getElementById("resolution").value);
+        const latentDim = parseInt(document.getElementById("latentDim").value);
+        const transformer = preset.startsWith("vit-") || preset.startsWith("sat-");
+        document.getElementById("encoderParameterStat").hidden = transformer;
+        if (transformer) {
+            const base = preset.startsWith("sat-")
+                ? { "sat-local": S.SatPresets.local, "sat-hierarchical": S.SatPresets.hierarchical, "sat-progressive": S.SatPresets.progressive }[preset]
+                : { numBlocks: 2, mlpRatio: 2 };
+            const config = {
+                ...base,
+                width: size, height: size, channels: CHANNELS,
+                patchSize: size <= 8 ? 2 : size >= 64 ? 8 : 4,
+                embedDim: latentDim,
+                numHeads: Math.min(4, latentDim),
+            };
+            spSetModelParameterCount(spCountVitParameters(config, "mae"));
+        } else {
+            const config = { width: size, height: size, channels: CHANNELS, latentDim };
+            spSetModelParameterCount(spCountAutoencoderPresetParameters(preset, config));
+            document.getElementById("encoderParameterCount").textContent = spCountAutoencoderPresetParameters(preset, config, "encoder").toLocaleString("en-US");
+        }
+    }
+    for (const id of ["resolution", "preset", "latentDim"]) {
+        document.getElementById(id).addEventListener("change", updateModelParameterCount);
+    }
+    updateModelParameterCount();
+
     // ====================== SYNTHETIC LIDAR GENERATOR ======================
 
     function gaussianNoise(sigma) {
@@ -399,6 +428,7 @@
                 return;
             }
 
+            spSetModelParameterCount(spCountGraphParameters(vitGraph, "mae"));
             setStatus("Training (full backprop)...");
             const totalSteps = epochs * dataset.count;
             let step = 0;
@@ -454,6 +484,8 @@
             }
 
             const ae = aeResult.autoencoder;
+            spSetModelParameterCount(spCountGraphParameters(ae));
+            document.getElementById("encoderParameterCount").textContent = spCountGraphParameters(aeResult.encoder).toLocaleString("en-US");
             log(`Autoencoder: ${ae.nodes.length} neurons, ${ae.links.length} synapses, ${ae.kernels.length} kernels`);
 
             aeRuntime = new S.CnnInferenceRuntime(ae);

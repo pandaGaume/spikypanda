@@ -17,7 +17,7 @@
                     <a href="../../index.html">Home</a>
                     <a href="../mnist/">MNIST CNN</a>
                     <a href="../brain3d/">Brain 3D</a>
-                    <a href="../motor/">Motor</a>
+                    <a href="../motor/vibration/">Motor</a>
                     <a href="../mox/">MOx Gas</a>
                     <a href="../stereo/">Stereo Depth</a>
                 </div>
@@ -164,6 +164,8 @@ python packages/dev/tools/python/prepare_nuscenes.py \
                 <div><label for="w4">C4 Reflect:</label><br><input type="number" id="w4" value="1" min="0.1" max="20" step="0.5" style="width:60px" /></div>
                 <div><label for="w5">C5 Velocity:</label><br><input type="number" id="w5" value="1" min="0.1" max="20" step="0.5" style="width:60px" /></div>
             </div>
+            <p class="stats" aria-live="polite">Model parameters (weights + biases): <strong id="modelParameterCount">...</strong></p>
+            <p id="encoderParameterStat" aria-live="polite">Exported encoder parameters: <strong id="encoderParameterCount">...</strong></p>
             <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
             <div id="status">Generate data to begin.</div>
         </div>

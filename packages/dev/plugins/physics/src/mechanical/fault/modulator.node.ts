@@ -1,5 +1,5 @@
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Generic sinusoidal fault modulator. Adds a single sinusoid to the
@@ -16,7 +16,9 @@ import type { ICartesian, Nullable } from "spikypanda-core";
  *         amplitude, dt (optional, falls back to t-lastT).
  * Output: outputSignal.
  */
-export class FaultModulatorNode extends RuntimeNode implements IDeclaresPorts {
+export class FaultModulatorNode extends RuntimeNode implements IDeclaresPorts, IFaultDescriptorSource {
+    public readonly faultOutputTargets = { outputSignal: ["tau"] } as const;
+
     @cloneable private _frequencyHz: number = 10;
     @cloneable private _amplitude: number = 0.01;
     @cloneable private _phase: number = 0;

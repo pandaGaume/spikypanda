@@ -48,6 +48,7 @@
 
         const neurons = [i1, i2, h1, h2, o1];
         graph = new S.MlpGraph(neurons, synapses);
+        spSetModelParameterCount(spCountGraphParameters(graph, "mlp"));
         runtime = new S.MLPInferenceRuntime(graph);
         trainer = new S.MLPTrainingRuntime(
             graph, runtime, S.LossFunctions.MSE, 0.1, S.Optimizers.Adam()

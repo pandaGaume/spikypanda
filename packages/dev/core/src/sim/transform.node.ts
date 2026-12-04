@@ -156,14 +156,17 @@ export class TransformNode extends RuntimeNode implements IDeclaresPorts, ILiveI
      *  `_updateGravityCoupling` the next time it recomputes the body
      *  gravity. The orientation is what makes the projection stale. */
     private _worldChangedForGravity: boolean = true;
+    private _gravityWorldX: number = NaN;
+    private _gravityWorldY: number = NaN;
+    private _gravityWorldZ: number = NaN;
 
     /**
      * Refresh the cached body-frame gravity from the bound scene and this
      * object's current world pose, but only when it can have changed: the
-     * orientation moved (`_worldChangedForGravity`) or there is no cache yet.
-     * Gravity itself is a CONSTANT scene latent (a scene / binding swap goes
-     * through `reset()`, which drops this cache), so it needs no value
-     * compare. Returns `true` when it recomputed `_bodyGravity` this call (so
+     * orientation moved (`_worldChangedForGravity`), the scene gravity's
+     * components changed, or there is no cache yet. Component comparison
+     * also detects edits made to an existing gravity vector. Returns `true`
+     * when it recomputed `_bodyGravity` this call (so
      * a subclass can recompute its own gravity-derived constants in
      * lock-step), `false` on a cache hit or when no scene is bound.
      *
@@ -183,8 +186,12 @@ export class TransformNode extends RuntimeNode implements IDeclaresPorts, ILiveI
             }
             return false;
         }
-        // Cache hit: a scene is bound AND the orientation has not moved.
-        if (this._bodyGravity !== undefined && !this._worldChangedForGravity) {
+        const gravity = scene.gravity;
+        // Cache hit: neither the orientation nor world gravity changed.
+        if (this._bodyGravity !== undefined && !this._worldChangedForGravity
+            && gravity.x === this._gravityWorldX
+            && gravity.y === this._gravityWorldY
+            && gravity.z === this._gravityWorldZ) {
             return false;
         }
         // g_body = R^-1 · g_world, composed from PURE Matrix4 primitives
@@ -197,7 +204,10 @@ export class TransformNode extends RuntimeNode implements IDeclaresPorts, ILiveI
         // rigid body->world transform), apply to world-frame gravity -> body.
         this._m4WorldRotInv.setFromArray(this._worldFlat);
         this._m4WorldRotInv.transposeToRef(this._m4WorldRotInv);
-        this._m4WorldRotInv.transformDirectionToRef(scene.gravity, out);
+        this._m4WorldRotInv.transformDirectionToRef(gravity, out);
+        this._gravityWorldX = gravity.x;
+        this._gravityWorldY = gravity.y;
+        this._gravityWorldZ = gravity.z;
         this._worldChangedForGravity = false;
         return true;
     }

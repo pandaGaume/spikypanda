@@ -98,7 +98,7 @@ export const attitude3DEditor: EditorFactory = (host, model): IEditor => {
 
     // Hint line.
     const hint = document.createElement("div");
-    hint.textContent = "Drag horizontally on the viewport to rotate the selected axis.";
+    hint.textContent = "Z up. Yaw: Z; pitch: Y; roll: X. Drag horizontally to rotate the selected axis.";
     hint.style.cssText = "font-family:var(--ne-font-family,monospace);font-size:0.65em;" + "letter-spacing:0.04em;color:var(--ne-color-text-faint);text-align:right;";
     wrap.appendChild(hint);
 
@@ -107,14 +107,14 @@ export const attitude3DEditor: EditorFactory = (host, model): IEditor => {
     // ── Babylon scene ────────────────────────────────────────────────────
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: false });
     const scene = new Scene(engine);
+    scene.useRightHandedSystem = true;
     scene.clearColor = new Color4(10 / 255, 10 / 255, 15 / 255, 1);
 
     // Fixed camera: ArcRotateCamera with no attached controls so the user
     // cannot orbit it. Positioned at a 3/4 view for readable axis names.
-    // Fixed camera kept in the scene graph but intentionally not bound
-    // to a variable: Babylon retains it via the scene; we never need to
-    // touch it again after construction.
-    new ArcRotateCamera("att-cam", -Math.PI / 3, Math.PI / 3.2, 4, Vector3.Zero(), scene);
+    // Match the simulation's right-handed, Z-up reference frame.
+    const camera = new ArcRotateCamera("att-cam", -Math.PI / 3, Math.PI / 3.2, 4, Vector3.Zero(), scene);
+    camera.upVector = new Vector3(0, 0, 1);
     // Intentionally NOT attached to controls: camera stays fixed across the session.
 
     const light = new HemisphericLight("att-light", new Vector3(0.5, 1, 0.3), scene);

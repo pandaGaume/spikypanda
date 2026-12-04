@@ -1,5 +1,5 @@
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Static air-gap eccentricity fault (the D4 signature). Faithful port of
@@ -28,14 +28,16 @@ import type { ICartesian, Nullable } from "spikypanda-core";
  * New (DC) graphs use the applyTo causes; the PMSM still consumes this until it
  * is migrated.
  */
-export class EccentricityFaultNode extends RuntimeNode implements IDeclaresPorts {
+export class EccentricityFaultNode extends RuntimeNode implements IDeclaresPorts, IFaultDescriptorSource {
+    public readonly faultOutputTargets = { flux: ["flux"] } as const;
+
     @cloneable private _severity: number = 0; // [0, 1]
     @cloneable private _maxEccentricity: number = 0.5; // fractional gap at severity 1
     @cloneable private _eccentricityPhase: number = 0; // rad
 
     private _fluxDelta: number = 0;
 
-    public readonly inputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "rotorAngle", optional: true, type: "float" }];
+    public readonly inputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "rotorAngle", optional: true, type: "float", unit: { quantity: "Angle", unit: "r" } }];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "flux", optional: false, type: "any" }];
 
     public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {

@@ -2,6 +2,9 @@ import { hasSampleRateRequirement } from "spikypanda-core";
 import type { Channel, IDisposable, ISession, Session } from "spikypanda-core";
 import type { GraphViewer } from "./components/graph-viewer";
 import { buildSessionFromViewer, disposeChannels } from "./graph-session-builder";
+import type { Connection } from "./connection";
+import type { NodeUI } from "./node-ui";
+import { LiveFaultTopology } from "./live-fault-topology";
 
 /**
  * Local copy of `SimGraphNode._aggregateRequiredHzFromSession` to keep
@@ -81,9 +84,9 @@ export type RunnerMode = "free" | "fixed-realtime";
  *                the session lazily when called from idle (state ends
  *                up `paused`).
  *
- * The runner rebuilds the runtime graph on each `play()` after a
- * `stop()`. Editing the topology while playing has no effect on the
- * live session until the next stop/play cycle.
+ * Fault additions, removals and wiring changes are reconciled before the
+ * next simulation step without resetting the session or its FFT buffers.
+ * Other topology changes take effect after a stop/play cycle.
  */
 export class GraphRunner implements IDisposable {
     public state: RunnerState = "idle";
@@ -146,9 +149,33 @@ export class GraphRunner implements IDisposable {
     private _disposed = false;
     /** Wall-time accumulator for fixed-realtime scheduling (seconds). */
     private _accumulator: number = 0;
+    private _faultTopology: LiveFaultTopology | null = null;
+    private _faultTopologyDirty = false;
+    private readonly _restoreViewerEvents: () => void;
 
     public constructor(viewer: GraphViewer) {
         this._viewer = viewer;
+        const invalidate = (): void => {
+            if (!this._disposed) this._faultTopologyDirty = true;
+        };
+        const previousAdd = viewer.onConnectionAdded;
+        const previousRemove = viewer.onConnectionRemoved;
+        const previousNodeAdd = viewer.onNodeAdded;
+        const previousNodeRemove = viewer.onNodeRemoved;
+        const added = (connection: Connection): void => { invalidate(); previousAdd?.(connection); };
+        const removed = (connection: Connection): void => { invalidate(); previousRemove?.(connection); };
+        const nodeAdded = (node: NodeUI): void => { invalidate(); previousNodeAdd?.(node); };
+        const nodeRemoved = (node: NodeUI): void => { invalidate(); previousNodeRemove?.(node); };
+        viewer.onConnectionAdded = added;
+        viewer.onConnectionRemoved = removed;
+        viewer.onNodeAdded = nodeAdded;
+        viewer.onNodeRemoved = nodeRemoved;
+        this._restoreViewerEvents = (): void => {
+            if (viewer.onConnectionAdded === added) viewer.onConnectionAdded = previousAdd;
+            if (viewer.onConnectionRemoved === removed) viewer.onConnectionRemoved = previousRemove;
+            if (viewer.onNodeAdded === nodeAdded) viewer.onNodeAdded = previousNodeAdd;
+            if (viewer.onNodeRemoved === nodeRemoved) viewer.onNodeRemoved = previousNodeRemove;
+        };
     }
 
     /**
@@ -217,6 +244,7 @@ export class GraphRunner implements IDisposable {
             // not as continued playback.
             this._session.running = false;
             try {
+                this._syncFaultTopology();
                 this._session.stop();
                 this._session.run(this.t);
             } catch (e) {
@@ -236,6 +264,7 @@ export class GraphRunner implements IDisposable {
             this._setState("paused");
         }
         try {
+            this._syncFaultTopology();
             this.t += dt;
             this._session!.run(this.t);
         } catch (e) {
@@ -250,6 +279,7 @@ export class GraphRunner implements IDisposable {
         this._disposed = true;
         this._cancelLoop();
         this._tearDownSession();
+        this._restoreViewerEvents();
         this.onTime = null;
         this.onStateChanged = null;
         this.onError = null;
@@ -261,6 +291,9 @@ export class GraphRunner implements IDisposable {
             const built = buildSessionFromViewer(this._viewer);
             this._session = built.session;
             this._channels = built.channels;
+            this._faultTopology = new LiveFaultTopology(this._viewer, built.session, built.connectionLinks);
+            this._channels = [];
+            this._faultTopologyDirty = false;
             // Auto-derive mode + simRate from the graph's IHasSampleRateRequirement
             // leaves. Replaces the legacy toolbar dropdown (dropped 2026-06-09
             // with P8 follow-up). When no leaf opts in, fall back to free
@@ -306,6 +339,7 @@ export class GraphRunner implements IDisposable {
             this._lastFrameMs = now;
 
             try {
+                this._syncFaultTopology();
                 if (this.mode === "fixed-realtime") {
                     this._runFixedStep(wallDt);
                 } else {
@@ -390,9 +424,18 @@ export class GraphRunner implements IDisposable {
     }
 
     private _tearDownSession(): void {
+        this._faultTopology?.dispose();
+        this._faultTopology = null;
         disposeChannels(this._channels);
         this._channels = [];
         this._session = null;
+        this._faultTopologyDirty = false;
+    }
+
+    private _syncFaultTopology(): void {
+        if (!this._faultTopologyDirty || !this._faultTopology) return;
+        this._faultTopology.reconcile();
+        this._faultTopologyDirty = false;
     }
 
     private _setState(next: RunnerState): void {

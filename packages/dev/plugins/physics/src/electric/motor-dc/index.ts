@@ -68,6 +68,7 @@ export const motorDcSubPlugin: IPlugin = {
             // / writeState / rhs. Drop a Control.Sim:rk4-solver marker
             // node in the graph to enable integration.
             inputPorts: [...BASE_IN_PORTS, { slot: "armatureVoltage", ...FLOAT_IN }, { slot: "loadTorque", ...FLOAT_IN }],
+            variadicInput: { prefix: "fault_", type: "any" },
             outputPorts: [
                 TRANSFORM_OUT_PORT,
                 { slot: "armatureCurrent", ...FLOAT_OUT },

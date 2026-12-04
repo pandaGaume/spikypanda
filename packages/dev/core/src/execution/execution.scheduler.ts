@@ -1,4 +1,4 @@
-import { IChannel, IRuntimeGraph, IRuntimeNode, ISession, IStaticEligibility, IStaticRunOptions, isLinkRef, inSlotOf } from "./execution.interfaces";
+import { IChannel, IRuntimeGraph, IRuntimeNode, ISession, ILinkRef, IStaticEligibility, IStaticRunOptions, isLinkRef, inSlotOf } from "./execution.interfaces";
 import { isControlSlot } from "./control-ports";
 import type { Session } from "./execution.session";
 
@@ -83,7 +83,60 @@ function topoSort(graph: IRuntimeGraph): { order: IRuntimeNode[]; reasons: strin
  *   CheckStaticEligible  Validates RunStatic preconditions.
  */
 export class Scheduler {
+    /** Sync and async execution share the same native queue and readiness rules. */
     public static RunDynamic(session: ISession, t: number): void {
+        for (const item of Scheduler.dynamicDispatch(session)) {
+            if (!item) continue;
+            if (isLinkRef(item)) (session as Session).deliverLinkRef(item);
+            else item.fire(session, t);
+        }
+    }
+
+    public static async RunDynamicAsync(session: ISession, t: number): Promise<void> {
+        if (Scheduler.activeAsyncSessions.has(session)) {
+            throw new Error("This session already has an active async traversal");
+        }
+        Scheduler.activeAsyncSessions.add(session);
+        const active = new Set<IRuntimeNode>();
+        const pending = new Map<IRuntimeNode, Promise<void>>();
+        let failed = false;
+        let failure: unknown;
+        try {
+            for (const item of Scheduler.dynamicDispatch(session, active)) {
+                if (!item) {
+                    let unsubscribe: (() => void) | undefined;
+                    const available = new Promise<void>(resolve => { unsubscribe = session.onWorkAvailable?.(resolve); });
+                    try { await Promise.race([...pending.values(), available]); }
+                    finally { unsubscribe?.(); }
+                } else if (isLinkRef(item)) {
+                    if (session.deliverLinkRefsAsync) await session.deliverLinkRefsAsync([item], t);
+                    else (session as Session).deliverLinkRef(item);
+                } else if (item.asyncMode === "concurrent") {
+                    const node = item;
+                    active.add(node);
+                    const finish = (): void => {
+                        active.delete(node);
+                        pending.delete(node);
+                        const state = session.nodeStateOf(node);
+                        if (state && state.linksReady > 0) (session as Session).queue.push(node);
+                    };
+                    const work = Promise.resolve().then(() => node.fireAsync(session, t)).then(
+                        () => { finish(); },
+                        error => { if (!failed) { failed = true; failure = error; } finish(); },
+                    );
+                    pending.set(node, work);
+                } else await item.fireAsync(session, t);
+                if (failed) throw failure;
+            }
+            if (failed) throw failure;
+        } finally {
+            // No async node outlives the traversal that admitted it.
+            await Promise.all(pending.values());
+            Scheduler.activeAsyncSessions.delete(session);
+        }
+    }
+
+    private static *dynamicDispatch(session: ISession, active?: ReadonlySet<IRuntimeNode>): Generator<IRuntimeNode | ILinkRef | null, void> {
         const sess = session as Session;
         const queue = sess.queue;
         const nodes = session.graph.nodes as ReadonlyArray<IRuntimeNode>;
@@ -128,13 +181,14 @@ export class Scheduler {
             }
         }
 
-        while (queue.length > 0) {
+        while (queue.length > 0 || active?.size) {
+            if (queue.length === 0) { yield null; continue; }
             const item = queue.shift()!;
 
             if (isLinkRef(item)) {
                 // Deliver the value into the destination's per-slot
                 // buffer and re-queue the destination for a ready-check.
-                sess.deliverLinkRef(item);
+                yield item;
                 const link = session.graph.links[item.linkIndex] as IChannel | undefined;
                 if (!link || !link.enabled) continue;
                 const dst = link.ofin as IRuntimeNode | null;
@@ -148,6 +202,7 @@ export class Scheduler {
             // first (e.g. _enable, _start, _stop / _reset) so the
             // enabled/isReady gates see the latest state.
             const node = item;
+            if (active?.has(node)) continue;
             node.processControlInputs?.(session);
             if (!node.enabled) continue;
 
@@ -167,7 +222,7 @@ export class Scheduler {
                 firedSignalOnly.add(node);
             }
 
-            node.fire(session, t);
+            yield node;
 
             // If the node still has tokens on every gating slot, it's
             // ready to fire again on the next pop. This is what makes

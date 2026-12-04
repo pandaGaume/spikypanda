@@ -84,6 +84,13 @@
     const PHASE_COLORS = ["#ff4444", "#44ff44", "#4488ff"];
     const PHASE_NAMES = ["Ia", "Ib", "Ic"];
 
+    function updateModelParameterCount() {
+        const cellType = document.getElementById("cellType").value;
+        spSetModelParameterCount(cellType === "snn"
+            ? "Available after sensor calibration"
+            : spCountRnnParameters(3, Number(document.getElementById("hiddenSize").value), NUM_CLASSES, cellType));
+    }
+
     function log(msg) {
         logEl.textContent += msg + "\n";
         logEl.scrollTop = logEl.scrollHeight;
@@ -193,6 +200,20 @@
             setStatus("SNN selected: interchangeable wave sensor, phase branches, native LIF inference.");
         });
     }
+    [
+        cellTypeSelect,
+        document.getElementById("hiddenSize"),
+        document.getElementById("windowSize"),
+        datasetSplitSelect,
+        snnSensorEncodingSelect,
+        snnBandSelectionSelect,
+        snnTopologySelect,
+        snnTrainingObjectiveSelect,
+    ].forEach(function (control) {
+        if (control) control.addEventListener("change", updateModelParameterCount);
+    });
+    updateModelParameterCount();
+
     if (btnClearLog) {
         btnClearLog.addEventListener("click", function () {
             logEl.textContent = "Ready.\n";
@@ -1006,6 +1027,7 @@
             snnInference = null;
             snnSensorConfig = null;
         }
+        spSetModelParameterCount(model.cellType === "snn" ? snnInference.trainableWeightCount : spCountGraphParameters(rnnGraph, "rnn"));
         activeCheckpoint = checkpoint;
         showConversionProfile(model.cellType === "snn" ? checkpoint.forwardIdentityProfile : null);
         CLASS_NAMES = checkpoint.classes.slice();
@@ -1123,7 +1145,7 @@
                         meanRuntimeMargin: validation.meanRuntimeMargin,
                         hiddenFiringRateMeanHz: validation.hiddenFiringRateMeanHz,
                         hiddenFiringRateStdHz: validation.hiddenFiringRateStdHz,
-                        outputFiringRatesHz: validation.outputFiringRatesHz.slice(),
+                        outputFiringRatesHz: validation.outputFiringRatesHz ? validation.outputFiringRatesHz.slice() : undefined,
                         validationConfusionMatrix: validation.confusionMatrix
                             ? validation.confusionMatrix.map(function (row) {
                                   return row.slice();
@@ -1672,6 +1694,7 @@
             log("Classes: " + CLASS_NAMES.join(", "));
         }
 
+        updateModelParameterCount();
         loadedDatasetFingerprint = fingerprintDataset(trainData, loadedSplitProtocol);
         log("Dataset fingerprint: " + loadedDatasetFingerprint);
 
@@ -1917,6 +1940,7 @@
             seed: SNN_SEED,
             learningRate: learningRate,
         });
+        spSetModelParameterCount(snnModel.trainableWeightCount);
         snnInference = null;
         rnnGraph = snnModel.graph;
         runtime = null;
@@ -2445,6 +2469,7 @@
             return;
         }
 
+        spSetModelParameterCount(spCountGraphParameters(rnnGraph, "rnn"));
         log("RNN graph: " + rnnGraph.nodes.length + " neurons, " + rnnGraph.links.length + " synapses");
 
         runtime = new S.RnnInferenceRuntime(rnnGraph);

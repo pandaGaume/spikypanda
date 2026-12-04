@@ -1,4 +1,4 @@
-import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IFaultDescriptor, IOlink, IPortDescriptor, ISession } from "spikypanda-core";
+import { cloneable, editable, viewable, IChannel, IConnectionEndpoint, IDeclaresPorts, IFaultDescriptor, IFaultDescriptorSource, IOlink, IPortDescriptor, ISession } from "spikypanda-core";
 import type { ICartesian, Nullable, IHasSampleRateRequirement, IIntegrable, IIntegrationInputs } from "spikypanda-core";
 import { FaultableNode } from "spikypanda-core";
 
@@ -203,7 +203,7 @@ export class DcMotorDynamicNode extends FaultableNode implements IDeclaresPorts,
         // ZOH semantics. Matches the physical reality: angularVelocity(t) and
         // armatureCurrent(t) are continuous quantities.
         { slot: "armatureCurrent", optional: false, type: "float", kind: "signal" },
-        { slot: "angularVelocity", optional: false, type: "float", kind: "signal" },
+        { slot: "angularVelocity", optional: false, type: "float", kind: "signal", unit: { quantity: "AngularVelocity", unit: "radps" } },
         { slot: "electromagneticTorque", optional: false, type: "float", kind: "signal" },
         // Unbalanced-magnetic-pull radial force: the EM consequence of the
         // air-gap eccentricity state -> wire to a Housing's forceY/forceZ.
@@ -432,6 +432,15 @@ export class DcMotorDynamicNode extends FaultableNode implements IDeclaresPorts,
      *  in `fire`/`rhs`. Other targets (e.g. a cage "broken_bar") are dropped. */
     protected override acceptFault(fault: IFaultDescriptor): boolean {
         return fault.target === "tau" || fault.target === "eccentricityY" || fault.target === "eccentricityZ" || fault.target === "radialForceY" || fault.target === "radialForceZ";
+    }
+
+    /** Legacy flux descriptors belong to the PMSM model; DC uses an eccentricity cause. */
+    public override validateInputConnection(source: IConnectionEndpoint, slot: string | number): string | undefined {
+        const warning = super.validateInputConnection(source, slot);
+        const producer = source.node as Partial<IFaultDescriptorSource> | null | undefined;
+        return warning && producer?.faultOutputTargets?.[String(source.slot)]?.includes("flux")
+            ? `${warning} For this DC motor, use "Rotor Eccentricity (static cause)".`
+            : warning;
     }
 
     // ── IIntegrable implementation ─────────────────────────────────────

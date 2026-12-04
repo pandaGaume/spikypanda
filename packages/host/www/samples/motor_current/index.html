@@ -8,13 +8,13 @@
         <link rel="stylesheet" href="motor_current.css" />
     </head>
     <body>
-        <div class="sample-hero">
+        <div class="sample-hero" data-hero="../motor/hero.png">
             <div class="sample-hero-overlay">
                 <nav class="nav-bar" style="margin: 0; background: none; border: none; padding: 10px 0">
                     <a href="../../index.html" class="nav-logo">SpikyPanda</a>
                     <div class="nav-links">
                         <a href="../../index.html">Home</a>
-                        <a href="../motor/">Motor Vibration</a>
+                        <a href="../motor/vibration/">Motor Vibration</a>
                         <a href="../motor_monitor/">Motor Monitor</a>
                         <a href="../mox/">MOx Gas</a>
                         <a href="../kws/">KWS</a>
@@ -59,7 +59,7 @@
                         target for tiny sequence models deployed on constrained hardware.
                     </p>
                     <p>
-                        <strong>Complementary to vibration</strong> - The <a href="../motor/">Motor Vibration</a> sample solves a related problem (mechanical imbalance / bearing /
+                        <strong>Complementary to vibration</strong> - The <a href="../motor/vibration/">Motor Vibration</a> sample solves a related problem (mechanical imbalance / bearing /
                         misalignment) from accelerometer data. Vibration and MCSA together give a richer picture of motor health: some faults are easier to see in the electrical
                         domain, others in the mechanical domain.
                     </p>
@@ -358,6 +358,7 @@
                         </select>
                     </div>
                 </div>
+                <p aria-live="polite" style="margin-top: 10px">Model parameters (weights + biases): <strong id="modelParameterCount">-</strong></p>
                 <div class="controls" style="margin-top: 10px">
                     <div style="display: flex; gap: 8px; align-self: flex-end">
                         <button id="btnLoad">Load / Generate Data</button>
