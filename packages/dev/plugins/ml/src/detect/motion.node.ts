@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, ITensor, Nullable } from "spikypanda-core";
+import type { ITensor, Nullable } from "spikypanda-core";
 import { MotionWatch } from "./motion.js";
 
 /**
@@ -126,7 +127,7 @@ export class MotionWatchNode extends RuntimeNode implements IDeclaresPorts {
     // (the re-baseline itself happens on every break).
     private _topologyWarned: boolean = false;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

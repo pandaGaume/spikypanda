@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * Power / energy meter, three-phase. A real current sensor is rarely
@@ -76,7 +77,7 @@ export class PowerMeterNode extends RuntimeNode implements IDeclaresPorts {
         { slot: "reactivePowerDq", optional: false, type: "float" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

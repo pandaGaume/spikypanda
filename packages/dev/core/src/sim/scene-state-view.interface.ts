@@ -262,3 +262,40 @@ export const SHARED_ANCHOR_IN_PREFIX = "shared_in_";
 export const SOLVER_ANCHOR_OUT = "solver_out";
 export const ATMOSPHERE_ANCHOR_OUT = "atmosphere_out";
 export const SHARED_ANCHOR_OUT = "scene_share_out";
+
+/**
+ * The scene state Core binds to a session. The session itself belongs to
+ * `@cyanmycelium/graph-core`, which leaves `ISession` open for a host to
+ * declare its own per-session state: this is that declaration. The runtime
+ * of graph-core never reads the field.
+ */
+declare module "@cyanmycelium/graph-core" {
+    interface ISession {
+        /**
+         * Scene-state binding for this session.
+         *
+         * - `Sim.Graph` nodes set their `innerSession.sceneStateView` at
+         *   `reset(parentSession)` by reading the wired `SceneItem` and
+         *   building a `SceneStateView` from it.
+         * - `GraphRunner` sets the root session's `sceneStateView` to the
+         *   primary `SceneItem` at the root canvas (the one with
+         *   `isPrimary === true`, or the sole one if there is only one).
+         * - When no scene is wired anywhere, the runtime falls back to a
+         *   default view (Earth gravity, 20 °C, identity transform).
+         *
+         * Consumers (TransformNode-derived nodes, future gates, sensors)
+         * read this once at session bind and cache the reference; the
+         * view's getters are live, so subsequent reads see fresh values
+         * even though the reference is stable.
+         *
+         * Unset (`undefined`) on a session nobody bound, `null` when a host
+         * cleared it: consumers handle both by falling back to a default
+         * view of their own.
+         */
+        sceneStateView?: SceneStateView | null | undefined;
+    }
+    interface Session {
+        /** See `ISession.sceneStateView`. */
+        sceneStateView?: SceneStateView | null | undefined;
+    }
+}

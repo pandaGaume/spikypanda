@@ -1,4 +1,4 @@
-import { ICartesian } from "../../geometry";
+import type { INodePosition } from "../../graph/graph.interfaces";
 import { cloneable, IOlink } from "../../graph";
 import { Nullable } from "../../types";
 import { Neuron } from "../nn.neuron";
@@ -25,7 +25,7 @@ export class CnnNeuron extends Neuron<ICnnBackpropNeuronContext> implements ICnn
         poolType?: PoolingType,
         onsc: Nullable<IOlink[]> = null,
         opsc: Nullable<IOlink[]> = null,
-        position?: ICartesian
+        position?: INodePosition
     ) {
         super(onsc, opsc, position);
         this.layerType = layerType;

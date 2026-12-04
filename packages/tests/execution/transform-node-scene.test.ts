@@ -9,19 +9,20 @@
  *
  * world matrices are column-major flat[16]; the translation lives in
  * m[12..14]. Here a bare posed `GraphNode` stands in for the scene parent
- * (any IHasTransform works as a structural parent).
+ * (any graph node works as a structural parent: its frame is composed from
+ * its pose data).
  */
-import { Cartesian3, GraphNode, RuntimeGraph, Session, TransformNode, type IHasTransform } from "spikypanda-core";
+import { Cartesian3, GraphNode, RuntimeGraph, Session, TransformNode } from "spikypanda-core";
 
-/** A bare posed node standing in for a scene (any IHasTransform is a valid
+/** A bare posed node standing in for a scene (any graph node is a valid
  *  structural parent). */
-function posedParent(x: number, y: number, z: number): IHasTransform {
+function posedParent(x: number, y: number, z: number): GraphNode {
     const gn = new GraphNode();
     gn.position = new Cartesian3(x, y, z);
     return gn;
 }
 
-function worldOfParented(parent: IHasTransform | null): ReadonlyArray<number> {
+function worldOfParented(parent: GraphNode | null): ReadonlyArray<number> {
     const tn = new TransformNode();
     if (parent) tn.parent = parent;
     const session = new Session(new RuntimeGraph([tn]));

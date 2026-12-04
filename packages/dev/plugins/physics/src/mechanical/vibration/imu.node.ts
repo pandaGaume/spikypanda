@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, Cartesian3, IChannel, IDeclaresPorts, IPortDescriptor, ISession, TransformNode, inSlotOf } from "spikypanda-core";
-import type { IOlink, ICartesian, Nullable } from "spikypanda-core";
+import type { IOlink, Nullable } from "spikypanda-core";
 
 /**
  * 3-axis IMU / accelerometer. Unlike the scalar `AccelerometerNode`, this is a
@@ -45,7 +46,7 @@ export class ImuNode extends TransformNode implements IDeclaresPorts {
         { slot: "measuredAcceleration", optional: false, type: "vec3" }, // measured specific force (ICartesian3)
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

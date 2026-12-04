@@ -1,6 +1,7 @@
+import type { INodePosition } from "spikypanda-core";
 import * as Nexus from "nexusui";
 import { cloneable, editable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 import type { IRenderable } from "spikypanda-nodeeditor";
 
 /**
@@ -33,7 +34,7 @@ export class KnobNode extends RuntimeNode implements IDeclaresPorts, IRenderable
     private _labelEl: HTMLElement | null = null;
     private _dirty: boolean = false;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

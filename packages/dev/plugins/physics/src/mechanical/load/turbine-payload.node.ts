@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, FaultableNode, IChannel, IDeclaresPorts, IPortDescriptor, ISession, TransformNode, inSlotOf } from "spikypanda-core";
-import type { IFault, IFaultContext, IOlink, ICartesian, Nullable } from "spikypanda-core";
+import type { IFault, IFaultContext, IOlink, Nullable } from "spikypanda-core";
 
 /**
  * Turbine / scrubber payload: the rotating aerodynamic load a motor drives, AND
@@ -73,7 +74,7 @@ export class TurbinePayloadNode extends FaultableNode implements IFault, IDeclar
         { slot: "loadTorque", optional: false, type: "float" }, // the aero load, for observation
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

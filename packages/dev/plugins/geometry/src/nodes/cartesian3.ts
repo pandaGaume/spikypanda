@@ -1,4 +1,4 @@
-import type { ICartesian } from "spikypanda-core";
+import type { INodePosition } from "spikypanda-core";
 import {
     Cartesian3,
     editable,
@@ -30,7 +30,7 @@ export class Cartesian3Node extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: Cartesian3Node.OUTPUT_VEC3, optional: false, type: "vec3" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

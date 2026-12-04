@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { editable, cloneable, IOlink, IDeclaresPorts, IPortDescriptor, ISession, IChannel, RuntimeNode } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * Number Constant — pure scalar source whose value is set via direct
@@ -23,7 +24,7 @@ export class NumberConstantNode extends RuntimeNode implements IDeclaresPorts {
     public readonly inputPorts: ReadonlyArray<IPortDescriptor> = [];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "value", optional: false, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

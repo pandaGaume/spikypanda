@@ -1,3 +1,4 @@
+import type { INodePosition } from "spikypanda-core";
 /**
  * `Physics.Scene:atmosphere-gate` — the producer that couples two
  * atmospheres (F10d).
@@ -58,7 +59,7 @@ import {
     viewable,
     VolumetricFlow,
 } from "spikypanda-core";
-import type { IChannel, ICartesian, Nullable } from "spikypanda-core";
+import type { IChannel, Nullable } from "spikypanda-core";
 
 export type AtmosphereGateMode = "closed" | "open_passive" | "hvac_forced" | "exchange";
 
@@ -138,7 +139,7 @@ export class AtmosphereGateNode extends IntegrableRuntimeNode implements IDeclar
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: GATE_OUT_FLOW_RATE, optional: true, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

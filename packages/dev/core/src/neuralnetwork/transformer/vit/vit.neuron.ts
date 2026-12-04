@@ -1,4 +1,4 @@
-import { ICartesian } from "../../../geometry";
+import type { INodePosition } from "../../../graph/graph.interfaces";
 import { cloneable, IOlink } from "../../../graph";
 import { Nullable } from "../../../types";
 import { Neuron } from "../../nn.neuron";
@@ -34,7 +34,7 @@ export class VitNeuron extends Neuron implements IVitNeuron {
         headIndex: number = -1,
         onsc: Nullable<IOlink[]> = null,
         opsc: Nullable<IOlink[]> = null,
-        position?: ICartesian
+        position?: INodePosition
     ) {
         super(onsc, opsc, position);
         this.neuronType = neuronType;

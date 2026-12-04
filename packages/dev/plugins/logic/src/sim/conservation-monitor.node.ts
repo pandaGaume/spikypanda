@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 type Mode = "absolute" | "relative";
 
@@ -58,7 +59,7 @@ export class ConservationMonitorNode extends RuntimeNode implements IDeclaresPor
     private _currentSum: number = 0;
     private _maxDrift: number = 0;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -110,6 +110,24 @@ export interface IMatrix4 {
  */
 export type Matrix44 = ReadonlyArray<number>;
 
+/** A pose component as plain data. A missing `z` is 0 for a position and 1 for a scale. */
+export interface IPoseVector {
+    x: number;
+    y: number;
+    z?: number | undefined;
+}
+
+/**
+ * The pose data of a node, as the transform tree reads it: what a graph node
+ * of `@cyanmycelium/graph-core` stores. Every member is optional.
+ */
+export interface IPoseSource {
+    position?: IPoseVector | undefined;
+    orientation?: IQuaternion | undefined;
+    scale?: IPoseVector | undefined;
+    parent?: IPoseSource | undefined;
+}
+
 /**
  * A thing that carries a geometric pose and reports its local and world
  * 4×4 transforms. This is the founding spatial contract of a node: its
@@ -134,34 +152,41 @@ export type Matrix44 = ReadonlyArray<number>;
  * SAME instance as its `localTransform()`, so mutating one would corrupt the
  * other.
  *
- * Cache invalidation is PUSH-based: a pose change (or a parent/child relation
- * change) nulls this node's cached world AND, walking the `child` relations,
- * the cached world of every descendant, so each recomposes on its next read.
- * There is no version counter; the cache is simply the matrix-or-undefined.
+ * Since Core 1.1 a graph node stores the pose as plain data and composes no
+ * matrix (`@cyanmycelium/graph-core`): this contract is implemented by the
+ * nodes of the sim layer that answer for their own frame (`TransformNode`,
+ * `SimGraphNode`, `SceneItem`). For ANY node, sim or not, use
+ * `localTransformOf` / `worldTransformOf` (geometry.transform-tree), which
+ * dispatch to these methods when a node has them.
+ *
+ * Cache invalidation follows the two counters of a graph node: `poseVersion`
+ * (its own pose changed) and `frameVersion` (its pose, its parent relation,
+ * or an ancestor changed; pushed down the `child` relations).
  */
-export interface IHasTransform {
+export interface IHasTransform extends IPoseSource {
     /** The founding spatial coordinate of the node: indexed in the
      *  quadtree / octree, influences weights / synapses by proximity. 2D
      *  or 3D (`ICartesian`); a missing `z` (a 2D position) is taken as 0
      *  by transform composition. Distinct from the editor canvas x,y,
      *  which lives in the view layer (NodeUI), not here. */
-    position?: ICartesian;
+    position?: IPoseVector | undefined;
     /** Orientation completing the local pose alongside `position`. Named
      *  `orientation` (not `rotation`) to avoid clashing with domain nodes
      *  that already expose a computed `rotation` accessor (Attitude,
      *  Transform). Optional: undefined = identity. */
-    orientation?: IQuaternion;
+    orientation?: IQuaternion | undefined;
     /** Non-uniform scale completing the local pose `T(position)·R(orientation)·S(scale)`.
      *  Optional: undefined = unit scale; a missing axis is taken as 1 (mirror
      *  of how a missing `position` axis is taken as 0). Carried on the founding
      *  contract so the full affine pose is expressible without a parallel
      *  transform type. */
-    scale?: ICartesian;
+    scale?: IPoseVector | undefined;
     /** Parent frame in the transform tree; `worldTransform()` chains
      *  through it. Undefined = this node's world equals its local. A
      *  structural reference, established by the enclosing container, not
-     *  part of the node's serialized identity. */
-    parent?: IHasTransform;
+     *  part of the node's serialized identity. A plain graph node is a valid
+     *  parent: its frame is composed from its pose data. */
+    parent?: IPoseSource | undefined;
     /** This node's local pose as a column-major 4×4, composed on demand
      *  from `position` / `orientation` / `scale` (identity when all are unset). */
     localTransform(): IMatrix4;

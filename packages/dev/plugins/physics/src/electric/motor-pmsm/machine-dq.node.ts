@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, FaultableNode, TransformNode, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable, IHasSampleRateRequirement, IFaultDescriptor } from "spikypanda-core";
+import type { Nullable, IHasSampleRateRequirement, IFaultDescriptor } from "spikypanda-core";
 
 /**
  * PMSM machine in the rotor synchronous (dq) frame. Faithful port of the
@@ -132,7 +133,7 @@ export class PmsmMachineDqNode extends FaultableNode implements IDeclaresPorts, 
         { slot: "forceZ", optional: false, type: "float" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

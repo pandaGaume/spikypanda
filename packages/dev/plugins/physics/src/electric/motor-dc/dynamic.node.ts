@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IConnectionEndpoint, IDeclaresPorts, IFaultDescriptor, IFaultDescriptorSource, IOlink, IPortDescriptor, ISession } from "spikypanda-core";
-import type { ICartesian, Nullable, IHasSampleRateRequirement, IIntegrable, IIntegrationInputs } from "spikypanda-core";
+import type { Nullable, IHasSampleRateRequirement, IIntegrable, IIntegrationInputs } from "spikypanda-core";
 import { FaultableNode } from "spikypanda-core";
 
 /**
@@ -211,7 +212,7 @@ export class DcMotorDynamicNode extends FaultableNode implements IDeclaresPorts,
         { slot: "forceZ", optional: false, type: "float", kind: "signal" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

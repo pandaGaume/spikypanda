@@ -1,4 +1,4 @@
-import { ICartesian } from "../../geometry";
+import type { INodePosition } from "../../graph/graph.interfaces";
 import { cloneable, IOlink } from "../../graph";
 import { Nullable } from "../../types";
 import { Neuron } from "../nn.neuron";
@@ -24,7 +24,7 @@ export class LstmNeuron extends Neuron<ILstmInferenceContext> implements ILstmNe
     @cloneable public biasCandidate: number = 0;
     @cloneable public biasOutput: number = 0;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -58,7 +58,7 @@ export class GruNeuron extends Neuron<IGruInferenceContext> implements IGruNeuro
     @cloneable public biasUpdate: number = 0;
     @cloneable public biasCandidate: number = 0;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

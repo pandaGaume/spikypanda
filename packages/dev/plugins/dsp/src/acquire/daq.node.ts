@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, ITensor, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
+import type { ITensor, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
 
 /**
  * Generic block-based data-acquisition (DAQ) front-end with its OWN
@@ -153,7 +154,7 @@ export class DaqNode extends RuntimeNode implements IDeclaresPorts, IHasSampleRa
     private _n: number = 0;
     private _lastRms: number = 0;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

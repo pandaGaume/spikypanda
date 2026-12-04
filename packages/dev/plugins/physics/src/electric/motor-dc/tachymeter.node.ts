@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * Tachymeter (analog angular-speed sensor) — models a real-world
@@ -46,7 +47,7 @@ export class DcMotorTachymeterNode extends RuntimeNode implements IDeclaresPorts
     public readonly inputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "angularVelocity", optional: true, type: "float", kind: "signal" }];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "measuredAngularVelocity", optional: false, type: "float", kind: "signal" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -1,10 +1,11 @@
+import type { INodePosition } from "spikypanda-core";
 import { Application, Sprite, Texture, BaseTexture, SCALE_MODES } from "pixi.js";
 import {
     cloneable, editable, viewable,
     IChannel, IDeclaresPorts, IOlink, IPortDescriptor,
     ISession, RuntimeNode, inSlotOf,
 } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 import type { IRenderable } from "spikypanda-nodeeditor";
 
 /**
@@ -94,7 +95,7 @@ export class PixiWaterfallNode extends RuntimeNode implements IDeclaresPorts, IR
     public constructor(
         onsc: Nullable<IOlink[]> = null,
         opsc: Nullable<IOlink[]> = null,
-        position?: ICartesian,
+        position?: INodePosition,
     ) { super(onsc, opsc, position); }
 
     @editable("number", { unit: { quantity: "Count", unit: "bins" } })

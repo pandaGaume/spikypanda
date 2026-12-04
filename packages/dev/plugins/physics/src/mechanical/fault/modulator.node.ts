@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
+import type { IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Generic sinusoidal fault modulator. Adds a single sinusoid to the
@@ -35,7 +36,7 @@ export class FaultModulatorNode extends RuntimeNode implements IDeclaresPorts, I
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "outputSignal", optional: false, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

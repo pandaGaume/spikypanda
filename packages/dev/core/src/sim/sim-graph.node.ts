@@ -49,6 +49,7 @@ import { InheritedSceneStateView } from "./scene-state-view.impl";
 import { MIN_EFFECTIVE_HZ } from "./scene-state-view.interface";
 import type { SceneStateView } from "./scene-state-view.interface";
 import { IDENTITY44, isMatrix44, Matrix4 } from "../geometry/geometry.matrix";
+import { composeLocalTransform, composeWorldInto, worldTransformOf } from "../geometry/geometry.transform-tree";
 import type { IHasTransform } from "../geometry/geometry.interfaces";
 import { hasSampleRateRequirement, isSceneResident } from "./sim.interfaces";
 import type { ILiveInScene } from "./sim.interfaces";
@@ -213,7 +214,7 @@ export class SimGraphNode<
             // DOWN the fractal hierarchy, exactly as a TransformNode
             // composes parentWorld × local. When the parent has no view
             // yet, the inherited view degrades to Earth-surface defaults.
-            view = new InheritedSceneStateView(`__sim_graph_${this.sceneItemId || "unbound"}`, () => parentSession.sceneStateView);
+            view = new InheritedSceneStateView(`__sim_graph_${this.sceneItemId || "unbound"}`, () => parentSession.sceneStateView ?? null);
         }
         inner.sceneStateView = view;
 
@@ -328,20 +329,25 @@ export class SimGraphNode<
 
     /** Local pose (see IHasTransform): the wired `local` port override when
      *  active, else this sub-graph's (position, orientation) pose. */
-    public override localTransform(): Matrix4 {
-        return this._localOverrideActive && this._localOverride ? this._localOverride : super.localTransform();
+    public localTransform(): Matrix4 {
+        return this._localOverrideActive && this._localOverride ? this._localOverride : composeLocalTransform(this);
+    }
+
+    /** See IHasTransform: declares a pose mutated in place. */
+    public invalidateTransform(): void {
+        this.touchPose();
     }
 
     /** World pose (see IHasTransform): `parent.worldTransform() × local`,
      *  where `parent` is the enclosing scene (wired at bind). A Sim.Graph has
      *  no parentWorld port. With no parent it degrades to the bare local pose. */
-    public override worldTransform(): Matrix4 {
+    public worldTransform(): Matrix4 {
         const local = this.localTransform();
         const parent = this.parent;
         if (parent === undefined) {
             return local;
         }
-        const world = this.composeWorldInto(local, parent.worldTransform(), (this._worldMatrix ??= new Matrix4()));
+        const world = composeWorldInto(local, worldTransformOf(parent), (this._worldMatrix ??= new Matrix4()));
         return world;
     }
 

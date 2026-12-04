@@ -1,4 +1,4 @@
-import { ICartesian } from "../../geometry";
+import type { INodePosition } from "../../graph/graph.interfaces";
 import { Graph } from "../../graph";
 import { Nullable } from "../../types";
 import { ICnnGraph, ICnnLayerDescriptor, ICnnNeuron, ICnnSynapse, IConvKernel } from "./cnn.interfaces";
@@ -15,7 +15,7 @@ export class CnnGraph extends Graph<ICnnNeuron, ICnnSynapse> implements ICnnGrap
         hiddens: Nullable<ICnnNeuron[]> = null,
         onsc: Nullable<ICnnSynapse[]> = null,
         opsc: Nullable<ICnnSynapse[]> = null,
-        position?: ICartesian,
+        position?: INodePosition,
         kernels: IConvKernel[] = [],
         layerDescriptors: ICnnLayerDescriptor[] = []
     ) {

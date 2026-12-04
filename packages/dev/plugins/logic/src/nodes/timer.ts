@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { editable, viewable, cloneable, IOlink, IDeclaresPorts, IPortDescriptor, ISession, IChannel, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * Composite ramp / interpolation timer — the UE5-Timeline analogue for
@@ -55,7 +56,7 @@ export class TimerNode extends RuntimeNode implements IDeclaresPorts {
         { slot: "_completed", optional: true, type: "trigger" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

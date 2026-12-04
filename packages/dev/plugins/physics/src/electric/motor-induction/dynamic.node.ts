@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
+import type { Nullable, IHasSampleRateRequirement } from "spikypanda-core";
 import { FaultableNode } from "spikypanda-core";
 
 const TWO_PI = 2 * Math.PI;
@@ -186,7 +187,7 @@ export class InductionMotorDynamicNode extends FaultableNode implements IDeclare
         { slot: "slip", optional: false, type: "float" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

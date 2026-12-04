@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * `Control.Actuator:setpoint` — continuous-value actuator that wraps a
@@ -64,7 +65,7 @@ export class SetpointNode extends RuntimeNode implements IDeclaresPorts {
     private _lastDt: number = SetpointNode._FALLBACK_DT_S;
     private _lastApplied: number = 0;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
         this._lastValue = this._initial;
     }

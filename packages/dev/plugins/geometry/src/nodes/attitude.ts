@@ -1,4 +1,4 @@
-import type { ICartesian } from "spikypanda-core";
+import type { INodePosition } from "spikypanda-core";
 import {
     Quaternion,
     editable,
@@ -34,7 +34,7 @@ export class Attitude extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: Attitude.OUTPUT_ROTATION, optional: false, type: "vec4" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

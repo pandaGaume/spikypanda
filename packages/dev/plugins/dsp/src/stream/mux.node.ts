@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, ITensor, Nullable } from "spikypanda-core";
+import type { ITensor, Nullable } from "spikypanda-core";
 
 /**
  * Slot prefix for the variadic input bank. Mirrors the convention used
@@ -54,7 +55,7 @@ export class ChannelMuxNode extends RuntimeNode implements IDeclaresPorts {
     private _n: number = 0;
     private _tensor: ITensor = { data: this._data, shape: [0] };
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

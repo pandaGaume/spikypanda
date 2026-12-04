@@ -48,7 +48,7 @@
  * scene wired on that Sim.Graph's `scene_in` anchor as its parent.
  */
 
-import { Cartesian3, cloneable, editable, Frequency, GraphNode, Matrix4, Pressure, Quaternion, Temperature, viewable } from "spikypanda-core";
+import { Cartesian3, cloneable, composeWorldInto, composeWorldTransform, editable, Frequency, GraphNode, Matrix4, Pressure, Quaternion, Temperature, viewable } from "spikypanda-core";
 import type { IAtmosphereAggregator, ICartesian3, IIntegrable, ILiveInScene, IQuaternion, SceneStateView, SceneStateViewSources } from "spikypanda-core";
 import {
     ATMOSPHERE_ANCHOR_IN,
@@ -452,7 +452,7 @@ export class SceneItem extends GraphNode implements ILiveInScene {
      *  The WORLD pose is the inherited `GraphNode.worldTransform()` =
      *  `parent.worldTransform() × this`, with the enclosing scene wired as
      *  `parent` at session bind (root scene has no parent => world = local). */
-    public override localTransform(): Matrix4 {
+    public localTransform(): Matrix4 {
         // A wired `local` matrix44 (a geometry Transform's `matrix`) overrides the
         // composed T·R·S pose, so the scene is placed exactly like a
         // TransformNode-derived node. Constant-placement case is the norm; a
@@ -466,13 +466,19 @@ export class SceneItem extends GraphNode implements ILiveInScene {
     /** World pose. A wired `parentWorld` matrix44 sets the scene's parent frame
      *  (parentWorld × local), mirroring a TransformNode's `parentWorld` override;
      *  otherwise the inherited GraphNode chain (structural parent × local). */
-    public override worldTransform(): Matrix4 {
+    public worldTransform(): Matrix4 {
         const pw = this._readProvided("parentWorldMatrix", SceneItem._isMatrix16);
         if (pw) {
             const parent = (this._parentMatrixScratch ??= new Matrix4()).setFromArray(pw);
-            return this.composeWorldInto(this.localTransform(), parent, (this._worldMatrixScratch ??= new Matrix4()));
+            return composeWorldInto(this.localTransform(), parent, (this._worldMatrixScratch ??= new Matrix4()));
         }
-        return super.worldTransform();
+        return composeWorldTransform(this);
+    }
+
+    /** See IHasTransform: the scene pose changed (localPosition / localRotation /
+     *  localScale), so the frame of every descendant recomposes on its next read. */
+    public invalidateTransform(): void {
+        this.touchPose();
     }
 
     /** Guard: a column-major 4×4 as a 16-number array (a geometry Transform's

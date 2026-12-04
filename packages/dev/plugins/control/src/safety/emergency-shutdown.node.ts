@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * `Control.Safety:emergency-shutdown` — a single latched safety bit.
@@ -45,7 +46,7 @@ export class EmergencyShutdownNode extends RuntimeNode implements IDeclaresPorts
     private _triggerCount: number = 0;
     private _lastTriggerTick: number = NaN;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -1,3 +1,4 @@
+import type { INodePosition } from "spikypanda-core";
 import {
     editable,
     viewable,
@@ -12,7 +13,7 @@ import {
     publishToFirstOutput,
     resolveSlotInputs,
 } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * Scalar math node family.
@@ -47,7 +48,7 @@ abstract class BinaryMathNode extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "result", optional: false, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -141,7 +142,7 @@ abstract class UnaryMathNode extends RuntimeNode implements IDeclaresPorts {
     public readonly inputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "a", optional: true, type: "float" }];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "result", optional: false, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -230,7 +231,7 @@ export class ClampNode extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "result", optional: false, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -298,7 +299,7 @@ export class LerpNode extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "result", optional: false, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -384,7 +385,7 @@ export class SumNode extends RuntimeNode implements IDeclaresPorts {
     public readonly inputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "in_0", optional: true, type: "float" }];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "result", optional: false, type: "float" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -1,7 +1,8 @@
+import type { INodePosition } from "../graph/graph.interfaces";
 import { IEnabled, IOlink } from "../graph/graph.interfaces";
 import { ApplyTo, isApplyToRelation } from "../graph/graph.olink";
 import { IChannel, IConnectionEndpoint, IDeclaresPorts, IPortDescriptor, ISession, IValidatesConnections, inSlotOf } from "../execution/execution.interfaces";
-import type { ICartesian, ICartesian3 } from "../geometry/geometry.interfaces";
+import type { ICartesian3 } from "../geometry/geometry.interfaces";
 import type { Nullable } from "../types";
 import { TransformNode } from "./transform.node";
 
@@ -125,7 +126,7 @@ export class FaultableNode extends TransformNode implements IDeclaresPorts, IVal
     public override readonly inputPorts: ReadonlyArray<IPortDescriptor> = FaultableNode.BASE_INPUT_PORTS;
     public override readonly outputPorts: ReadonlyArray<IPortDescriptor> = FaultableNode.BASE_OUTPUT_PORTS;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

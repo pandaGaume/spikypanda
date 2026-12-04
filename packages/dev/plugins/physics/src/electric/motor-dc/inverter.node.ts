@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IntegrableRuntimeNode, IOlink, IPortDescriptor, ISession } from "spikypanda-core";
-import type { ICartesian, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
+import type { Nullable, IHasSampleRateRequirement } from "spikypanda-core";
 
 /**
  * DC H-Bridge PWM Inverter — the power-stage modulator that sits
@@ -67,7 +68,7 @@ export class DcInverterNode extends IntegrableRuntimeNode implements IDeclaresPo
         { slot: "switching", optional: false, type: "boolean", kind: "signal" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
+import type { IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Static air-gap eccentricity fault (the D4 signature). Faithful port of
@@ -40,7 +41,7 @@ export class EccentricityFaultNode extends RuntimeNode implements IDeclaresPorts
     public readonly inputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "rotorAngle", optional: true, type: "float", unit: { quantity: "Angle", unit: "r" } }];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "flux", optional: false, type: "any" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
+import type { Nullable, IHasSampleRateRequirement } from "spikypanda-core";
 import { PHASE_OFFSET_B, PHASE_OFFSET_C, sinusoidalBackEmf } from "./back-emf.js";
 import { FaultableNode } from "spikypanda-core";
 
@@ -121,7 +122,7 @@ export class PmsmMotorDynamicNode extends FaultableNode implements IDeclaresPort
         { slot: "electromagneticTorque", optional: false, type: "float" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

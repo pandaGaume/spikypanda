@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, Cartesian3, IChannel, IDeclaresPorts, IPortDescriptor, ISession, TransformNode, inSlotOf } from "spikypanda-core";
-import type { IOlink, ICartesian, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
+import type { IOlink, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
 
 /**
  * Housing mechanics: three independent 2nd-order LTI structural modes
@@ -80,7 +81,7 @@ export class HousingMechanicsNode extends TransformNode implements IDeclaresPort
         { slot: "acceleration", optional: false, type: "vec3" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

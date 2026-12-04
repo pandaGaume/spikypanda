@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, ITensor, Nullable } from "spikypanda-core";
+import type { ITensor, Nullable } from "spikypanda-core";
 
 /** Structural guard for a rank-1 ITensor sample arriving on `value`. */
 function isTensorSample(v: unknown): v is ITensor {
@@ -67,7 +68,7 @@ export class ScalarBufferNode extends RuntimeNode implements IDeclaresPorts {
     private _channels: number = 0;
     private _tensorInput: boolean = false;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

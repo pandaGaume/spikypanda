@@ -1,4 +1,5 @@
-import { cloneable, CnnLayerType, CnnNeuron, IActivationFunction, ICartesian, IOlink, Nullable, PoolingType } from "spikypanda-core";
+import type { INodePosition } from "spikypanda-core";
+import { cloneable, CnnLayerType, CnnNeuron, IActivationFunction, IOlink, Nullable, PoolingType } from "spikypanda-core";
 import type { IStereoCnnNeuron, IStereoCnnSynapse, StereoBranch } from "./stereo.interfaces";
 
 /// <summary>
@@ -26,7 +27,7 @@ export class StereoCnnNeuron extends CnnNeuron implements IStereoCnnNeuron {
         poolType?: PoolingType,
         onsc: Nullable<IOlink[]> = null,
         opsc: Nullable<IOlink[]> = null,
-        position?: ICartesian
+        position?: INodePosition
     ) {
         super(layerType, row, col, channel, bias, activationFn, poolType, onsc, opsc, position);
         this.branch = branch;

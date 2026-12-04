@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * `Physics.LifeSupport:crew`: the CO2 source of a cabin, a group of
@@ -46,7 +47,7 @@ export class CrewNode extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "co2Emission", optional: false, type: "float", kind: "signal" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

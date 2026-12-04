@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, ITensor, Nullable } from "spikypanda-core";
+import type { ITensor, Nullable } from "spikypanda-core";
 import { assessSeverity, zoneIndex, IIsoVerdict, MachineGroup, SupportType } from "./iso20816.js";
 
 /**
@@ -48,7 +49,7 @@ export class Iso20816SeverityNode extends RuntimeNode implements IDeclaresPorts 
     @cloneable private _lastZone: number = -1;
     @cloneable private _lastRms: number = 0;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

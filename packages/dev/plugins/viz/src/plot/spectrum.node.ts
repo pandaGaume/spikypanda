@@ -1,3 +1,4 @@
+import type { INodePosition } from "spikypanda-core";
 import uPlot, { Options as UplotOptions } from "uplot";
 import "uplot/dist/uPlot.min.css";
 import {
@@ -5,7 +6,7 @@ import {
     IChannel, IDeclaresPorts, IOlink, IPortDescriptor,
     ISession, RuntimeNode, inSlotOf,
 } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 import type { IRenderable } from "spikypanda-nodeeditor";
 
 /**
@@ -238,7 +239,7 @@ export class UplotSpectrumNode extends RuntimeNode implements IDeclaresPorts, IR
     public constructor(
         onsc: Nullable<IOlink[]> = null,
         opsc: Nullable<IOlink[]> = null,
-        position?: ICartesian,
+        position?: INodePosition,
     ) { super(onsc, opsc, position); }
 
     // ── Runtime lifecycle ──────────────────────────────────────────────

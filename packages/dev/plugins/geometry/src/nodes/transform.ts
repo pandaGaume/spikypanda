@@ -1,4 +1,4 @@
-import type { ICartesian } from "spikypanda-core";
+import type { INodePosition } from "spikypanda-core";
 import {
     Cartesian3,
     Quaternion,
@@ -36,7 +36,7 @@ export class Transform extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: Transform.OUTPUT_MATRIX, optional: false, type: "matrix44" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

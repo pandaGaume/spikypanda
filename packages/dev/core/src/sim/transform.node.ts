@@ -1,10 +1,11 @@
-import { cloneable, IOlink } from "../graph/graph.interfaces";
+import { cloneable, INodePosition, IOlink } from "../graph/graph.interfaces";
 import { IDeclaresPorts, IPortDescriptor, ISession } from "../execution/execution.interfaces";
 import { RuntimeNode } from "../execution/execution.node";
 import { buildDefaultStateView } from "./scene-state-view.impl";
 import { IDENTITY44, isMatrix44, Matrix4 } from "../geometry/geometry.matrix";
+import { composeLocalTransform, composeWorldInto, worldTransformOf } from "../geometry/geometry.transform-tree";
 import { Cartesian3 } from "../geometry/geometry.cartesian";
-import type { ICartesian, ICartesian3, IMatrix4 } from "../geometry/geometry.interfaces";
+import type { ICartesian3, IHasTransform, IMatrix4 } from "../geometry/geometry.interfaces";
 import type { Nullable } from "../types";
 import type { SceneStateView } from "./scene-state-view.interface";
 import type { ILiveInScene } from "./sim.interfaces";
@@ -44,7 +45,7 @@ import type { ILiveInScene } from "./sim.interfaces";
  * `super.fire()` it calls before its own physics. The matrix is a flat
  * array of 16 numbers in column-major layout.
  */
-export class TransformNode extends RuntimeNode implements IDeclaresPorts, ILiveInScene {
+export class TransformNode extends RuntimeNode implements IDeclaresPorts, ILiveInScene, IHasTransform {
     /** ILiveInScene brand: every world object lives in a scene. Its transform
      *  `parent` is wired to the enclosing scene node at session bind, so
      *  `worldTransform()` chains object -> scene -> ... -> root (single truth). */
@@ -215,7 +216,7 @@ export class TransformNode extends RuntimeNode implements IDeclaresPorts, ILiveI
     public readonly inputPorts: ReadonlyArray<IPortDescriptor> = TransformNode.TRANSFORM_INPUT_PORTS;
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = TransformNode.TRANSFORM_OUTPUT_PORTS;
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -227,26 +228,31 @@ export class TransformNode extends RuntimeNode implements IDeclaresPorts, ILiveI
 
     /** Local pose (see IHasTransform): the wired `local` port override when
      *  active, else the node's (position, orientation) pose. */
-    public override localTransform(): Matrix4 {
-        return this._localOverrideActive && this._localOverride ? this._localOverride : super.localTransform();
+    public localTransform(): Matrix4 {
+        return this._localOverrideActive && this._localOverride ? this._localOverride : composeLocalTransform(this);
+    }
+
+    /** See IHasTransform: declares a pose mutated in place. */
+    public invalidateTransform(): void {
+        this.touchPose();
     }
 
     /** World pose (see IHasTransform): `parentWorld × local`, where
      *  parentWorld follows the precedence wired `parentWorld` override >
      *  structural `parent` (the enclosing scene, wired at bind). With
      *  neither, it degrades to the bare local pose. */
-    public override worldTransform(): Matrix4 {
+    public worldTransform(): Matrix4 {
         const local = this.localTransform();
         let parentWorld: IMatrix4 | undefined;
         if (this._parentWorldActive && this._parentWorldOverride) {
             parentWorld = this._parentWorldOverride;
         } else if (this.parent) {
-            parentWorld = this.parent.worldTransform();
+            parentWorld = worldTransformOf(this.parent);
         }
         if (parentWorld === undefined) {
             return local;
         }
-        const world = this.composeWorldInto(local, parentWorld, (this._worldMatrix ??= new Matrix4()));
+        const world = composeWorldInto(local, parentWorld, (this._worldMatrix ??= new Matrix4()));
         return world;
     }
 

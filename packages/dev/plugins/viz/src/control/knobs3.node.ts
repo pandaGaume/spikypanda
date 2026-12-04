@@ -1,10 +1,11 @@
+import type { INodePosition } from "spikypanda-core";
 import * as Nexus from "nexusui";
 import {
     cloneable, editable,
     IChannel, IDeclaresPorts, IOlink, IPortDescriptor,
     ISession, RuntimeNode,
 } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 import type { IRenderable } from "spikypanda-nodeeditor";
 
 /**
@@ -121,7 +122,7 @@ export class Knobs3Node extends RuntimeNode implements IDeclaresPorts, IRenderab
     public constructor(
         onsc: Nullable<IOlink[]> = null,
         opsc: Nullable<IOlink[]> = null,
-        position?: ICartesian,
+        position?: INodePosition,
     ) { super(onsc, opsc, position); }
 
     public override reset(_session: ISession): void { /* nothing to reset */ }

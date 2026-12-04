@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { editable, cloneable, IOlink, IDeclaresPorts, IPortDescriptor, ISession, IChannel, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * UE5-Blueprint loop family.
@@ -100,7 +101,7 @@ export class ForLoopNode extends RuntimeNode implements IDeclaresPorts {
         ];
     }
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -175,7 +176,7 @@ export class ForEachLoopNode extends RuntimeNode implements IDeclaresPorts {
         ];
     }
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -236,7 +237,7 @@ export class WhileLoopNode extends RuntimeNode implements IDeclaresPorts {
         { slot: "completed", optional: false, type: "trigger" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -322,7 +323,7 @@ export class ForLoopWithBreakNode extends RuntimeNode implements IDeclaresPorts 
         { slot: "completed", optional: false, type: "trigger" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 
@@ -410,7 +411,7 @@ export class ForEachLoopWithBreakNode extends RuntimeNode implements IDeclaresPo
         { slot: "completed", optional: false, type: "trigger" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -1,4 +1,4 @@
-import { ICartesian } from "../../../geometry";
+import type { INodePosition } from "../../../graph/graph.interfaces";
 import { Graph } from "../../../graph";
 import { Nullable } from "../../../types";
 import { IMlpGraph, IMlpNeuron, IMlpSynapse } from "./mlp.interfaces";
@@ -12,7 +12,7 @@ export class MlpGraph extends Graph<IMlpNeuron, IMlpSynapse> implements IMlpGrap
         hiddens: Nullable<IMlpNeuron[]> = null,
         onsc: Nullable<IMlpSynapse[]> = null,
         opsc: Nullable<IMlpSynapse[]> = null,
-        position?: ICartesian
+        position?: INodePosition
     ) {
         super(nodes, links, inputs, outputs, hiddens, onsc, opsc, position);
     }

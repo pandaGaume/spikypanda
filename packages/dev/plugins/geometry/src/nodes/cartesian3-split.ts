@@ -1,4 +1,5 @@
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { INodePosition } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 import { IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf, viewable } from "spikypanda-core";
 
 /**
@@ -26,7 +27,7 @@ export class Cartesian3SplitNode extends RuntimeNode implements IDeclaresPorts {
         { slot: Cartesian3SplitNode.OUTPUT_Z, optional: false, type: "float" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

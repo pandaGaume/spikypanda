@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * Current PI controller for a DC motor — the inner loop of a
@@ -45,7 +46,7 @@ export class DcMotorCurrentPiNode extends RuntimeNode implements IDeclaresPorts 
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "voltageCommand", optional: false, type: "float", kind: "signal" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

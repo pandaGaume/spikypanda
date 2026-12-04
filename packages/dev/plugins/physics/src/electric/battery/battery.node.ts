@@ -1,3 +1,4 @@
+import type { INodePosition } from "spikypanda-core";
 import {
     cloneable,
     editable,
@@ -12,7 +13,7 @@ import {
     IntegrableRuntimeNode,
     inSlotOf,
 } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * `Physics.Electric:battery`: an energy reserve drained by the loads
@@ -57,7 +58,7 @@ export class BatteryNode extends IntegrableRuntimeNode implements IDeclaresPorts
         { slot: "remainingWh", optional: false, type: "float", kind: "signal" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

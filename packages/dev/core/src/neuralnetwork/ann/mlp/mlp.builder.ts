@@ -1,4 +1,4 @@
-import { ICartesian } from "../../../geometry";
+import type { INodePosition } from "../../../graph/graph.interfaces";
 import { GraphBuilder, GraphNodeBuilder, INode, IOlink } from "../../../graph";
 import { Nullable } from "../../../types";
 import { LayerConnectionBuilder } from "../../nn.builders";
@@ -30,7 +30,7 @@ export class MlpNeuronBuilder extends GraphNodeBuilder {
         return super.build() as IMlpNeuron;
     }
 
-    protected override _createNode(onsc: Nullable<IOlink[]>, opsc: Nullable<IOlink[]>, position?: ICartesian): INode {
+    protected override _createNode(onsc: Nullable<IOlink[]>, opsc: Nullable<IOlink[]>, position?: INodePosition): INode {
         return new MlpNeuron(this._bias!, this._activationFn!, onsc, opsc, position);
     }
 }

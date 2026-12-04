@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IntegrableRuntimeNode, IOlink, IPortDescriptor, ISession, inSlotOf } from "spikypanda-core";
-import type { ICartesian, Nullable, IHasSampleRateRequirement } from "spikypanda-core";
+import type { Nullable, IHasSampleRateRequirement } from "spikypanda-core";
 import { hallSector } from "./back-emf.js";
 
 /**
@@ -60,7 +61,7 @@ export class BldcInverterNode extends IntegrableRuntimeNode implements IDeclares
         { slot: "sector", optional: false, type: "float" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

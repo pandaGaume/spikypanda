@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { editable, viewable, cloneable, IOlink, IDeclaresPorts, IPortDescriptor, ISession, RuntimeNode, publishToFirstOutput, resolveSlotInputs } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /**
  * Conditional pass-through. UE5-Blueprint equivalent of the "Select"
@@ -32,7 +33,7 @@ export class SelectNode extends RuntimeNode implements IDeclaresPorts {
     ];
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = [{ slot: "result", optional: false, type: "any" }];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

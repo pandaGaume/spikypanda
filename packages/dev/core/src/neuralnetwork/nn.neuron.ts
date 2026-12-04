@@ -1,10 +1,10 @@
-import { ICartesian } from "../geometry";
+import type { INodePosition } from "../graph/graph.interfaces";
 import { GraphNode, IOlink } from "../graph";
 import { Nullable } from "../types";
 import { INeuron } from "./nn.interfaces";
 
 export class Neuron<B = unknown> extends GraphNode<B> implements INeuron<B> {
-    constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

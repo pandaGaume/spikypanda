@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { viewable, IDeclaresPorts, IFault, IFaultContext, IOlink, IPortDescriptor, ISession, RuntimeNode } from "spikypanda-core";
-import type { ICartesian, Nullable } from "spikypanda-core";
+import type { Nullable } from "spikypanda-core";
 
 /** A fault operator's apply point: drawn onto a model's `fault_N` input, the
  *  editor + loader turn this `fault`-typed output into an `ApplyTo` structural
@@ -35,7 +36,7 @@ export class RotorSagFaultNode extends RuntimeNode implements IFault, IDeclaresP
     private _eccentricityY: number = 0; // contributed rotor displacement, body Y [m]
     private _eccentricityZ: number = 0; // contributed rotor displacement, body Z [m]
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, ITensor, Nullable } from "spikypanda-core";
+import type { ITensor, Nullable } from "spikypanda-core";
 
 /** Structural guard for an ITensor token arriving on `tensor`. */
 function isTensorToken(v: unknown): v is ITensor {
@@ -39,7 +40,7 @@ export class TransposeNode extends RuntimeNode implements IDeclaresPorts {
     // "1x2x256"). Diagnostic only, not serialised semantics.
     private _lastShape: string = "";
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

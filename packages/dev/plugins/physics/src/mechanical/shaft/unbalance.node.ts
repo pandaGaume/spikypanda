@@ -1,5 +1,6 @@
+import type { INodePosition } from "spikypanda-core";
 import { cloneable, editable, viewable, IChannel, IDeclaresPorts, IOlink, IPortDescriptor, ISession, RuntimeNode, inSlotOf } from "spikypanda-core";
-import type { ICartesian, IFaultDescriptorSource, Nullable } from "spikypanda-core";
+import type { IFaultDescriptorSource, Nullable } from "spikypanda-core";
 
 /**
  * Shaft unbalance — sinusoidal modulation at 1× the shaft rotation
@@ -34,7 +35,7 @@ export class ShaftUnbalanceNode extends RuntimeNode implements IDeclaresPorts, I
         { slot: "shaftAngle", optional: false, type: "float" },
     ];
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
     }
 

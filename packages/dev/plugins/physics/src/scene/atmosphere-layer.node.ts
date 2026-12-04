@@ -1,3 +1,4 @@
+import type { INodePosition } from "spikypanda-core";
 /**
  * `Physics.Scene:atmosphere-layer` — the IIntegrable mass-inventory
  * carrier for a single layer of a Scene's atmosphere.
@@ -75,7 +76,7 @@ import {
     V1_SPECIES_ORDER,
     viewable,
 } from "spikypanda-core";
-import type { ChemicalSpeciesId, IChannel, ICartesian, IGasMetadata, IParticulateMetadata, Nullable } from "spikypanda-core";
+import type { ChemicalSpeciesId, IChannel, IGasMetadata, IParticulateMetadata, Nullable } from "spikypanda-core";
 
 /**
  * Output / input slot names. Centralised so sibling code can subscribe
@@ -279,7 +280,7 @@ export class AtmosphereLayerNode extends IntegrableRuntimeNode implements IDecla
     public readonly inputPorts: ReadonlyArray<IPortDescriptor> = this._buildInputPorts();
     public readonly outputPorts: ReadonlyArray<IPortDescriptor> = this._buildOutputPorts();
 
-    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: ICartesian) {
+    public constructor(onsc: Nullable<IOlink[]> = null, opsc: Nullable<IOlink[]> = null, position?: INodePosition) {
         super(onsc, opsc, position);
         // Auto-init the mass vector from the V1 fallback path so the
         // property panel's LIVE STATE viewables (total_mass, total_

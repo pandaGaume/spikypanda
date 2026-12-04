@@ -1,8 +1,2 @@
-/** Alias type for value that can be null */
-export type Nullable<T> = T | null;
-
-export type SingleOrArray<T> = T | Array<T>;
-
-export interface IDisposable {
-    dispose(): void;
-}
+// Owned by @cyanmycelium/graph-core since Core 1.1: this file only keeps the import path alive.
+export type { IDisposable, Nullable, SingleOrArray } from "@cyanmycelium/graph-core";
