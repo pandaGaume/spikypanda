@@ -16,7 +16,7 @@ import { transparentDarkSkin, transparentLightSkin } from "../styles/skins/trans
 import { arePortTypesCompatible, ExportProfile, EXPORT_PROFILES, NodeDef, PORT_COLORS, SerializedConnection, SerializedGraph } from "../types";
 import { DebugBus } from "../debug-bus";
 import { validateConnection } from "../connection-validation";
-import type { ILinkRegistry, INodeRegistry, IRuntimeNode } from "spikypanda-core";
+import type { ILinkRegistry, IMetadata, INodeRegistry, IRuntimeNode } from "spikypanda-core";
 import type { Dashboard, ISerializedDashboard } from "../dashboard";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -338,6 +338,30 @@ export class GraphViewer {
     /** Link counterpart of `_registry`, used to restore concrete edge
      * definitions and their serialized properties. */
     private _linkRegistry: ILinkRegistry | null = null;
+
+    /**
+     * The graph's own metadata (graph-core `IMetadata`). The editor holds
+     * no graph-core `Graph` while editing, so the viewer keeps it: written
+     * by `save()` under `model.metadata`, read back by `load()`, reported
+     * by `serialize()`, and copied onto the `RuntimeGraph` a session is
+     * built from. Each drill-down level is its own document, so a
+     * sub-graph keeps its own metadata.
+     */
+    private _metadata: IMetadata | undefined;
+
+    /** Called after `metadata` is assigned or a load replaces it. */
+    public onMetadataChanged: ((metadata: IMetadata | undefined) => void) | null = null;
+
+    /** A deep copy of the graph's metadata; `undefined` when it has none. */
+    public get metadata(): IMetadata | undefined {
+        return this._metadata ? structuredClone(this._metadata) : undefined;
+    }
+
+    /** Replaces the metadata as a whole (no field merge), as graph-core does. */
+    public set metadata(value: IMetadata | undefined) {
+        this._metadata = value && typeof value === "object" ? structuredClone(value) : undefined;
+        if (this.onMetadataChanged) this.onMetadataChanged(this.metadata);
+    }
 
     constructor(host: HTMLElement, permissions: Permissions = Permissions.FULL, standards?: StandardsRegistry) {
         this.host = host;
@@ -683,6 +707,7 @@ export class GraphViewer {
 
     serialize(): SerializedGraph {
         return {
+            ...(this._metadata ? { metadata: structuredClone(this._metadata) } : {}),
             nodes: this.nodes.map((n) => ({
                 id: n.id,
                 label: n.label,
@@ -726,6 +751,9 @@ export class GraphViewer {
                 connections: this.connections.map((c) => ({ id: connId(c), ...this._serializeConnEndpoints(c) })),
             },
             model: {
+                // The graph's own metadata; absent when it has none, so a
+                // graph without metadata saves as before.
+                ...(this._metadata ? { metadata: structuredClone(this._metadata) } : {}),
                 nodes: this.nodes.map((n) => ({
                     id: n.id,
                     label: n.label,
@@ -783,6 +811,11 @@ export class GraphViewer {
         const layoutConns = layout.connections ?? [];
         const modelNodes = model?.nodes;
         const modelConns = model?.connections;
+        // Replaced as a whole; an older file without metadata clears it.
+        // A `.spikypanda` file holds it under `model`; the `serialize()`
+        // shape (what graph_save returns) holds it at the top level.
+        const savedMetadata = model?.metadata ?? data.metadata;
+        this.metadata = savedMetadata && typeof savedMetadata === "object" ? (savedMetadata as IMetadata) : undefined;
 
         const nodeMap = new Map<string, NodeUI>();
         for (const sn of layoutNodes) {

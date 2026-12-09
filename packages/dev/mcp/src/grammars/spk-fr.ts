@@ -51,7 +51,10 @@ export default {
         },
         graph_describe: {
             description:
-                "Restitue le graphe affiché dans le studio, au format sérialisé de l’éditeur, avec identifiants, types, disposition et connexions. Y relever les identifiants avant d’adresser les instances.",
+                "Restitue le graphe affiché dans le studio, au format sérialisé de l’éditeur, avec ses métadonnées (name, displayName, description, grammaires MCP) s’il en a, identifiants, types, disposition et connexions. Y relever les identifiants avant d’adresser les instances.",
+            properties: {
+                locale: "Code de langue, comme fr ou fr-CA. S’il est donné, le résultat contient aussi grammar : la grammaire MCP du graphe pour cette langue (le code exact, puis la langue sans la région, puis la grammaire par défaut).",
+            },
         },
         graph_load: {
             description:
@@ -62,6 +65,20 @@ export default {
         },
         graph_save: {
             description: "Sérialise le graphe courant du studio et le restitue dans le champ graph, utilisable par graph_load. Aucun fichier n’est enregistré sur disque.",
+        },
+        graph_set_metadata: {
+            description:
+                "Modifie les métadonnées du graphe affiché : son nom, son libellé, sa description, sa grammaire MCP et ses traductions. Chaque champ donné remplace ce champ en entier ; null le supprime ; les champs absents sont conservés. Les métadonnées sont enregistrées avec le graphe. Renvoie les métadonnées après la modification.",
+            properties: {
+                name: "Identifiant stable : sans espace, jamais traduit.",
+                displayName: "Libellé lisible.",
+                description: "Résumé lisible.",
+                grammar: "Grammaire MCP dans la langue du document : { description, instructions }, deux textes. description dit ce que fait le graphe ; instructions dit comment le piloter.",
+                "grammar.description": "Ce que fait le graphe, pour un client qui choisit parmi plusieurs graphes.",
+                "grammar.instructions": "Comment piloter le graphe, pour un client qui l’a choisi.",
+                grammars: "Traductions de la grammaire par code de langue (fr, fr-CA), chacune { description, instructions }. Une traduction remplace grammar en entier pour sa langue.",
+                extensions: "Ajouts libres, sous des clés préfixées.",
+            },
         },
         graph_export_svg: {
             description:

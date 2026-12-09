@@ -9,6 +9,7 @@ import type { Channel } from "../execution/execution.channel";
 import type { IRuntimeNode } from "../execution/execution.interfaces";
 import type { Session } from "../execution/execution.session";
 import type { RuntimeGraph } from "../execution/execution.graph";
+import type { IMetadata } from "@cyanmycelium/graph-core";
 
 export interface SavedModelNode {
     id: string;
@@ -25,7 +26,12 @@ export interface SavedConnection {
 
 export interface SavedGraph {
     version: number;
-    model: { nodes: SavedModelNode[]; connections: SavedConnection[] };
+    /**
+     * `metadata` is the graph's own (graph-core `IMetadata`: name, displayName,
+     * description, MCP grammars). Optional: a document without it has none.
+     * Nodes and links carry theirs inside their `data`, written by graph-core.
+     */
+    model: { metadata?: IMetadata; nodes: SavedModelNode[]; connections: SavedConnection[] };
 }
 
 export class DocumentError extends Error {

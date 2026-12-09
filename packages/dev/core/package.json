@@ -42,7 +42,7 @@
         "directory": "packages/dev/core"
     },
     "dependencies": {
-        "@cyanmycelium/graph-core": "0.2.0"
+        "@cyanmycelium/graph-core": "0.4.0"
     },
     "peerDependencies": {
         "reflect-metadata": "^0.2.2",

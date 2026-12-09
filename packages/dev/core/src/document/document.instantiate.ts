@@ -182,6 +182,7 @@ export function instantiateDocument(doc: SavedGraph, registry: NodeRegistry): Lo
     void applyToLinks; // held alive on the nodes' onsc/opsc
 
     const graph = builder.build() as RuntimeGraph<IRuntimeNode, Channel>;
+    if (doc.model.metadata && typeof doc.model.metadata === "object") graph.metadata = structuredClone(doc.model.metadata);
     const session = new Session(graph);
     // The document's solver items (tolerance, maxStep) take precedence over
     // the registry defaults, as they do in the editor; a document without

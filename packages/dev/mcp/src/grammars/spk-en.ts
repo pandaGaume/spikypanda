@@ -50,7 +50,10 @@ export default {
         },
         graph_describe: {
             description:
-                "Return the graph currently shown by the studio, in the editor serialization format, with node ids, types, layout and connections. Obtain node ids here before addressing instances.",
+                "Return the graph currently shown by the studio, in the editor serialization format, with its metadata (name, displayName, description, MCP grammars) when it has any, node ids, types, layout and connections. Obtain node ids here before addressing instances.",
+            properties: {
+                locale: "Locale code such as fr or fr-CA. When given, the result also holds grammar: the graph's MCP grammar for that locale (the exact code, then the language without the region, then the default grammar).",
+            },
         },
         graph_load: {
             description:
@@ -61,6 +64,20 @@ export default {
         },
         graph_save: {
             description: "Serialize the current studio graph and return it in the graph field, suitable for graph_load. This does not save a file on disk.",
+        },
+        graph_set_metadata: {
+            description:
+                "Change the metadata of the visible graph: its name, displayName, description, MCP grammar and its translations. Each field given replaces that field as a whole; null removes it; fields not given are kept. The metadata is saved with the graph. Return the metadata after the change.",
+            properties: {
+                name: "Stable identifier: no spaces, never translated.",
+                displayName: "Human-readable label.",
+                description: "Human-readable summary.",
+                grammar: "MCP grammar in the document's language: { description, instructions }, both text. description says what the graph does; instructions say how to drive it.",
+                "grammar.description": "What the graph does, for a client choosing among graphs.",
+                "grammar.instructions": "How to drive the graph, for a client that has chosen it.",
+                grammars: "Translations of the grammar by locale code (fr, fr-CA), each { description, instructions }. A translation replaces grammar as a whole for its locale.",
+                extensions: "Free additions, under prefixed keys.",
+            },
         },
         graph_export_svg: {
             description:

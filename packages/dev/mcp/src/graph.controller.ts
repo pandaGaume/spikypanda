@@ -18,7 +18,7 @@
  * so it will happily write to a property the node declared read-only. This
  * checks `editable` first and refuses, returning the node's own `hint`.
  */
-import { getEditorSchema, resolveQuantityKind, resolveUnit, type IFieldOptions, type IPortDescriptor, type NodeRegistry } from "spikypanda-core";
+import { checkMetadata, getEditorSchema, grammarFor, METADATA_FIELDS, resolveQuantityKind, resolveUnit, updateMetadata, type IFieldOptions, type IPortDescriptor, type MetadataPatch, type NodeRegistry } from "spikypanda-core";
 import { describeRegistry, searchRegistry } from "./catalogue.js";
 import { enrichNodeDefFromMeta, type GraphRunner, type NodeUI, type Port } from "spikypanda-nodeeditor";
 import type { PropertyEntry } from "spikypanda-nodeeditor/inspectable.js";
@@ -371,7 +371,10 @@ export class GraphController {
     public async executeToolAsync(_uri: string, toolName: string, args: Record<string, unknown>): Promise<ControllerResult> {
         switch (toolName) {
             case "graph_describe":
-                return ok(this._readGraph());
+                return this._graphDescribe(args);
+
+            case "graph_set_metadata":
+                return this._graphSetMetadata(args);
 
             case "registry_list_nodes":
                 return ok(this._readRegistry(this._localesOf(args.locale)));
@@ -847,6 +850,32 @@ export class GraphController {
 
     private _typesOf(): ReadonlyArray<string> {
         return this._runner.viewer.getNodeRegistry()?.types() ?? [];
+    }
+
+    /** The graph; with a `locale`, also its MCP grammar for that locale. */
+    private _graphDescribe(args: Record<string, unknown>): ControllerResult {
+        const graph = this._readGraph();
+        if (args.locale === undefined) return ok(graph);
+        if (typeof args.locale !== "string" || args.locale.length === 0) return fail("locale must be a non-empty string, such as fr or fr-CA");
+        return ok({ ...graph, grammar: grammarFor(graph.metadata, args.locale) ?? null });
+    }
+
+    /**
+     * Change the graph's metadata with graph-core's own rules: the given
+     * fields go through `checkMetadata` before anything is written, then
+     * `updateMetadata` applies them (a field given replaces it as a whole,
+     * `null` removes it, absent fields are kept).
+     */
+    private _graphSetMetadata(args: Record<string, unknown>): ControllerResult {
+        const given = Object.fromEntries(Object.entries(args).filter(([, value]) => value !== null));
+        const problems = checkMetadata(given);
+        if (problems.length > 0) return fail(problems.join("; "));
+        if (!METADATA_FIELDS.some((key) => key in args)) return fail(`give at least one of ${METADATA_FIELDS.join(", ")}`);
+
+        const viewer = this._runner.viewer;
+        viewer.metadata = updateMetadata(viewer.metadata, args as MetadataPatch);
+        this._changed(URI_GRAPH);
+        return ok({ metadata: viewer.metadata ?? null });
     }
 
     private _graphLoad(args: Record<string, unknown>): ControllerResult {

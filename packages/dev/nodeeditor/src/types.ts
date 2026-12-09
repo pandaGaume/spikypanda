@@ -1,4 +1,5 @@
 import { ONTOLOGY } from "spikypanda-core";
+import type { IMetadata } from "spikypanda-core";
 
 export type PortDirection = "input" | "output";
 
@@ -273,6 +274,11 @@ export interface SerializedConnection {
 }
 
 export interface SerializedGraph {
+    /**
+     * The graph's own metadata (graph-core `IMetadata`: name, displayName,
+     * description, MCP grammars). Absent when the graph has none.
+     */
+    metadata?: IMetadata;
     nodes: SerializedNode[];
     connections: SerializedConnection[];
     /**

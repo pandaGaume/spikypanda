@@ -22,11 +22,20 @@ import type { GraphAdapter } from "./graph.adapter.js";
 import { catalogueTools } from "./catalogue.js";
 import { grammarProfilesFor } from "./grammars/profiles.js";
 import { URI_GRAPH, URI_GRAPH_STATE, URI_PLUGINS, URI_REGISTRY } from "./resource.uri.js";
+import { METADATA_JSON_SCHEMA } from "spikypanda-core";
 
 /** Reused by every tool that addresses a single node. */
 const NODE_ID_PROPERTY = {
     nodeId: { type: "string", description: "Node id from `graph_describe`. Labels are never accepted: they are not unique." },
 } as const;
+
+/**
+ * graph-core's JSON Schema of `IMetadata`, each field also accepting `null`
+ * (which removes it in `graph_set_metadata`).
+ */
+const METADATA_PATCH_PROPERTIES = Object.fromEntries(
+    Object.entries(METADATA_JSON_SCHEMA.properties).map(([key, schema]) => [key, { ...schema, type: [schema.type, "null"] }])
+);
 
 const NODE_CONFIGURATION_SCHEMA = {
     type: "object",
@@ -116,8 +125,11 @@ export class GraphBehavior extends McpBehavior {
             {
                 name: "graph_describe",
                 description:
-                    "Return the graph currently shown by the studio, in the editor serialization format, with node ids, types, layout and connections. Obtain node ids here before addressing instances.",
-                inputSchema: { type: "object", properties: {} },
+                    "Return the graph currently shown by the studio, in the editor serialization format, with its metadata (name, displayName, description, MCP grammars) when it has any, node ids, types, layout and connections. Obtain node ids here before addressing instances.",
+                inputSchema: {
+                    type: "object",
+                    properties: { locale: { type: "string", description: "Locale code such as fr or fr-CA. When given, the result also holds grammar: the graph's MCP grammar for that locale (the exact code, then the language without the region, then the default grammar)." } },
+                },
             },
             {
                 name: "graph_load",
@@ -133,6 +145,15 @@ export class GraphBehavior extends McpBehavior {
                 name: "graph_save",
                 description: "Serialize the current studio graph and return it in the graph field, suitable for graph_load. This does not save a file on disk.",
                 inputSchema: { type: "object", properties: {} },
+            },
+            {
+                name: "graph_set_metadata",
+                description:
+                    "Change the metadata of the visible graph: its name, displayName, description, MCP grammar and its translations. Each field given replaces that field as a whole; null removes it; fields not given are kept. The metadata is saved with the graph. Return the metadata after the change.",
+                inputSchema: {
+                    type: "object",
+                    properties: METADATA_PATCH_PROPERTIES,
+                },
             },
             {
                 name: "graph_export_svg",

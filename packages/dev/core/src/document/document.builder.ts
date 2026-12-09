@@ -16,6 +16,7 @@
  * silently writing a broken graph. The demo repository uses this to build
  * its twin documents from reviewable parameter files.
  */
+import type { IMetadata } from "@cyanmycelium/graph-core";
 import type { NodeRegistry } from "../graph/graph.registry";
 import type { IUnitExpectation } from "../math/math.units";
 
@@ -80,7 +81,8 @@ export function buildDocument(
     registry: NodeRegistry,
     nodes: ReadonlyArray<DocumentNodeSpec>,
     conns: ReadonlyArray<DocumentConnectionSpec>,
-    tiles: ReadonlyArray<DocumentTileSpec> = []
+    tiles: ReadonlyArray<DocumentTileSpec> = [],
+    metadata?: IMetadata
 ): Record<string, unknown> {
     const reg = registry as unknown as { create(t: string): unknown; meta(t: string): NodeMeta | undefined };
     const metaById = new Map<string, NodeMeta>();
@@ -169,7 +171,7 @@ export function buildDocument(
     return {
         version: 3,
         layout: { nodes: built.map((n) => n.layout), connections: layoutConns },
-        model: { nodes: built.map((n) => n.model), connections: modelConns },
+        model: { ...(metadata ? { metadata: structuredClone(metadata) } : {}), nodes: built.map((n) => n.model), connections: modelConns },
         dashboards: [{ id: "main", name: "Main", tiles: tiles.map((t) => ({ nodeId: t.nodeId, renderableType: t.renderableType, x: t.x, y: t.y, w: t.w, h: t.h })) }],
     };
 }
@@ -179,9 +181,10 @@ export function buildDocumentJson(
     registry: NodeRegistry,
     nodes: ReadonlyArray<DocumentNodeSpec>,
     conns: ReadonlyArray<DocumentConnectionSpec>,
-    tiles: ReadonlyArray<DocumentTileSpec> = []
+    tiles: ReadonlyArray<DocumentTileSpec> = [],
+    metadata?: IMetadata
 ): string {
-    return JSON.stringify(buildDocument(registry, nodes, conns, tiles), null, 2);
+    return JSON.stringify(buildDocument(registry, nodes, conns, tiles, metadata), null, 2);
 }
 
 export interface IDocumentProblem {

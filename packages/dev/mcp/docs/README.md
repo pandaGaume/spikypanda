@@ -23,6 +23,13 @@ PNG as drawn, how a tile is rendered, its limits and its wiring.
 `graph_export_svg` tool, which renders the graph to SVG or PNG with options for
 documents (ports, node subset, link shape, skin, text size, compact layout).
 
+## `graph-metadata.md`
+
+[Graph metadata over MCP](graph-metadata.md), 9 December 2026: the graph's
+`name`, `displayName`, `description` and MCP grammars (graph-core `IMetadata`),
+saved under `model.metadata`, read by `graph_describe` and changed by
+`graph_set_metadata`.
+
 ## `broker-field-report.html`
 
 Integration report written for the `@cyanmycelium/mcp-broker` maintainers, covering

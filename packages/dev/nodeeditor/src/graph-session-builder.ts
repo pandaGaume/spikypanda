@@ -110,6 +110,8 @@ export function buildSessionFromViewer(viewer: GraphViewer): {
     }
 
     const graph = builder.build();
+    // The graph's own metadata rides on the runtime graph (a deep copy).
+    graph.metadata = viewer.metadata;
     const session = new Session(graph);
 
     // Step 4: root-level solver attachment.
