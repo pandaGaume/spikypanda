@@ -13,6 +13,7 @@ import "./styles/nodeeditor.css";
 
 export { NodeEditor } from "./editor";
 export { GraphViewer } from "./components/graph-viewer";
+export type { SvgExportOptions, SvgExportResult } from "./components/graph-viewer";
 export { enrichNodeDefFromMeta } from "./node-def";
 export { registerLifecycleNodes, LIFECYCLE_START_TYPE_ID, LIFECYCLE_STOP_TYPE_ID } from "./lifecycle-nodes";
 export { Palette, PALETTE_DRAG_MIME } from "./components/palette";

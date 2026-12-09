@@ -17,6 +17,12 @@ remplace pas l'artefact publié.
 `widget_list` and `widget_snapshot` tools, which render the dashboard tiles to
 PNG as drawn, how a tile is rendered, its limits and its wiring.
 
+## `graph-export-svg.md`
+
+[Graph export over MCP](graph-export-svg.md), 9 December 2026: the
+`graph_export_svg` tool, which renders the graph to SVG or PNG with options for
+documents (ports, node subset, link shape, skin, text size, compact layout).
+
 ## `broker-field-report.html`
 
 Integration report written for the `@cyanmycelium/mcp-broker` maintainers, covering

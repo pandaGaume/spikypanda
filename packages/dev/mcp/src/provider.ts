@@ -33,6 +33,7 @@
  * `spk://events`.
  */
 import { DirectTransport } from "@cyanmycelium/mcp-broker-provider";
+import { rasterizeSvg } from "./widget.raster.js";
 import { McpServerBuilder } from "@cyanmycelium/mcp-core/server";
 import type { GraphRunner } from "spikypanda-nodeeditor";
 import { GraphAdapter } from "./graph.adapter.js";
@@ -116,7 +117,7 @@ export async function publishToBroker(runner: GraphRunner, options: PublishOptio
     const timeoutMs = options.connectTimeoutMs ?? 5000;
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("connectTimeoutMs must be a positive number");
 
-    const adapter = new GraphAdapter(runner, { pluginLoader: options.pluginLoader });
+    const adapter = new GraphAdapter(runner, { pluginLoader: options.pluginLoader, rasterizeSvg });
     const behavior = new GraphBehavior(adapter);
 
     // Both locales describe the same API. Selection is explicit for this

@@ -54,6 +54,25 @@
         "graph_save": {
             "description": "Serialize the current studio graph and return it in the graph field, suitable for graph_load. This does not save a file on disk."
         },
+        "graph_export_svg": {
+            "description": "Render the visible graph as an SVG document, with node positions from the canvas layout, or as a PNG rendered from it. Options limit ports to connected ones or hide them, cut the graph to a set of nodes, change link shape, skin and text size, or place boxes in compact columns. Return width, height, node and link counts, then the SVG text or one PNG image.",
+            "properties": {
+                "format": "svg returns the document as text; png returns an image. Default svg.",
+                "skin": "Skin name, such as light, dark or helios. Default: the skin on screen.",
+                "ports": "Ports to draw: all, connected or none. With none, links meet the box sides. Default all.",
+                "portLabels": "Draw port names. Default true.",
+                "nodeIds": "Only these nodes, from graph_describe, and the links between them. Default every node.",
+                "links": "Link shape: bezier, orthogonal or straight. Default bezier, as on the canvas.",
+                "background": "Paint the skin background. Default true; false gives a transparent image.",
+                "fontScale": "Text size factor, from 0.5 to 3. Default 1. Large values can make boxes overlap.",
+                "linkWidth": "Link width in pixels, from 0.5 to 8. Default 2.",
+                "padding": "Margin around the drawing in pixels, from 0 to 400. Default 40.",
+                "scale": "Pixel ratio of the PNG, from 1 to 4. Default 2. Ignored for svg.",
+                "layout": "canvas keeps the positions on screen; compact puts boxes in columns by link depth, for a page narrower than the canvas. The canvas is not changed. Default canvas.",
+                "columnGap": "Compact layout: gap between columns in pixels, from 0 to 600.",
+                "rowGap": "Compact layout: gap between boxes of a column in pixels, from 0 to 400."
+            }
+        },
         "graph_add_node": {
             "description": "Instantiate a registered type in the visible graph, with ports and runtime data provided by its registry factory. Return the new instance id and its property description.",
             "properties": {

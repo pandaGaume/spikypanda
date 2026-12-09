@@ -37,6 +37,12 @@ export class GraphAdapter extends McpAdapterBase {
     }
 
     public async executeToolAsync(uri: string, toolName: string, args: Record<string, unknown>): Promise<McpToolResult> {
-        return toToolResult(await this._controller.executeToolAsync(uri, toolName, args));
+        const result = await this._controller.executeToolAsync(uri, toolName, args);
+        // A PNG export is an image block after its description, not base64 inside JSON.
+        if (result.ok && toolName === "graph_export_svg" && (result.data as { format?: string }).format === "png") {
+            const { png, ...meta } = result.data as { png: string } & Record<string, unknown>;
+            return { content: [{ type: "text", text: JSON.stringify(meta) }, { type: "image", data: png, mimeType: "image/png" }], structuredContent: meta };
+        }
+        return toToolResult(result);
     }
 }

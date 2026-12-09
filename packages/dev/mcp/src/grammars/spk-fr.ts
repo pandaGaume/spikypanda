@@ -63,6 +63,26 @@ export default {
         graph_save: {
             description: "Sérialise le graphe courant du studio et le restitue dans le champ graph, utilisable par graph_load. Aucun fichier n’est enregistré sur disque.",
         },
+        graph_export_svg: {
+            description:
+                "Rendre le graphe visible en document SVG, avec la position des nœuds prise sur le canevas, ou en PNG rendu à partir de ce SVG. Les options limitent les ports aux ports reliés ou les masquent, réduisent le graphe à une liste de nœuds, changent la forme des liens, le thème et la taille du texte, ou rangent les boîtes en colonnes compactes. Renvoie la largeur, la hauteur, le nombre de nœuds et de liens, puis le texte SVG ou une image PNG.",
+            properties: {
+                format: "svg renvoie le document en texte ; png renvoie une image. svg par défaut.",
+                skin: "Nom du thème, par exemple light, dark ou helios. Par défaut, le thème affiché.",
+                ports: "Ports à dessiner : all, connected ou none. Avec none, les liens arrivent sur les côtés des boîtes. all par défaut.",
+                portLabels: "Écrire le nom des ports. true par défaut.",
+                nodeIds: "Seulement ces nœuds, lus dans graph_describe, et les liens entre eux. Par défaut, tous les nœuds.",
+                links: "Forme des liens : bezier, orthogonal ou straight. bezier par défaut, comme sur le canevas.",
+                background: "Peindre le fond du thème. true par défaut ; false donne une image transparente.",
+                fontScale: "Facteur de taille du texte, de 0,5 à 3. 1 par défaut. Une grande valeur peut faire se chevaucher les boîtes.",
+                linkWidth: "Épaisseur des liens en pixels, de 0,5 à 8. 2 par défaut.",
+                padding: "Marge autour du dessin en pixels, de 0 à 400. 40 par défaut.",
+                scale: "Rapport de pixels du PNG, de 1 à 4. 2 par défaut. Ignoré pour svg.",
+                layout: "canvas garde les positions à l’écran ; compact range les boîtes en colonnes selon la profondeur des liens, pour une page plus étroite que le canevas. Le canevas n’est pas modifié. canvas par défaut.",
+                columnGap: "Disposition compacte : écart entre colonnes en pixels, de 0 à 600.",
+                rowGap: "Disposition compacte : écart entre les boîtes d’une colonne en pixels, de 0 à 400.",
+            },
+        },
         graph_add_node: {
             description:
                 "Instancie un type enregistré dans le graphe affiché, avec les ports et les données d’exécution fournis par sa factory. Restitue l’identifiant de la nouvelle instance et la description de ses propriétés.",

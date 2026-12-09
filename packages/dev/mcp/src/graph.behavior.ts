@@ -135,6 +135,30 @@ export class GraphBehavior extends McpBehavior {
                 inputSchema: { type: "object", properties: {} },
             },
             {
+                name: "graph_export_svg",
+                description:
+                    "Render the visible graph as an SVG document, with node positions from the canvas layout, or as a PNG rendered from it. Options limit ports to connected ones or hide them, cut the graph to a set of nodes, change link shape, skin and text size, or place boxes in compact columns. Return width, height, node and link counts, then the SVG text or one PNG image.",
+                inputSchema: {
+                    type: "object",
+                    properties: {
+                        format: { type: "string", enum: ["svg", "png"], description: "svg returns the document as text; png returns an image. Default svg." },
+                        skin: { type: "string", description: "Skin name, such as light, dark or helios. Default: the skin on screen." },
+                        ports: { type: "string", enum: ["all", "connected", "none"], description: "Ports to draw. With none, links meet the box sides. Default all." },
+                        portLabels: { type: "boolean", description: "Draw port names. Default true." },
+                        nodeIds: { type: "array", items: { type: "string" }, description: "Only these nodes, from graph_describe, and the links between them. Default every node." },
+                        links: { type: "string", enum: ["bezier", "orthogonal", "straight"], description: "Link shape. Default bezier, as on the canvas." },
+                        background: { type: "boolean", description: "Paint the skin background. Default true; false gives a transparent image." },
+                        fontScale: { type: "number", description: "Text size factor, from 0.5 to 3. Default 1. Large values can make boxes overlap." },
+                        linkWidth: { type: "number", description: "Link width in pixels, from 0.5 to 8. Default 2." },
+                        padding: { type: "number", description: "Margin around the drawing in pixels, from 0 to 400. Default 40." },
+                        scale: { type: "number", description: "Pixel ratio of the PNG, from 1 to 4. Default 2. Ignored for svg." },
+                        layout: { type: "string", enum: ["canvas", "compact"], description: "canvas keeps the positions on screen; compact puts boxes in columns by link depth, for a page narrower than the canvas. The canvas is not changed. Default canvas." },
+                        columnGap: { type: "number", description: "Compact layout: gap between columns in pixels, from 0 to 600." },
+                        rowGap: { type: "number", description: "Compact layout: gap between boxes of a column in pixels, from 0 to 400." },
+                    },
+                },
+            },
+            {
                 name: "graph_add_node",
                 description:
                     "Instantiate a registered type in the visible graph, with ports and runtime data provided by its registry factory. Return the new instance id and its property description.",

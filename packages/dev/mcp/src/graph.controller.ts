@@ -24,6 +24,7 @@ import { enrichNodeDefFromMeta, type GraphRunner, type NodeUI, type Port } from 
 import type { PropertyEntry } from "spikypanda-nodeeditor/inspectable.js";
 import { URI_GRAPH, URI_GRAPH_STATE, URI_PLUGINS, URI_REGISTRY, uriForCapture, uriForNode } from "./resource.uri.js";
 import { thingDescription, thingModel } from "./wot.js";
+import type { SvgRasterizer } from "./widget.raster.js";
 import type { GraphState, NodePropertyState, NodeState, NodeTypeState, PluginsState, RegistryState, SimulationState } from "./state.js";
 
 /** A resource body, in the shape MCP expects but without depending on it. */
@@ -208,7 +209,20 @@ export type PluginLoader = (spec: { url: string; globalName: string; id: string 
 
 export interface GraphControllerOptions {
     readonly pluginLoader?: PluginLoader;
+    /**
+     * Renders an SVG to PNG for `graph_export_svg` with `format: "png"`.
+     * Injected because it needs a browser; without it, PNG is refused.
+     */
+    readonly rasterizeSvg?: SvgRasterizer;
 }
+
+/** Options of `graph_export_svg`, checked before the viewer is asked. */
+const SVG_EXPORT_CHOICES = {
+    ports: ["all", "connected", "none"],
+    links: ["bezier", "orthogonal", "straight"],
+    format: ["svg", "png"],
+    layout: ["canvas", "compact"],
+} as const;
 
 export class GraphController {
     private readonly _runner: GraphRunner;
@@ -246,9 +260,12 @@ export class GraphController {
      */
     private readonly _pluginLoader?: PluginLoader;
 
+    private readonly _rasterizeSvg?: SvgRasterizer;
+
     public constructor(runner: GraphRunner, options: GraphControllerOptions = {}) {
         this._runner = runner;
         this._pluginLoader = options.pluginLoader;
+        this._rasterizeSvg = options.rasterizeSvg;
     }
 
     // ── Resources ──────────────────────────────────────────────────────
@@ -416,6 +433,9 @@ export class GraphController {
             case "graph_save":
                 return ok({ graph: this._readGraph() });
 
+            case "graph_export_svg":
+                return this._graphExportSvg(args);
+
             case "graph_add_node":
                 return this._graphAddNode(args);
 
@@ -434,6 +454,59 @@ export class GraphController {
             default:
                 return fail(`unknown tool: ${toolName}`);
         }
+    }
+
+    /**
+     * The visible graph as SVG, or as a PNG rendered from that SVG.
+     *
+     * Everything is validated here, before the viewer draws: an unknown skin
+     * would otherwise fall back silently to the current one, and a node id
+     * that is not in the graph would silently shrink the figure.
+     */
+    private async _graphExportSvg(args: Record<string, unknown>): Promise<ControllerResult> {
+        const viewer = this._runner.viewer as unknown as {
+            renderSVG?: (options: Record<string, unknown>) => { svg: string; width: number; height: number; nodes: number; links: number };
+            skins?: { names(): ReadonlyArray<string> };
+            nodes: ReadonlyArray<{ id: string }>;
+        };
+        if (typeof viewer.renderSVG !== "function") return fail("this viewer cannot render SVG");
+
+        for (const [key, allowed] of Object.entries(SVG_EXPORT_CHOICES)) {
+            const value = args[key];
+            if (value !== undefined && !(allowed as ReadonlyArray<unknown>).includes(value)) return fail(`${key} must be one of ${allowed.join(", ")}`);
+        }
+        for (const key of ["portLabels", "background"]) {
+            if (args[key] !== undefined && typeof args[key] !== "boolean") return fail(`${key} must be a boolean`);
+        }
+        const ranges: Record<string, [number, number]> = { fontScale: [0.5, 3], linkWidth: [0.5, 8], padding: [0, 400], scale: [1, 4], columnGap: [0, 600], rowGap: [0, 400] };
+        for (const [key, [low, high]] of Object.entries(ranges)) {
+            const value = args[key];
+            if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < low || value > high)) return fail(`${key} must be a number from ${low} to ${high}`);
+        }
+        const skin = args.skin;
+        if (skin !== undefined) {
+            const names = viewer.skins?.names() ?? [];
+            if (typeof skin !== "string" || !names.includes(skin)) return fail(`unknown skin ${JSON.stringify(skin)}; skins are ${names.join(", ")}`);
+        }
+        const nodeIds = args.nodeIds;
+        if (nodeIds !== undefined) {
+            if (!Array.isArray(nodeIds) || nodeIds.some((id) => typeof id !== "string")) return fail("nodeIds must be an array of node id strings");
+            const known = new Set(viewer.nodes.map((n) => n.id));
+            const unknown = (nodeIds as string[]).filter((id) => !known.has(id));
+            if (unknown.length > 0) return fail(`not in the graph: ${unknown.join(", ")}`);
+        }
+
+        const options = Object.fromEntries(
+            ["skin", "ports", "portLabels", "nodeIds", "links", "background", "fontScale", "linkWidth", "padding", "layout", "columnGap", "rowGap"].filter((key) => args[key] !== undefined).map((key) => [key, args[key]])
+        );
+        const rendered = viewer.renderSVG(options);
+        const meta = { width: rendered.width, height: rendered.height, nodes: rendered.nodes, links: rendered.links, options };
+        if ((args.format ?? "svg") === "svg") return ok({ format: "svg", ...meta, svg: rendered.svg });
+
+        if (!this._rasterizeSvg) return fail("PNG needs a browser host; ask for format svg");
+        const scale = (args.scale as number | undefined) ?? 2;
+        const png = await this._rasterizeSvg(rendered.svg, rendered.width, rendered.height, scale);
+        return ok({ format: "png", scale, ...meta, png });
     }
 
     /**

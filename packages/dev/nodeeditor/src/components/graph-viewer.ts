@@ -21,6 +21,142 @@ import type { Dashboard, ISerializedDashboard } from "../dashboard";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+/** Rendering options of `GraphViewer.renderSVG`, for documents and reports. */
+export interface SvgExportOptions {
+    /** Skin name; the current skin when omitted. */
+    readonly skin?: string;
+    /** Ports to draw: every port, only the connected ones, or none (links then meet the box sides). Default "all". */
+    readonly ports?: "all" | "connected" | "none";
+    /** Draw port names. Default true. */
+    readonly portLabels?: boolean;
+    /** Only these node ids, and the links between them. Default: every node. */
+    readonly nodeIds?: ReadonlyArray<string>;
+    /** Link shape. Default "bezier", as on the canvas. */
+    readonly links?: "bezier" | "orthogonal" | "straight";
+    /** Paint the skin background. Default true; false gives a transparent SVG. */
+    readonly background?: boolean;
+    /** Multiplies text sizes, header and port row heights. Default 1. */
+    readonly fontScale?: number;
+    /** Link stroke width in pixels. Default 2. */
+    readonly linkWidth?: number;
+    /** Margin around the drawing in pixels. Default 40. */
+    readonly padding?: number;
+    /**
+     * Box placement. "canvas" (default) keeps the positions on screen;
+     * "compact" puts boxes in columns by link depth, for pages narrower than
+     * the canvas. The canvas itself is not changed.
+     */
+    readonly layout?: "canvas" | "compact";
+    /** Compact layout: horizontal gap between columns, in pixels. */
+    readonly columnGap?: number;
+    /** Compact layout: vertical gap between boxes of one column, in pixels. */
+    readonly rowGap?: number;
+}
+
+export interface SvgExportResult {
+    readonly svg: string;
+    readonly width: number;
+    readonly height: number;
+    /** Nodes and links drawn. */
+    readonly nodes: number;
+    readonly links: number;
+}
+
+/** Minimal box shape `compactLayout` places. */
+interface LayoutBox {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    allInputs: Port[];
+    allOutputs: Port[];
+}
+
+/**
+ * Columns by link depth: a box sits one column right of its deepest source.
+ * Inside a column, boxes are ordered by the mean row of their sources, so
+ * links run mostly level; then each column is centred on the tallest one.
+ * A cycle cannot push a box past the last column.
+ */
+function compactLayout(boxes: LayoutBox[], connections: ReadonlyArray<{ from: Port; to: Port }>, columnGap: number, rowGap: number): void {
+    const owner = new Map<Port, LayoutBox>();
+    for (const b of boxes) for (const p of [...b.allInputs, ...b.allOutputs]) owner.set(p, b);
+    const sources = new Map<LayoutBox, LayoutBox[]>(boxes.map((b) => [b, []]));
+    for (const c of connections) {
+        const from = owner.get(c.from),
+            to = owner.get(c.to);
+        if (from && to && from !== to) sources.get(to)!.push(from);
+    }
+    const column = new Map<LayoutBox, number>(boxes.map((b) => [b, 0]));
+    for (let pass = 0; pass < boxes.length; pass++) {
+        let moved = false;
+        for (const b of boxes) {
+            const depth = Math.min(boxes.length - 1, Math.max(0, ...sources.get(b)!.map((s) => column.get(s)! + 1)));
+            if (depth > column.get(b)!) {
+                column.set(b, depth);
+                moved = true;
+            }
+        }
+        if (!moved) break;
+    }
+    // A box with no source sits just left of its first consumer, not at column 0.
+    for (const b of boxes) {
+        if (sources.get(b)!.length > 0) continue;
+        const consumers = boxes.filter((o) => sources.get(o)!.includes(b));
+        if (consumers.length > 0) column.set(b, Math.max(0, Math.min(...consumers.map((o) => column.get(o)!)) - 1));
+    }
+
+    const columns: LayoutBox[][] = [];
+    for (const b of boxes) (columns[column.get(b)!] ??= []).push(b);
+    const rank = new Map<LayoutBox, number>();
+    let x = 0;
+    const heights: number[] = [];
+    for (const list of columns) {
+        if (!list) continue;
+        const key = (b: LayoutBox) => {
+            const ranked = sources.get(b)!.filter((s) => rank.has(s));
+            return ranked.length > 0 ? ranked.reduce((sum, s) => sum + rank.get(s)!, 0) / ranked.length : b.y / 1e4;
+        };
+        list.sort((a, b) => key(a) - key(b));
+        let y = 0;
+        list.forEach((b, i) => {
+            b.x = x;
+            b.y = y;
+            y += b.h + rowGap;
+            rank.set(b, i / Math.max(1, list.length - 1));
+        });
+        heights.push(y - rowGap);
+        x += Math.max(...list.map((b) => b.w)) + columnGap;
+    }
+    const tallest = Math.max(0, ...heights);
+    let k = 0;
+    for (const list of columns) {
+        if (!list) continue;
+        const shift = (tallest - heights[k++]) / 2;
+        for (const b of list) b.y += shift;
+    }
+}
+
+/** Path data of one link between two port positions. */
+function linkPath(p1: { x: number; y: number }, p2: { x: number; y: number }, shape: "bezier" | "orthogonal" | "straight"): string {
+    if (shape === "straight") return `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+    if (shape === "bezier") {
+        const dx = Math.abs(p2.x - p1.x) * 0.5;
+        return `M ${p1.x} ${p1.y} C ${p1.x + dx} ${p1.y}, ${p2.x - dx} ${p2.y}, ${p2.x} ${p2.y}`;
+    }
+    const dy = p2.y - p1.y;
+    if (p2.x - p1.x < 24) {
+        // Backward link: leave to the right, cross between the two rows, enter from the left.
+        const midY = (p1.y + p2.y) / 2;
+        return `M ${p1.x} ${p1.y} H ${p1.x + 12} V ${midY} H ${p2.x - 12} V ${p2.y} H ${p2.x}`;
+    }
+    if (Math.abs(dy) < 1) return `M ${p1.x} ${p1.y} H ${p2.x}`;
+    const midX = (p1.x + p2.x) / 2;
+    const r = Math.min(8, Math.abs(dy) / 2, midX - p1.x);
+    const s = Math.sign(dy);
+    return `M ${p1.x} ${p1.y} H ${midX - r} Q ${midX} ${p1.y} ${midX} ${p1.y + s * r} V ${p2.y - s * r} Q ${midX} ${p2.y} ${midX + r} ${p2.y} H ${p2.x}`;
+}
+
 /**
  * GraphViewer: standalone graph-editing canvas component.
  *
@@ -920,19 +1056,53 @@ export class GraphViewer {
 
     // ── SVG export ─────────────────────────────────────────────────────
 
-    exportSVG(skinName?: string): string {
+    /**
+     * The graph as an SVG document, with the current skin by default.
+     * A skin name is accepted for callers that predate the options.
+     */
+    exportSVG(skinOrOptions?: string | SvgExportOptions): string {
+        return this.renderSVG(typeof skinOrOptions === "string" ? { skin: skinOrOptions } : (skinOrOptions ?? {})).svg;
+    }
+
+    /**
+     * Render the graph to SVG with layout positions from the canvas.
+     *
+     * The options exist for documents: a report page cannot show 36 nodes
+     * with every port named, so ports can be limited to the connected ones or
+     * hidden, the graph cut to a set of nodes, links drawn at right angles,
+     * and text enlarged. Node positions are always the canvas layout; only
+     * box heights follow the ports drawn.
+     */
+    renderSVG(options: SvgExportOptions = {}): SvgExportResult {
         let theme: ExportProfile = this.currentProfile;
-        if (skinName) {
-            const requestedSkin = this.skins.getSkin(skinName);
+        if (options.skin) {
+            const requestedSkin = this.skins.getSkin(options.skin);
             if (requestedSkin) theme = this._deriveProfileFromSkin(requestedSkin);
         }
+        const ports = options.ports ?? "all";
+        const portLabels = options.portLabels ?? true;
+        const links = options.links ?? "bezier";
+        const fs = options.fontScale ?? 1;
+        const linkWidth = options.linkWidth ?? 2;
 
-        const PADDING = 40,
-            HEADER_H = 24,
+        const PADDING = options.padding ?? 40,
+            HEADER_H = Math.round(24 * fs),
             PORT_R = 5,
-            PORT_SPACING = 20,
+            PORT_SPACING = Math.round(20 * fs),
             PORT_PAD_TOP = 10;
         const FONT = "'Segoe UI', system-ui, sans-serif";
+        const esc = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        const wanted = options.nodeIds && options.nodeIds.length > 0 ? new Set(options.nodeIds) : null;
+        const nodes = wanted ? this.nodes.filter((n) => wanted.has(n.id)) : this.nodes;
+        const includedPorts = new Set<Port>(nodes.flatMap((n) => [...n.inputs, ...n.outputs]));
+        const drawnConnections = this.connections.filter((c) => includedPorts.has(c.from) && includedPorts.has(c.to));
+        const connected = new Set<Port>();
+        for (const c of drawnConnections) {
+            connected.add(c.from);
+            connected.add(c.to);
+        }
+        const shown = (p: Port): boolean => ports === "all" || (ports === "connected" && connected.has(p));
 
         // One drawn box PER ANCHOR, not per node. Split-view nodes (e.g.
         // Feedback Channel, anchorCount >= 2) own several independently-
@@ -950,11 +1120,14 @@ export class GraphViewer {
             h: number;
             inputs: Port[];
             outputs: Port[];
+            /** Every port of the anchor, hidden ones included, which still carry links. */
+            allInputs: Port[];
+            allOutputs: Port[];
         }
+        const compact = options.layout === "compact";
         const boxes: AnchorBox[] = [];
-        const portPositions = new Map<Port, { x: number; y: number }>();
 
-        for (const n of this.nodes) {
+        for (const n of nodes) {
             const headerColor = n.anchors[0]?.headerEl?.getAttribute("style")?.match(/background:\s*([^;]+)/)?.[1] || "#335";
             const inByAnchor: Port[][] = n.anchors.map(() => []);
             const outByAnchor: Port[][] = n.anchors.map(() => []);
@@ -969,20 +1142,34 @@ export class GraphViewer {
 
             for (let ai = 0; ai < n.anchors.length; ai++) {
                 const anchor = n.anchors[ai];
-                const rect = anchor.el.getBoundingClientRect();
-                const w = Math.max(140, rect.width / this.camera.scale);
-                const ins = inByAnchor[ai];
-                const outs = outByAnchor[ai];
-                const maxPorts = Math.max(ins.length, outs.length, 1);
-                const h = HEADER_H + PORT_PAD_TOP + maxPorts * PORT_SPACING + 8;
-                for (let i = 0; i < ins.length; i++) {
-                    portPositions.set(ins[i], { x: anchor.x, y: anchor.y + HEADER_H + PORT_PAD_TOP + i * PORT_SPACING + PORT_SPACING / 2 });
+                const ins = inByAnchor[ai].filter(shown);
+                const outs = outByAnchor[ai].filter(shown);
+                const labelW = n.label.length * 6.5 * fs + 20;
+                let w: number;
+                if (compact) {
+                    // Sized to its text, not to the widget the canvas shows inside the node.
+                    const longest = (list: Port[]) => list.reduce((m, p) => Math.max(m, p.name.length), 0);
+                    const portsW = portLabels ? (longest(ins) + longest(outs)) * 5.4 * fs + 40 : 60;
+                    w = Math.max(100, labelW, portsW);
+                } else {
+                    w = Math.max(140, anchor.el.getBoundingClientRect().width / this.camera.scale, labelW);
                 }
-                for (let i = 0; i < outs.length; i++) {
-                    portPositions.set(outs[i], { x: anchor.x + w, y: anchor.y + HEADER_H + PORT_PAD_TOP + i * PORT_SPACING + PORT_SPACING / 2 });
-                }
-                boxes.push({ label: n.label, headerColor, x: anchor.x, y: anchor.y, w, h, inputs: ins, outputs: outs });
+                const rows = Math.max(ins.length, outs.length);
+                const h = rows > 0 ? HEADER_H + PORT_PAD_TOP + rows * PORT_SPACING + 8 : HEADER_H + 8;
+                boxes.push({ label: n.label, headerColor, x: anchor.x, y: anchor.y, w, h, inputs: ins, outputs: outs, allInputs: inByAnchor[ai], allOutputs: outByAnchor[ai] });
             }
+        }
+
+        if (compact) compactLayout(boxes, drawnConnections, options.columnGap ?? 90 * fs, options.rowGap ?? 24 * fs);
+
+        const portPositions = new Map<Port, { x: number; y: number }>();
+        for (const b of boxes) {
+            const rowY = (i: number) => b.y + HEADER_H + PORT_PAD_TOP + i * PORT_SPACING + PORT_SPACING / 2;
+            b.inputs.forEach((p, i) => portPositions.set(p, { x: b.x, y: rowY(i) }));
+            b.outputs.forEach((p, i) => portPositions.set(p, { x: b.x + b.w, y: rowY(i) }));
+            // A hidden port still anchors its links, at the middle of the box side.
+            for (const p of b.allInputs) if (!portPositions.has(p)) portPositions.set(p, { x: b.x, y: b.y + b.h / 2 });
+            for (const p of b.allOutputs) if (!portPositions.has(p)) portPositions.set(p, { x: b.x + b.w, y: b.y + b.h / 2 });
         }
 
         let minX = Infinity,
@@ -1001,28 +1188,29 @@ export class GraphViewer {
             maxX = 0;
             maxY = 0;
         }
-        const svgW = maxX - minX + PADDING * 2;
-        const svgH = maxY - minY + PADDING * 2;
+        const svgW = Math.ceil(maxX - minX + PADDING * 2);
+        const svgH = Math.ceil(maxY - minY + PADDING * 2);
         const ox = -minX + PADDING,
             oy = -minY + PADDING;
 
         const parts: string[] = [];
         parts.push(`<svg xmlns="${SVG_NS}" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">`);
-        if (theme.background) parts.push(`<rect width="100%" height="100%" fill="${theme.background}" rx="8"/>`);
+        if (theme.background && options.background !== false) parts.push(`<rect width="100%" height="100%" fill="${theme.background}" rx="8"/>`);
 
         const allPortPos = new Map<Port, { x: number; y: number }>();
         for (const [p, pos] of portPositions) allPortPos.set(p, { x: pos.x + ox, y: pos.y + oy });
 
-        for (const c of this.connections) {
+        let linkCount = 0;
+        for (const c of drawnConnections) {
             const p1 = allPortPos.get(c.from);
             const p2 = allPortPos.get(c.to);
             if (!p1 || !p2) continue;
-            const dx = Math.abs(p2.x - p1.x) * 0.5;
-            parts.push(
-                `<path d="M ${p1.x} ${p1.y} C ${p1.x + dx} ${p1.y}, ${p2.x - dx} ${p2.y}, ${p2.x} ${p2.y}" stroke="${theme.connectionStroke}" fill="none" stroke-width="2"/>`
-            );
+            linkCount++;
+            parts.push(`<path d="${linkPath(p1, p2, links)}" stroke="${theme.connectionStroke}" fill="none" stroke-width="${linkWidth}" stroke-linejoin="round"/>`);
         }
 
+        const headerSize = 11 * fs,
+            portSize = 9 * fs;
         for (const b of boxes) {
             const nx = b.x + ox,
                 ny = b.y + oy;
@@ -1030,26 +1218,28 @@ export class GraphViewer {
             parts.push(`<rect x="${nx}" y="${ny}" width="${b.w}" height="${b.h}" rx="8" fill="${theme.nodeBody}" stroke="${theme.nodeBorder}" stroke-width="1"/>`);
             parts.push(`<rect x="${nx}" y="${ny}" width="${b.w}" height="${HEADER_H}" rx="8" fill="${b.headerColor}"/>`);
             parts.push(`<rect x="${nx}" y="${ny + HEADER_H - 8}" width="${b.w}" height="8" fill="${b.headerColor}"/>`);
-            parts.push(`<text x="${nx + 10}" y="${ny + 16}" fill="${theme.headerText}" font-family="${FONT}" font-size="11" font-weight="600">${b.label}</text>`);
+            parts.push(
+                `<text x="${nx + 10}" y="${ny + HEADER_H / 2 + headerSize * 0.36}" fill="${theme.headerText}" font-family="${FONT}" font-size="${headerSize}" font-weight="600">${esc(b.label)}</text>`
+            );
 
-            for (let i = 0; i < b.inputs.length; i++) {
-                const p = b.inputs[i];
+            for (const p of b.inputs) {
                 const pos = allPortPos.get(p)!;
-                const color = PORT_COLORS[p.type];
-                parts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${PORT_R}" fill="${color}" stroke="${theme.portStroke}" stroke-width="1.5"/>`);
-                parts.push(`<text x="${pos.x + PORT_R + 4}" y="${pos.y + 4}" fill="${theme.portLabel}" font-family="${FONT}" font-size="9">${p.name}</text>`);
+                parts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${PORT_R}" fill="${PORT_COLORS[p.type]}" stroke="${theme.portStroke}" stroke-width="1.5"/>`);
+                if (portLabels)
+                    parts.push(`<text x="${pos.x + PORT_R + 4}" y="${pos.y + portSize * 0.4}" fill="${theme.portLabel}" font-family="${FONT}" font-size="${portSize}">${esc(p.name)}</text>`);
             }
-            for (let i = 0; i < b.outputs.length; i++) {
-                const p = b.outputs[i];
+            for (const p of b.outputs) {
                 const pos = allPortPos.get(p)!;
-                const color = PORT_COLORS[p.type];
-                parts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${PORT_R}" fill="${color}" stroke="${theme.portStroke}" stroke-width="1.5"/>`);
-                parts.push(`<text x="${pos.x - PORT_R - 4}" y="${pos.y + 4}" fill="${theme.portLabel}" font-family="${FONT}" font-size="9" text-anchor="end">${p.name}</text>`);
+                parts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${PORT_R}" fill="${PORT_COLORS[p.type]}" stroke="${theme.portStroke}" stroke-width="1.5"/>`);
+                if (portLabels)
+                    parts.push(
+                        `<text x="${pos.x - PORT_R - 4}" y="${pos.y + portSize * 0.4}" fill="${theme.portLabel}" font-family="${FONT}" font-size="${portSize}" text-anchor="end">${esc(p.name)}</text>`
+                    );
             }
             parts.push(`</g>`);
         }
         parts.push(`</svg>`);
-        return parts.join("\n");
+        return { svg: parts.join("\n"), width: svgW, height: svgH, nodes: nodes.length, links: linkCount };
     }
 
     downloadSVG(filename = "graph.svg"): void {

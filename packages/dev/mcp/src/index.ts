@@ -47,7 +47,7 @@ export type { PortState, NodeTypeState, RegistryState, PluginsState, GraphState,
 export { WidgetBehavior } from "./widget.behavior.js";
 export { WidgetAdapter } from "./widget.adapter.js";
 export { WidgetController, type WidgetHost, type WidgetControllerOptions, type WidgetSnapshot, type WidgetSnapshotResult } from "./widget.controller.js";
-export { rasterizeElement, type WidgetImage, type WidgetRasterizer } from "./widget.raster.js";
+export { rasterizeElement, rasterizeSvg, type WidgetImage, type WidgetRasterizer, type SvgRasterizer } from "./widget.raster.js";
 
 export { publishToBroker, type PublishOptions, type Publication } from "./provider.js";
 // The runtime's surface, with no editor: the catalogue, documents and sessions (2026-09-21).

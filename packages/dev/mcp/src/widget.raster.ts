@@ -126,6 +126,23 @@ function surface(width: number, height: number, scale: number, background: strin
     return { canvas, context };
 }
 
+/** Renders an SVG document to PNG at `scale`, on a transparent background unless the SVG paints one. */
+export type SvgRasterizer = (svg: string, width: number, height: number, scale: number) => Promise<string>;
+
+export const rasterizeSvg: SvgRasterizer = async (svg, width, height, scale) => {
+    const image = new Image();
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("no 2D canvas context in this page");
+    context.scale(scale, scale);
+    context.drawImage(image, 0, 0, width, height);
+    return base64Of(canvas);
+};
+
 function base64Of(canvas: HTMLCanvasElement): string {
     return canvas.toDataURL("image/png").replace(/^data:image\/png;base64,/, "");
 }
