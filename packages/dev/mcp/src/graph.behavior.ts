@@ -21,7 +21,7 @@ import { McpBehavior, type McpBehaviorOptions, type McpResource, type McpResourc
 import type { GraphAdapter } from "./graph.adapter.js";
 import { catalogueTools } from "./catalogue.js";
 import { grammarProfilesFor } from "./grammars/profiles.js";
-import { URI_GRAPH, URI_GRAPH_STATE, URI_PLUGINS, URI_REGISTRY } from "./resource.uri.js";
+import { URI_GRAPH, URI_GRAPH_OVERVIEW, URI_GRAPH_STATE, URI_PLUGINS, URI_REGISTRY } from "./resource.uri.js";
 import { METADATA_JSON_SCHEMA } from "spikypanda-core";
 
 /** Reused by every tool that addresses a single node. */
@@ -61,6 +61,7 @@ export class GraphBehavior extends McpBehavior {
             { uri: URI_PLUGINS, name: "Plugins", mimeType: "application/json" },
             { uri: URI_REGISTRY, name: "Node catalogue", mimeType: "application/json" },
             { uri: URI_GRAPH, name: "Graph", mimeType: "application/json" },
+            { uri: URI_GRAPH_OVERVIEW, name: "Graph overview", mimeType: "application/json" },
             { uri: URI_GRAPH_STATE, name: "Simulation state", mimeType: "application/json" },
         ];
     }
@@ -147,12 +148,21 @@ export class GraphBehavior extends McpBehavior {
                 inputSchema: { type: "object", properties: {} },
             },
             {
-                name: "graph_set_metadata",
+                name: "graph_overview",
                 description:
-                    "Change the metadata of the visible graph: its name, displayName, description, MCP grammar and its translations. Each field given replaces that field as a whole; null removes it; fields not given are kept. The metadata is saved with the graph. Return the metadata after the change.",
+                    "Return what the visible graph is, in one read: its metadata and its MCP grammar for the locale (read its instructions first), then every node with its type's purpose and its own metadata, then the links. No positions and no property values; use graph_describe and node_describe for those.",
                 inputSchema: {
                     type: "object",
-                    properties: METADATA_PATCH_PROPERTIES,
+                    properties: { locale: { type: "string", description: "Locale code such as fr or fr-CA, used to choose each grammar (the exact code, then the language without the region, then the default grammar). Default: the default grammar." } },
+                },
+            },
+            {
+                name: "graph_set_metadata",
+                description:
+                    "Change the metadata of the visible graph, or of one node with nodeId: its name, displayName, description, MCP grammar and its translations. Each field given replaces that field as a whole; null removes it; fields not given are kept. The metadata is saved with the graph. Return the metadata after the change.",
+                inputSchema: {
+                    type: "object",
+                    properties: { nodeId: { type: "string", description: "Node id from graph_describe. Absent: the metadata of the graph itself." }, ...METADATA_PATCH_PROPERTIES },
                 },
             },
             {

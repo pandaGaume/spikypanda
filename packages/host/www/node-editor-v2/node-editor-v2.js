@@ -302,7 +302,9 @@
         }, 40, 220);
     }
 
-    const newBtn  = addBtn("New",    () => { viewer.clear(); installLifecycleNodes(); });
+    // New starts a new graph: its metadata goes with the old one (clear() keeps
+    // it, since drill-down also clears before loading a level).
+    const newBtn  = addBtn("New",    () => { viewer.clear(); viewer.metadata = undefined; installLifecycleNodes(); });
     const loadBtn = addBtn("Load",   () => {
         // Forward the live NodeRegistry so saved typeIds resolve back to
         // fresh runtime IRuntimeNode instances that play mode can fire.
@@ -726,6 +728,8 @@
         editorRegistry: editors,
         standards,
         permissions: perms,
+        // Nothing selected: the panel edits the graph's own metadata.
+        graph: viewer,
     });
     window.__nev2.propertyEditor = propertyEditor;
 

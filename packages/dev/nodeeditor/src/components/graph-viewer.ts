@@ -16,7 +16,7 @@ import { transparentDarkSkin, transparentLightSkin } from "../styles/skins/trans
 import { arePortTypesCompatible, ExportProfile, EXPORT_PROFILES, NodeDef, PORT_COLORS, SerializedConnection, SerializedGraph } from "../types";
 import { DebugBus } from "../debug-bus";
 import { validateConnection } from "../connection-validation";
-import type { ILinkRegistry, IMetadata, INodeRegistry, IRuntimeNode } from "spikypanda-core";
+import { Observable, type ILinkRegistry, type IMetadata, type INodeRegistry, type IRuntimeNode } from "spikypanda-core";
 import type { Dashboard, ISerializedDashboard } from "../dashboard";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -349,8 +349,20 @@ export class GraphViewer {
      */
     private _metadata: IMetadata | undefined;
 
-    /** Called after `metadata` is assigned or a load replaces it. */
+    /** Called after `metadata` is assigned or a load replaces it. Single slot: prefer `onMetadataChangedObservable`. */
     public onMetadataChanged: ((metadata: IMetadata | undefined) => void) | null = null;
+
+    private _onMetadataChangedObservable?: Observable<IMetadata | undefined>;
+
+    /**
+     * Fires after `metadata` is assigned or a load replaces it, with a copy
+     * of the new value. Several listeners can subscribe: the property panel
+     * re-renders, the MCP controller signals `spk://graph` to its clients.
+     */
+    public get onMetadataChangedObservable(): Observable<IMetadata | undefined> {
+        if (!this._onMetadataChangedObservable) this._onMetadataChangedObservable = new Observable<IMetadata | undefined>();
+        return this._onMetadataChangedObservable;
+    }
 
     /** A deep copy of the graph's metadata; `undefined` when it has none. */
     public get metadata(): IMetadata | undefined {
@@ -361,6 +373,7 @@ export class GraphViewer {
     public set metadata(value: IMetadata | undefined) {
         this._metadata = value && typeof value === "object" ? structuredClone(value) : undefined;
         if (this.onMetadataChanged) this.onMetadataChanged(this.metadata);
+        if (this._onMetadataChangedObservable?.hasObservers()) this._onMetadataChangedObservable.notifyObservers(this.metadata);
     }
 
     constructor(host: HTMLElement, permissions: Permissions = Permissions.FULL, standards?: StandardsRegistry) {

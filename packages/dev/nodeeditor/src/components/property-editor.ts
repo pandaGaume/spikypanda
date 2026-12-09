@@ -4,6 +4,7 @@ import type { NodeUI } from "../node-ui";
 import { EditorRegistry, IEditor } from "../editor-registry";
 import { Permissions } from "../permissions";
 import { StandardsRegistry, renderStandardShields } from "../standards";
+import { GraphMetadataSection, type ObservableMetadataHolder } from "./graph-metadata-section";
 
 export interface PropertyEditorOptions {
     editorRegistry: EditorRegistry;
@@ -11,6 +12,11 @@ export interface PropertyEditorOptions {
     permissions?: Permissions;
     /** Header label shown when nothing is selected. Defaults to "Properties". */
     title?: string;
+    /**
+     * The graph whose metadata is edited when nothing is selected (the
+     * GraphViewer). Without it, an empty selection shows a placeholder.
+     */
+    graph?: ObservableMetadataHolder;
 }
 
 interface PresetEnvelope {
@@ -72,6 +78,8 @@ export class PropertyEditor {
     private _activeClassEditorHost: HTMLElement | null = null;
     private _activeFieldEditors: IEditor[] = [];
     private _dragDepth = 0;
+    private readonly _graph: ObservableMetadataHolder | null;
+    private _graphSection: GraphMetadataSection | null = null;
 
     public constructor(host: HTMLElement, options: PropertyEditorOptions) {
         this.host = host;
@@ -79,6 +87,7 @@ export class PropertyEditor {
         this.standards = options.standards ?? new StandardsRegistry();
         this.permissions = options.permissions ?? Permissions.FULL;
         this._title = options.title ?? "Properties";
+        this._graph = options.graph ?? null;
 
         host.classList.add("ne-property-editor");
         host.innerHTML = "";
@@ -88,7 +97,7 @@ export class PropertyEditor {
         host.appendChild(this._bodyEl);
 
         this._installDropZone();
-        this._renderEmpty("Select a node or connection", null);
+        this._renderNothingSelected();
     }
 
     /**
@@ -99,7 +108,7 @@ export class PropertyEditor {
         this._currentTarget = nodes.length === 1 ? this._targetFromNode(nodes[0]) : null;
         if (nodes.length === 0) {
             this._dispose();
-            this._renderEmpty("Select a node or connection", null);
+            this._renderNothingSelected();
             return;
         }
         if (nodes.length === 1) {
@@ -136,6 +145,24 @@ export class PropertyEditor {
     }
 
     // ── Rendering ──────────────────────────────────────────────────────
+
+    /**
+     * Nothing selected: the graph itself, its metadata section, when the host
+     * gave the graph; else the placeholder.
+     */
+    private _renderNothingSelected(): void {
+        if (!this._graph) {
+            this._renderEmpty("Select a node or connection", null);
+            return;
+        }
+        this._bodyEl.innerHTML = "";
+        this._bodyEl.appendChild(this._buildHeader("Graph", null));
+        const hint = document.createElement("div");
+        hint.className = "ne-property-editor-empty";
+        hint.textContent = "Select a node or a connection to edit it";
+        this._bodyEl.appendChild(hint);
+        this._graphSection = new GraphMetadataSection(this._bodyEl, this._graph, { readOnly: !this.permissions.write });
+    }
 
     private _renderEmpty(text: string, target: PropertyTarget | null): void {
         this._bodyEl.innerHTML = "";
@@ -419,6 +446,10 @@ export class PropertyEditor {
     // ── Teardown ───────────────────────────────────────────────────────
 
     private _dispose(): void {
+        if (this._graphSection) {
+            this._graphSection.dispose();
+            this._graphSection = null;
+        }
         if (this._activeClassEditor && typeof this._activeClassEditor.dispose === "function") {
             try {
                 this._activeClassEditor.dispose();

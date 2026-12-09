@@ -1,7 +1,8 @@
 # Graph metadata over MCP
 
-9 December 2026. Tool `graph_set_metadata` and the `locale` option of
-`graph_describe`, in the graph behavior (`spk`).
+9 December 2026. Tools `graph_overview` and `graph_set_metadata`, the
+resource `spk://graph/overview`, and the `locale` option of `graph_describe`,
+in the graph behavior (`spk`).
 
 ## Where the metadata comes from
 
@@ -50,7 +51,34 @@ the region, then `grammar`; a translation is never merged with `grammar`).
 `null` when no grammar applies. The rule is graph-core's `grammarFor`,
 re-exported by core.
 
+## `graph_overview` and `spk://graph/overview`
+
+What the graph is, for an agent, in one read. Same content for the tool and
+the resource; the tool takes `locale`.
+
+```json
+{
+  "graph": { "name": "...", "displayName": "...", "description": "...", "grammar": { "description": "...", "instructions": "..." } },
+  "nodes": [
+    { "id": "node_1", "label": "Motor", "type": "Physics.Motor", "purpose": "...", "metadata": { "name": null, "displayName": "...", "description": null, "grammar": { "...": "..." } }, "inputs": ["voltage"], "outputs": ["current"] }
+  ],
+  "links": [{ "from": "node_1.current", "to": "node_2.signal" }]
+}
+```
+
+- `graph` and each node's `metadata` are `null` when the item has none; each
+  `grammar` is already chosen for the locale with `grammarFor`.
+- `purpose` is the type's signature purpose from the registry, `null` when
+  the plugin signed nothing. It is not translated.
+- No positions and no property values: those are `graph_describe` and
+  `node_describe`.
+- The resource changes whenever `spk://graph` does.
+
 ## `graph_set_metadata`
+
+Without `nodeId` it changes the graph's own metadata; with `nodeId` the
+metadata of that node's runtime item (a graph-core `GraphItem`, which saves it
+in its own `data`; a node whose item is not one is refused).
 
 The rules are graph-core's: the fields given go through `checkMetadata` before
 anything is written (an unknown field, a `name` with whitespace or a grammar

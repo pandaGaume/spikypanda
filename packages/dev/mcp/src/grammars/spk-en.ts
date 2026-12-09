@@ -65,10 +65,18 @@ export default {
         graph_save: {
             description: "Serialize the current studio graph and return it in the graph field, suitable for graph_load. This does not save a file on disk.",
         },
+        graph_overview: {
+            description:
+                "Return what the visible graph is, in one read: its metadata and its MCP grammar for the locale (read its instructions first), then every node with its type's purpose and its own metadata, then the links. No positions and no property values; use graph_describe and node_describe for those.",
+            properties: {
+                locale: "Locale code such as fr or fr-CA, used to choose each grammar (the exact code, then the language without the region, then the default grammar). Default: the default grammar.",
+            },
+        },
         graph_set_metadata: {
             description:
-                "Change the metadata of the visible graph: its name, displayName, description, MCP grammar and its translations. Each field given replaces that field as a whole; null removes it; fields not given are kept. The metadata is saved with the graph. Return the metadata after the change.",
+                "Change the metadata of the visible graph, or of one node with nodeId: its name, displayName, description, MCP grammar and its translations. Each field given replaces that field as a whole; null removes it; fields not given are kept. The metadata is saved with the graph. Return the metadata after the change.",
             properties: {
+                nodeId: "Node id from graph_describe. Absent: the metadata of the graph itself.",
                 name: "Stable identifier: no spaces, never translated.",
                 displayName: "Human-readable label.",
                 description: "Human-readable summary.",
@@ -318,6 +326,10 @@ export default {
         "spk://graph": {
             title: "Studio graph",
             description: "Serialized graph currently displayed in the studio.",
+        },
+        "spk://graph/overview": {
+            title: "Studio graph overview",
+            description: "What the graph is, for an agent: the graph's metadata and grammar, each node's purpose and metadata, and the links. No layout and no values.",
         },
         "spk://graph/state": {
             title: "Studio simulation state",

@@ -35,6 +35,13 @@ export const URI_REGISTRY = "spk://registry";
 /** Structure of the current graph: nodes, channels, properties. */
 export const URI_GRAPH = "spk://graph";
 
+/**
+ * What the graph is, for an agent: the graph's metadata and grammar, each
+ * node's purpose and metadata, and the links. No layout and no values.
+ * Changes with the graph.
+ */
+export const URI_GRAPH_OVERVIEW = "spk://graph/overview";
+
 /** Current port values and simulation time. Changes on every step. */
 export const URI_GRAPH_STATE = "spk://graph/state";
 

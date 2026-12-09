@@ -66,10 +66,18 @@ export default {
         graph_save: {
             description: "Sérialise le graphe courant du studio et le restitue dans le champ graph, utilisable par graph_load. Aucun fichier n’est enregistré sur disque.",
         },
+        graph_overview: {
+            description:
+                "Restitue ce qu’est le graphe affiché, en une lecture : ses métadonnées et sa grammaire MCP pour la langue (lire ses instructions en premier), puis chaque nœud avec le rôle de son type et ses propres métadonnées, puis les liens. Ni positions ni valeurs de propriétés ; pour celles-ci, utiliser graph_describe et node_describe.",
+            properties: {
+                locale: "Code de langue, comme fr ou fr-CA, qui sert à choisir chaque grammaire (le code exact, puis la langue sans la région, puis la grammaire par défaut). Par défaut : la grammaire par défaut.",
+            },
+        },
         graph_set_metadata: {
             description:
-                "Modifie les métadonnées du graphe affiché : son nom, son libellé, sa description, sa grammaire MCP et ses traductions. Chaque champ donné remplace ce champ en entier ; null le supprime ; les champs absents sont conservés. Les métadonnées sont enregistrées avec le graphe. Renvoie les métadonnées après la modification.",
+                "Modifie les métadonnées du graphe affiché, ou d’un nœud avec nodeId : son nom, son libellé, sa description, sa grammaire MCP et ses traductions. Chaque champ donné remplace ce champ en entier ; null le supprime ; les champs absents sont conservés. Les métadonnées sont enregistrées avec le graphe. Renvoie les métadonnées après la modification.",
             properties: {
+                nodeId: "Identifiant de nœud, tiré de graph_describe. S’il est absent : les métadonnées du graphe lui-même.",
                 name: "Identifiant stable : sans espace, jamais traduit.",
                 displayName: "Libellé lisible.",
                 description: "Résumé lisible.",
@@ -322,6 +330,10 @@ export default {
         "spk://graph": {
             title: "Graphe du studio",
             description: "Graphe sérialisé actuellement affiché dans le studio.",
+        },
+        "spk://graph/overview": {
+            title: "Vue d’ensemble du graphe du studio",
+            description: "Ce qu’est le graphe, pour un agent : les métadonnées et la grammaire du graphe, le rôle et les métadonnées de chaque nœud, et les liens. Ni disposition ni valeurs.",
         },
         "spk://graph/state": {
             title: "État de simulation du studio",

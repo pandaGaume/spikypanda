@@ -18,11 +18,11 @@
  * so it will happily write to a property the node declared read-only. This
  * checks `editable` first and refuses, returning the node's own `hint`.
  */
-import { checkMetadata, getEditorSchema, grammarFor, METADATA_FIELDS, resolveQuantityKind, resolveUnit, updateMetadata, type IFieldOptions, type IPortDescriptor, type MetadataPatch, type NodeRegistry } from "spikypanda-core";
+import { checkMetadata, getEditorSchema, grammarFor, METADATA_FIELDS, resolveQuantityKind, resolveUnit, updateMetadata, type IFieldOptions, type IMetadata, type IPortDescriptor, type MetadataPatch, type NodeRegistry } from "spikypanda-core";
 import { describeRegistry, searchRegistry } from "./catalogue.js";
 import { enrichNodeDefFromMeta, type GraphRunner, type NodeUI, type Port } from "spikypanda-nodeeditor";
 import type { PropertyEntry } from "spikypanda-nodeeditor/inspectable.js";
-import { URI_GRAPH, URI_GRAPH_STATE, URI_PLUGINS, URI_REGISTRY, uriForCapture, uriForNode } from "./resource.uri.js";
+import { URI_GRAPH, URI_GRAPH_OVERVIEW, URI_GRAPH_STATE, URI_PLUGINS, URI_REGISTRY, uriForCapture, uriForNode } from "./resource.uri.js";
 import { thingDescription, thingModel } from "./wot.js";
 import type { SvgRasterizer } from "./widget.raster.js";
 import type { GraphState, NodePropertyState, NodeState, NodeTypeState, PluginsState, RegistryState, SimulationState } from "./state.js";
@@ -266,6 +266,10 @@ export class GraphController {
         this._runner = runner;
         this._pluginLoader = options.pluginLoader;
         this._rasterizeSvg = options.rasterizeSvg;
+        // The graph's metadata can change outside this controller (the
+        // editor's property panel, a file load): every change reaches the
+        // MCP clients as a change of spk://graph.
+        (runner.viewer as { onMetadataChangedObservable?: { add(callback: () => void): unknown } } | undefined)?.onMetadataChangedObservable?.add(() => this._changed(URI_GRAPH));
     }
 
     // ── Resources ──────────────────────────────────────────────────────
@@ -280,6 +284,8 @@ export class GraphController {
                 return jsonResource(uri, this._readGraph());
             case URI_GRAPH_STATE:
                 return jsonResource(uri, this._readGraphState());
+            case URI_GRAPH_OVERVIEW:
+                return jsonResource(uri, this._readOverview());
             default:
                 break;
         }
@@ -375,6 +381,11 @@ export class GraphController {
 
             case "graph_set_metadata":
                 return this._graphSetMetadata(args);
+
+            case "graph_overview": {
+                if (args.locale !== undefined && (typeof args.locale !== "string" || args.locale.length === 0)) return fail("locale must be a non-empty string, such as fr or fr-CA");
+                return ok(this._readOverview(args.locale as string | undefined));
+            }
 
             case "registry_list_nodes":
                 return ok(this._readRegistry(this._localesOf(args.locale)));
@@ -867,15 +878,76 @@ export class GraphController {
      * `null` removes it, absent fields are kept).
      */
     private _graphSetMetadata(args: Record<string, unknown>): ControllerResult {
-        const given = Object.fromEntries(Object.entries(args).filter(([, value]) => value !== null));
+        const { nodeId, ...fields } = args;
+        const given = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== null));
         const problems = checkMetadata(given);
         if (problems.length > 0) return fail(problems.join("; "));
-        if (!METADATA_FIELDS.some((key) => key in args)) return fail(`give at least one of ${METADATA_FIELDS.join(", ")}`);
+        if (!METADATA_FIELDS.some((key) => key in fields)) return fail(`give at least one of ${METADATA_FIELDS.join(", ")}`);
 
-        const viewer = this._runner.viewer;
-        viewer.metadata = updateMetadata(viewer.metadata, args as MetadataPatch);
+        // Without nodeId: the graph's own metadata, kept by the viewer.
+        if (nodeId === undefined) {
+            const viewer = this._runner.viewer;
+            // The viewer's metadata observable signals spk://graph (constructor).
+            viewer.metadata = updateMetadata(viewer.metadata, fields as MetadataPatch);
+            return ok({ metadata: viewer.metadata ?? null });
+        }
+
+        // With nodeId: the node's runtime item, a graph-core GraphItem, which
+        // saves its metadata in its own data.
+        if (typeof nodeId !== "string") return fail("nodeId must be a node id from graph_describe");
+        const node = this._nodeById(nodeId);
+        if (!node) return fail(`node "${nodeId}" is not in the graph`);
+        const item = (node.item as unknown as { data: unknown }).data;
+        if (!carriesMetadata(item)) return fail(`node "${nodeId}" has no runtime item that can carry metadata`);
+        item.metadata = updateMetadata(item.metadata, fields as MetadataPatch);
+        this._changed(uriForNode(node.id));
         this._changed(URI_GRAPH);
-        return ok({ metadata: viewer.metadata ?? null });
+        return ok({ nodeId, metadata: item.metadata ?? null });
+    }
+
+    /**
+     * What the graph is, for an agent, in one read: the graph's metadata with
+     * its grammar for the locale, then every node with its type's purpose and
+     * its own metadata, then the links. Grammars are resolved with
+     * graph-core's `grammarFor`, so each item gives one grammar, never a merge.
+     * No positions and no property values: those are `graph_describe` and
+     * `node_describe`.
+     */
+    private _readOverview(locale?: string): GraphOverview {
+        const viewer = this._runner.viewer;
+        const registry = viewer.getNodeRegistry();
+        const summary = (metadata: IMetadata | undefined): MetadataSummary | null =>
+            metadata
+                ? {
+                      name: metadata.name ?? null,
+                      displayName: metadata.displayName ?? null,
+                      description: metadata.description ?? null,
+                      grammar: grammarFor(metadata, locale) ?? null,
+                  }
+                : null;
+        const nodeOfPort = (port: Port, side: "out" | "in"): NodeUI | undefined =>
+            viewer.nodes.find((n) => (side === "out" ? n.outputs.includes(port) || n.controlOutputs?.includes(port) : n.inputs.includes(port) || n.controlInputs?.includes(port)));
+        return {
+            graph: summary(viewer.metadata),
+            nodes: viewer.nodes.map((node) => {
+                const item = (node.item as unknown as { data: unknown }).data;
+                const meta = node.typeId && registry ? registry.meta(node.typeId) : undefined;
+                return {
+                    id: node.id,
+                    label: node.label,
+                    type: node.typeId ?? null,
+                    purpose: meta?.signature?.purpose ?? null,
+                    metadata: summary(carriesMetadata(item) ? item.metadata : undefined),
+                    inputs: node.inputs.map((p) => p.name),
+                    outputs: node.outputs.map((p) => p.name),
+                };
+            }),
+            links: viewer.connections.flatMap((c) => {
+                const from = nodeOfPort(c.from, "out");
+                const to = nodeOfPort(c.to, "in");
+                return from && to ? [{ from: `${from.id}.${c.from.name}`, to: `${to.id}.${c.to.name}` }] : [];
+            }),
+        };
     }
 
     private _graphLoad(args: Record<string, unknown>): ControllerResult {
@@ -1155,5 +1227,35 @@ export class GraphController {
     /** Signal a resource change. The adapter forwards it onto MCP. */
     private _changed(uri: string): void {
         this.onChanged(uri);
+        // The overview is read from the graph: it changes with it.
+        if (uri === URI_GRAPH) this.onChanged(URI_GRAPH_OVERVIEW);
     }
+}
+
+/** A graph-core item's metadata as the overview gives it: the grammar already resolved for the locale. */
+interface MetadataSummary {
+    readonly name: string | null;
+    readonly displayName: string | null;
+    readonly description: string | null;
+    readonly grammar: { readonly description?: string; readonly instructions?: string } | null;
+}
+
+/** `graph_overview` and `spk://graph/overview`. */
+export interface GraphOverview {
+    readonly graph: MetadataSummary | null;
+    readonly nodes: ReadonlyArray<{
+        readonly id: string;
+        readonly label: string;
+        readonly type: string | null;
+        readonly purpose: string | null;
+        readonly metadata: MetadataSummary | null;
+        readonly inputs: ReadonlyArray<string>;
+        readonly outputs: ReadonlyArray<string>;
+    }>;
+    readonly links: ReadonlyArray<{ readonly from: string; readonly to: string }>;
+}
+
+/** A runtime item that can carry graph-core metadata: a GraphItem, which declares the property. */
+function carriesMetadata(item: unknown): item is { metadata: IMetadata | undefined } {
+    return item !== null && typeof item === "object" && "metadata" in item;
 }
