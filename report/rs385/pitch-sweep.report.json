@@ -1,0 +1,346 @@
+{
+ "ReportMetadata": {
+  "id": "DV-CR-RS385-PS-001",
+  "revision": "B",
+  "status": "DRAFT",
+  "category": "CR",
+  "language": "fr",
+  "date": "2026-12-09",
+  "organization": "DotVision, Engineering & Research",
+  "confidentiality": null,
+  "reviewer": null,
+  "approver": null,
+  "skill": "industrial-scientific-report 1.0.0",
+  "supersedes": {
+   "revision": "A",
+   "commit": "b7308a4"
+  }
+ },
+ "EquipmentUnderTest": {
+  "id": "EUT-graph",
+  "kind": "numerical model",
+  "nodes": 36,
+  "connections": 40
+ },
+ "ExperimentalProtocol": {
+  "id": "PROT-1",
+  "script": "S-sweep2",
+  "pitches_deg": [
+   0,
+   15,
+   30,
+   45,
+   60,
+   75,
+   90
+  ],
+  "dt_s": 8e-05,
+  "settleSteps": 5000,
+  "captureSteps": 5000,
+  "repetitions": 1
+ },
+ "DatasetReference": [
+  {
+   "id": "D00",
+   "file": "data/pitch-sweep/raw/pitch_0.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 0 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "6a0f2d0d6a54994ed84b07b477c291629af46c826ceb2539b8ae071fdbe41c9a",
+   "bytes": 1205288
+  },
+  {
+   "id": "D15",
+   "file": "data/pitch-sweep/raw/pitch_15.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 15 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "8fc924f6da71d2a7002b6c87e274bce3dd60573e9b5b71d59fe159352edffa1f",
+   "bytes": 1242052
+  },
+  {
+   "id": "D30",
+   "file": "data/pitch-sweep/raw/pitch_30.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 30 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "32eaac98c064b5a9062ad0881e8cef28d9991c33549694861ef960bd44f8cdfb",
+   "bytes": 1241138
+  },
+  {
+   "id": "D45",
+   "file": "data/pitch-sweep/raw/pitch_45.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 45 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "dd94866189daf53babdd67f3d22ed61d90ee4d3e686cc80f9aa857632817132c",
+   "bytes": 1234794
+  },
+  {
+   "id": "D60",
+   "file": "data/pitch-sweep/raw/pitch_60.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 60 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "dd34eace961f9791a29a8b584a100844ca3242f826835b732c56f1783048e23b",
+   "bytes": 1244500
+  },
+  {
+   "id": "D75",
+   "file": "data/pitch-sweep/raw/pitch_75.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 75 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "f8f4dd482a5092dafd1eeb6d11cd3e594865f2e971c60ada304299caa4a58b7a",
+   "bytes": 1248660
+  },
+  {
+   "id": "D90",
+   "file": "data/pitch-sweep/raw/pitch_90.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 90 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "a8c9a65e9a2e8ac565d59d4d6b79034c27d7731f2399cb3a116f4f1868d6f46a",
+   "bytes": 1246462
+  }
+ ],
+ "ProcessingOperation": [
+  {
+   "id": "T-A",
+   "inputs": [
+    "D00",
+    "D15",
+    "D30",
+    "D45",
+    "D60",
+    "D75",
+    "D90"
+   ],
+   "output": "T-A-out",
+   "script": "S-rev-a-analyze"
+  },
+  {
+   "id": "T-B",
+   "inputs": [
+    "D00",
+    "D15",
+    "D30",
+    "D45",
+    "D60",
+    "D75",
+    "D90"
+   ],
+   "output": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "script": "S-analyze"
+  },
+  {
+   "id": "T-F",
+   "inputs": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "output": "rev-b figures",
+   "script": "S-figures"
+  }
+ ],
+ "Hypothesis": [
+  {
+   "id": "H1",
+   "status": "supported in model"
+  },
+  {
+   "id": "H2",
+   "status": "supported in model"
+  },
+  {
+   "id": "H3",
+   "status": "supported with omega^4 correction"
+  },
+  {
+   "id": "H4",
+   "status": "rejected as stated"
+  }
+ ],
+ "ComputedIndicator": [
+  {
+   "id": "IND-I1x-0",
+   "value_A": 0.5843330176435435,
+   "U_k2_A": 0.0005107024986498256,
+   "source": "T-B-out"
+  },
+  {
+   "id": "IND-cos-residual",
+   "value_pct": 0.14262348634965025,
+   "source": "T-B-checks"
+  },
+  {
+   "id": "IND-FZ-unexplained",
+   "value_N_per_cos": -0.020068819710921736,
+   "source": "T-B-checks"
+  },
+  {
+   "id": "IND-acc1x-ratio",
+   "observed": 1.0184067188998482,
+   "expected": 1.0186247401118746,
+   "source": "T-B-checks"
+  }
+ ],
+ "ScientificFigure": [
+  {
+   "id": "FIG1",
+   "number": 1
+  },
+  {
+   "id": "FIG2",
+   "number": 2
+  },
+  {
+   "id": "FIG3",
+   "number": 3
+  },
+  {
+   "id": "FIG4",
+   "number": 4
+  },
+  {
+   "id": "FIG5",
+   "number": 5
+  },
+  {
+   "id": "FIG6",
+   "number": 6
+  },
+  {
+   "id": "FIG7",
+   "number": 7
+  },
+  {
+   "id": "FIG8",
+   "number": 8
+  },
+  {
+   "id": "FIG9",
+   "number": 9
+  },
+  {
+   "id": "FIG10",
+   "number": 10
+  },
+  {
+   "id": "FIG11",
+   "number": 11
+  }
+ ],
+ "Anomaly": [
+  {
+   "id": "A1"
+  },
+  {
+   "id": "A2"
+  },
+  {
+   "id": "A3"
+  },
+  {
+   "id": "A4"
+  },
+  {
+   "id": "A5"
+  },
+  {
+   "id": "A6"
+  },
+  {
+   "id": "A7"
+  },
+  {
+   "id": "A8"
+  },
+  {
+   "id": "A9"
+  }
+ ],
+ "Conclusion": [
+  {
+   "id": "C1",
+   "evidence": [
+    "IND-I1x-0",
+    "IND-cos-residual",
+    "FIG7"
+   ]
+  },
+  {
+   "id": "C2",
+   "evidence": [
+    "T-B-checks",
+    "FIG10"
+   ]
+  },
+  {
+   "id": "C3",
+   "evidence": [
+    "IND-acc1x-ratio",
+    "FIG11"
+   ]
+  },
+  {
+   "id": "C4",
+   "evidence": [
+    "IND-FZ-unexplained",
+    "FIG9"
+   ]
+  }
+ ],
+ "Recommendation": [
+  {
+   "id": "R1"
+  },
+  {
+   "id": "R2"
+  },
+  {
+   "id": "R3"
+  },
+  {
+   "id": "R4"
+  },
+  {
+   "id": "R5"
+  },
+  {
+   "id": "R6"
+  }
+ ],
+ "AcceptanceCriterion": []
+}

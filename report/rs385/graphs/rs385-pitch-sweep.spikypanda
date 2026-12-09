@@ -1,0 +1,2525 @@
+{
+  "version": 4,
+  "layout": {
+    "nodes": [
+      {
+        "id": "node_2",
+        "typeId": "Physics.Scene:earth",
+        "x": -480,
+        "y": -60,
+        "inputs": [
+          {
+            "name": "atmosphere_in",
+            "type": "atmosphere",
+            "direction": "input"
+          },
+          {
+            "name": "solver_in_0",
+            "type": "solver",
+            "direction": "input"
+          },
+          {
+            "name": "shared_in_0",
+            "type": "shared",
+            "direction": "input"
+          },
+          {
+            "name": "gravity_in",
+            "type": "vec3",
+            "direction": "input"
+          },
+          {
+            "name": "temperature_in",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "pressure_in",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "density_in",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "time_scale_in",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "local_position_in",
+            "type": "vec3",
+            "direction": "input"
+          },
+          {
+            "name": "local_rotation_in",
+            "type": "vec4",
+            "direction": "input"
+          },
+          {
+            "name": "local_scale_in",
+            "type": "vec3",
+            "direction": "input"
+          },
+          {
+            "name": "local",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "parentWorld",
+            "type": "matrix44",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "scene_out",
+            "type": "scene",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_3",
+        "typeId": "spk.geometry:attitude",
+        "x": -1000,
+        "y": 320,
+        "inputs": [
+          {
+            "name": "yaw",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "pitch",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "roll",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "rotation",
+            "type": "vec4",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_4",
+        "typeId": "spk.geometry:transform",
+        "x": -700,
+        "y": 320,
+        "inputs": [
+          {
+            "name": "translation",
+            "type": "vec3",
+            "direction": "input"
+          },
+          {
+            "name": "rotation",
+            "type": "vec4",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "matrix",
+            "type": "matrix44",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_5",
+        "typeId": "Logic.Input:slider",
+        "x": 20,
+        "y": 240,
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "value",
+            "type": "float",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_6",
+        "typeId": "Physics.Electric.Motor.DC:dynamic",
+        "x": 360,
+        "y": 80,
+        "inputs": [
+          {
+            "name": "local",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "scene",
+            "type": "scene",
+            "direction": "input"
+          },
+          {
+            "name": "parentWorld",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "fault_0",
+            "type": "any",
+            "direction": "input"
+          },
+          {
+            "name": "armatureVoltage",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "loadTorque",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "fault_1",
+            "type": "any",
+            "direction": "input"
+          },
+          {
+            "name": "fault_2",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "world",
+            "type": "matrix44",
+            "direction": "output"
+          },
+          {
+            "name": "armatureCurrent",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "angularVelocity",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "electromagneticTorque",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "forceY",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "forceZ",
+            "type": "float",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_7",
+        "typeId": "Physics.Mechanical.Load:turbine",
+        "x": -180,
+        "y": 420,
+        "inputs": [
+          {
+            "name": "local",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "parentWorld",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "scene",
+            "type": "scene",
+            "direction": "input"
+          },
+          {
+            "name": "angularVelocity",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "fault_0",
+            "type": "any",
+            "direction": "input"
+          },
+          {
+            "name": "fault_1",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "world",
+            "type": "matrix44",
+            "direction": "output"
+          },
+          {
+            "name": "applyTo",
+            "type": "fault",
+            "direction": "output"
+          },
+          {
+            "name": "loadTorque",
+            "type": "float",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_8",
+        "typeId": "Physics.Mechanical.Fault:rotor-imbalance",
+        "x": -560,
+        "y": 620,
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "applyTo",
+            "type": "fault",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_9",
+        "typeId": "Physics.Mechanical.Fault:rotor-eccentricity",
+        "x": -580,
+        "y": 740,
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "applyTo",
+            "type": "fault",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_10",
+        "typeId": "Control.Feedback:channel",
+        "x": 720,
+        "y": 40,
+        "anchors": [
+          {
+            "x": 720,
+            "y": 40
+          },
+          {
+            "x": -560,
+            "y": 520
+          }
+        ],
+        "inputs": [
+          {
+            "name": "input",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "output",
+            "type": "any",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_11",
+        "typeId": "Physics.Mechanical.Housing:mechanics",
+        "x": 660,
+        "y": 240,
+        "inputs": [
+          {
+            "name": "local",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "forceX",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "forceY",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "forceZ",
+            "type": "float",
+            "direction": "input"
+          },
+          {
+            "name": "parentWorld",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "dt",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "world",
+            "type": "matrix44",
+            "direction": "output"
+          },
+          {
+            "name": "accelerationX",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "accelerationY",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "accelerationZ",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "acceleration",
+            "type": "vec3",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_12",
+        "typeId": "Physics.Mechanical.Vibration:imu",
+        "x": 1120,
+        "y": 240,
+        "inputs": [
+          {
+            "name": "local",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "parentWorld",
+            "type": "matrix44",
+            "direction": "input"
+          },
+          {
+            "name": "acceleration",
+            "type": "vec3",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "world",
+            "type": "matrix44",
+            "direction": "output"
+          },
+          {
+            "name": "measuredAcceleration",
+            "type": "vec3",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_13",
+        "typeId": "spk.geometry:cartesian3-split",
+        "x": 1540,
+        "y": 260,
+        "inputs": [
+          {
+            "name": "vec3",
+            "type": "vec3",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "x",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "y",
+            "type": "float",
+            "direction": "output"
+          },
+          {
+            "name": "z",
+            "type": "float",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_14",
+        "typeId": "Physics.Electric.Motor.DC:currentSensor",
+        "x": 1080,
+        "y": 100,
+        "inputs": [
+          {
+            "name": "armatureCurrent",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "measuredCurrent",
+            "type": "float",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_15",
+        "typeId": "Viz.Plot:line",
+        "x": 1960,
+        "y": 40,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_16",
+        "typeId": "Viz.Plot:line",
+        "x": 1960,
+        "y": 160,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_17",
+        "typeId": "Viz.Plot:line",
+        "x": 1960,
+        "y": 280,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_18",
+        "typeId": "Viz.Plot:line",
+        "x": 1960,
+        "y": 400,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_19",
+        "typeId": "Viz.Plot:line",
+        "x": 1960,
+        "y": 520,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_20",
+        "typeId": "Viz.Plot:line",
+        "x": 1960,
+        "y": 640,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "float",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_21",
+        "typeId": "DSP.Stream:buffer",
+        "x": 1820,
+        "y": 820,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "frame",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_22",
+        "typeId": "DSP.Window:window",
+        "x": 2000,
+        "y": 820,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "windowed",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_23",
+        "typeId": "DSP.Transform:fft",
+        "x": 2180,
+        "y": 820,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "spectrum",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_24",
+        "typeId": "Viz.Plot:spectrum",
+        "x": 2420,
+        "y": 820,
+        "inputs": [
+          {
+            "name": "magnitudes",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_25",
+        "typeId": "DSP.Stream:buffer",
+        "x": 1820,
+        "y": 1020,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "frame",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_26",
+        "typeId": "DSP.Window:window",
+        "x": 2000,
+        "y": 1020,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "windowed",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_27",
+        "typeId": "DSP.Transform:fft",
+        "x": 2220,
+        "y": 1020,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "spectrum",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_28",
+        "typeId": "Viz.Plot:spectrum",
+        "x": 2420,
+        "y": 1020,
+        "inputs": [
+          {
+            "name": "magnitudes",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_29",
+        "typeId": "DSP.Stream:buffer",
+        "x": 1700,
+        "y": 1220,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "frame",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_30",
+        "typeId": "DSP.Window:window",
+        "x": 1940,
+        "y": 1220,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "windowed",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_31",
+        "typeId": "DSP.Transform:fft",
+        "x": 2180,
+        "y": 1220,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "spectrum",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_32",
+        "typeId": "Viz.Plot:spectrum",
+        "x": 2420,
+        "y": 1220,
+        "inputs": [
+          {
+            "name": "magnitudes",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_33",
+        "typeId": "DSP.Stream:buffer",
+        "x": 1700,
+        "y": 1420,
+        "inputs": [
+          {
+            "name": "value",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "frame",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_34",
+        "typeId": "DSP.Window:window",
+        "x": 1940,
+        "y": 1420,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "windowed",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_35",
+        "typeId": "DSP.Transform:fft",
+        "x": 2180,
+        "y": 1420,
+        "inputs": [
+          {
+            "name": "signal",
+            "type": "tensor",
+            "direction": "input"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "spectrum",
+            "type": "tensor",
+            "direction": "output"
+          }
+        ]
+      },
+      {
+        "id": "node_36",
+        "typeId": "Viz.Plot:spectrum",
+        "x": 2420,
+        "y": 1420,
+        "inputs": [
+          {
+            "name": "magnitudes",
+            "type": "any",
+            "direction": "input"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "node_38",
+        "typeId": "Physics.Mechanical.Fault:rotor-sag",
+        "x": 100,
+        "y": 420,
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "applyTo",
+            "type": "fault",
+            "direction": "output"
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "node_5:value->node_6:armatureVoltage",
+        "fromNodeId": "node_5",
+        "fromPortIndex": 0,
+        "toNodeId": "node_6",
+        "toPortIndex": 4
+      },
+      {
+        "id": "node_3:rotation->node_4:rotation",
+        "fromNodeId": "node_3",
+        "fromPortIndex": 0,
+        "toNodeId": "node_4",
+        "toPortIndex": 1
+      },
+      {
+        "id": "node_4:matrix->node_6:parentWorld",
+        "fromNodeId": "node_4",
+        "fromPortIndex": 0,
+        "toNodeId": "node_6",
+        "toPortIndex": 2
+      },
+      {
+        "id": "node_4:matrix->node_7:parentWorld",
+        "fromNodeId": "node_4",
+        "fromPortIndex": 0,
+        "toNodeId": "node_7",
+        "toPortIndex": 1
+      },
+      {
+        "id": "node_4:matrix->node_11:parentWorld",
+        "fromNodeId": "node_4",
+        "fromPortIndex": 0,
+        "toNodeId": "node_11",
+        "toPortIndex": 4
+      },
+      {
+        "id": "node_8:applyTo->node_7:fault_0",
+        "fromNodeId": "node_8",
+        "fromPortIndex": 0,
+        "toNodeId": "node_7",
+        "toPortIndex": 4
+      },
+      {
+        "id": "node_9:applyTo->node_7:fault_1",
+        "fromNodeId": "node_9",
+        "fromPortIndex": 0,
+        "toNodeId": "node_7",
+        "toPortIndex": 5
+      },
+      {
+        "id": "node_7:applyTo->node_6:fault_0",
+        "fromNodeId": "node_7",
+        "fromPortIndex": 1,
+        "toNodeId": "node_6",
+        "toPortIndex": 3
+      },
+      {
+        "id": "node_6:angularVelocity->node_10:input",
+        "fromNodeId": "node_6",
+        "fromPortIndex": 2,
+        "toNodeId": "node_10",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_10:output->node_7:angularVelocity",
+        "fromNodeId": "node_10",
+        "fromPortIndex": 0,
+        "toNodeId": "node_7",
+        "toPortIndex": 3
+      },
+      {
+        "id": "node_6:forceY->node_11:forceY",
+        "fromNodeId": "node_6",
+        "fromPortIndex": 4,
+        "toNodeId": "node_11",
+        "toPortIndex": 2
+      },
+      {
+        "id": "node_6:forceZ->node_11:forceZ",
+        "fromNodeId": "node_6",
+        "fromPortIndex": 5,
+        "toNodeId": "node_11",
+        "toPortIndex": 3
+      },
+      {
+        "id": "node_11:acceleration->node_12:acceleration",
+        "fromNodeId": "node_11",
+        "fromPortIndex": 4,
+        "toNodeId": "node_12",
+        "toPortIndex": 2
+      },
+      {
+        "id": "node_12:measuredAcceleration->node_13:vec3",
+        "fromNodeId": "node_12",
+        "fromPortIndex": 1,
+        "toNodeId": "node_13",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_6:armatureCurrent->node_14:armatureCurrent",
+        "fromNodeId": "node_6",
+        "fromPortIndex": 1,
+        "toNodeId": "node_14",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_2:scene_out->node_6:scene",
+        "fromNodeId": "node_2",
+        "fromPortIndex": 0,
+        "toNodeId": "node_6",
+        "toPortIndex": 1
+      },
+      {
+        "id": "node_14:measuredCurrent->node_15:value",
+        "fromNodeId": "node_14",
+        "fromPortIndex": 0,
+        "toNodeId": "node_15",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_13:x->node_16:value",
+        "fromNodeId": "node_13",
+        "fromPortIndex": 0,
+        "toNodeId": "node_16",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_13:y->node_17:value",
+        "fromNodeId": "node_13",
+        "fromPortIndex": 1,
+        "toNodeId": "node_17",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_13:z->node_18:value",
+        "fromNodeId": "node_13",
+        "fromPortIndex": 2,
+        "toNodeId": "node_18",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_6:angularVelocity->node_19:value",
+        "fromNodeId": "node_6",
+        "fromPortIndex": 2,
+        "toNodeId": "node_19",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_7:loadTorque->node_20:value",
+        "fromNodeId": "node_7",
+        "fromPortIndex": 2,
+        "toNodeId": "node_20",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_14:measuredCurrent->node_21:value",
+        "fromNodeId": "node_14",
+        "fromPortIndex": 0,
+        "toNodeId": "node_21",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_21:frame->node_22:signal",
+        "fromNodeId": "node_21",
+        "fromPortIndex": 0,
+        "toNodeId": "node_22",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_22:windowed->node_23:signal",
+        "fromNodeId": "node_22",
+        "fromPortIndex": 0,
+        "toNodeId": "node_23",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_23:spectrum->node_24:magnitudes",
+        "fromNodeId": "node_23",
+        "fromPortIndex": 0,
+        "toNodeId": "node_24",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_13:x->node_25:value",
+        "fromNodeId": "node_13",
+        "fromPortIndex": 0,
+        "toNodeId": "node_25",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_25:frame->node_26:signal",
+        "fromNodeId": "node_25",
+        "fromPortIndex": 0,
+        "toNodeId": "node_26",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_26:windowed->node_27:signal",
+        "fromNodeId": "node_26",
+        "fromPortIndex": 0,
+        "toNodeId": "node_27",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_27:spectrum->node_28:magnitudes",
+        "fromNodeId": "node_27",
+        "fromPortIndex": 0,
+        "toNodeId": "node_28",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_13:y->node_29:value",
+        "fromNodeId": "node_13",
+        "fromPortIndex": 1,
+        "toNodeId": "node_29",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_29:frame->node_30:signal",
+        "fromNodeId": "node_29",
+        "fromPortIndex": 0,
+        "toNodeId": "node_30",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_30:windowed->node_31:signal",
+        "fromNodeId": "node_30",
+        "fromPortIndex": 0,
+        "toNodeId": "node_31",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_31:spectrum->node_32:magnitudes",
+        "fromNodeId": "node_31",
+        "fromPortIndex": 0,
+        "toNodeId": "node_32",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_13:z->node_33:value",
+        "fromNodeId": "node_13",
+        "fromPortIndex": 2,
+        "toNodeId": "node_33",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_33:frame->node_34:signal",
+        "fromNodeId": "node_33",
+        "fromPortIndex": 0,
+        "toNodeId": "node_34",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_34:windowed->node_35:signal",
+        "fromNodeId": "node_34",
+        "fromPortIndex": 0,
+        "toNodeId": "node_35",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_35:spectrum->node_36:magnitudes",
+        "fromNodeId": "node_35",
+        "fromPortIndex": 0,
+        "toNodeId": "node_36",
+        "toPortIndex": 0
+      },
+      {
+        "id": "node_38:applyTo->node_6:fault_1",
+        "fromNodeId": "node_38",
+        "fromPortIndex": 0,
+        "toNodeId": "node_6",
+        "toPortIndex": 6
+      },
+      {
+        "id": "node_6:world->node_12:parentWorld",
+        "fromNodeId": "node_6",
+        "fromPortIndex": 0,
+        "toNodeId": "node_12",
+        "toPortIndex": 1
+      }
+    ]
+  },
+  "model": {
+    "nodes": [
+      {
+        "id": "node_2",
+        "label": "Earth",
+        "typeId": "Physics.Scene:earth",
+        "data": {
+          "_gravity": {
+            "x": 0,
+            "y": 0,
+            "z": -9.81
+          },
+          "_temperatureK": 293.15,
+          "_pressurePa": 101325,
+          "_densityKgPerM3": 1.225,
+          "_timeScale": 1,
+          "_localPosition": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "_localRotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "_localScale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "_gravitySourceId": "",
+          "_temperatureSourceId": "",
+          "_pressureSourceId": "",
+          "_densitySourceId": "",
+          "_timeScaleSourceId": "",
+          "_localPositionSourceId": "",
+          "_localRotationSourceId": "",
+          "_localScaleSourceId": "",
+          "_localMatrixSourceId": "",
+          "_parentWorldMatrixSourceId": "",
+          "_atmosphereItemId": "",
+          "_solverItemIds": [],
+          "_sharedNodeIds": [],
+          "_manualHzHz": 0,
+          "_isPrimary": false
+        }
+      },
+      {
+        "id": "node_3",
+        "label": "Attitude (tilt)",
+        "typeId": "spk.geometry:attitude",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_yaw": 43.05,
+          "_pitch": -11.7,
+          "_roll": 0
+        }
+      },
+      {
+        "id": "node_4",
+        "label": "Placement",
+        "typeId": "spk.geometry:transform",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "_rotation": {
+            "x": 0.03739681292347813,
+            "y": -0.09481599586717152,
+            "z": 0.36499636258068835,
+            "w": 0.9254129135762855
+          }
+        }
+      },
+      {
+        "id": "node_5",
+        "label": "Number Slider",
+        "typeId": "Logic.Input:slider",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_value": 7.7,
+          "_min": 0,
+          "_max": 16,
+          "_step": 0.1
+        }
+      },
+      {
+        "id": "node_6",
+        "label": "DC Motor (Dynamic)",
+        "typeId": "Physics.Electric.Motor.DC:dynamic",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "sceneItemId": "node_2",
+          "_requiredHzValue": 0,
+          "_requiredHzUserDefined": false,
+          "_armatureResistance": 1.22,
+          "_armatureInductance": 0.001,
+          "_torqueConstant": 0.00822,
+          "_backEmfConstant": 0.00822,
+          "_rotorInertia": 6e-7,
+          "_viscousFriction": 0.00000103,
+          "_initialArmatureCurrent": 0,
+          "_initialAngularVelocity": 0,
+          "_initialRotorAngle": 0,
+          "_motorMass": 0.082,
+          "_rotorMass": 0.013,
+          "_rotorGyrationRadius": 0.00679,
+          "_comOffset": 0.000385,
+          "_comPhase": 0,
+          "_airGap": 0.0005,
+          "_bearingRadialStiffness": 2000,
+          "_umpRadialStiffness": 4000,
+          "_i": 1.7475948522346427,
+          "_omega": 758.8365536375709,
+          "_tauEm": 0.014365229685368764
+        }
+      },
+      {
+        "id": "node_7",
+        "label": "Turbine Payload",
+        "typeId": "Physics.Mechanical.Load:turbine",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "sceneItemId": "",
+          "_payloadMass": 0.05,
+          "_unbalanceRadius": 0.001,
+          "_comPhase": 0,
+          "_fanCoefficient": 1.5e-8,
+          "_airGap": 0.0003,
+          "_bearingRadialStiffness": 1000000,
+          "_includePayloadWeight": true
+        }
+      },
+      {
+        "id": "node_8",
+        "label": "Rotor Imbalance (mechanical cause)",
+        "typeId": "Physics.Mechanical.Fault:rotor-imbalance",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_severity": 0.2,
+          "_phaseOffset": 0,
+          "_dynamicEccentricityCoupling": false,
+          "_gravityCoupling": true
+        }
+      },
+      {
+        "id": "node_9",
+        "label": "Rotor Eccentricity (static cause)",
+        "typeId": "Physics.Mechanical.Fault:rotor-eccentricity",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_severity": 0,
+          "_eccentricityPhase": 0
+        }
+      },
+      {
+        "id": "node_10",
+        "label": "Feedback Channel",
+        "typeId": "Control.Feedback:channel",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_delay": 1,
+          "_initial": 0,
+          "_output": 758.8365536375709
+        }
+      },
+      {
+        "id": "node_11",
+        "label": "Housing Mechanics",
+        "typeId": "Physics.Mechanical.Housing:mechanics",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "sceneItemId": "",
+          "_massX": 0.1,
+          "_massY": 0.1,
+          "_massZ": 0.1,
+          "_naturalFrequencyX": 500,
+          "_naturalFrequencyY": 500,
+          "_naturalFrequencyZ": 500,
+          "_dampingRatioX": 0.02,
+          "_dampingRatioY": 0.02,
+          "_dampingRatioZ": 0.02,
+          "_posX": 0,
+          "_posY": -0.0000016669469141857126,
+          "_posZ": 0.000005206240968703902,
+          "_velX": 0,
+          "_velY": -0.004510855429956797,
+          "_velZ": -0.0011364500111293858,
+          "_accelX": 0,
+          "_accelY": -1.3185054727236767,
+          "_accelZ": -4.027538834088542,
+          "_requiredHzValue": 0,
+          "_requiredHzUserDefined": false
+        }
+      },
+      {
+        "id": "node_12",
+        "label": "IMU (3-axis)",
+        "typeId": "Physics.Mechanical.Vibration:imu",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "sceneItemId": "",
+          "_noiseStdDev": 0.001,
+          "_seed": 1,
+          "_measuresGravity": true
+        }
+      },
+      {
+        "id": "node_13",
+        "label": "Cartesian3 Split",
+        "typeId": "spk.geometry:cartesian3-split",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking"
+        }
+      },
+      {
+        "id": "node_14",
+        "label": "Current Sensor (LEM)",
+        "typeId": "Physics.Electric.Motor.DC:currentSensor",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_noiseStdDev": 0.01,
+          "_resolution": 0.005,
+          "_bandwidthHz": 100000,
+          "_seed": 1,
+          "_filtered": 1.747476547700214,
+          "_measured": 1.74
+        }
+      },
+      {
+        "id": "node_15",
+        "label": "current f(t)",
+        "typeId": "Viz.Plot:line",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_maxSamples": 500,
+          "_title": "value",
+          "_yAuto": true,
+          "_yMin": -1,
+          "_yMax": 1,
+          "_maxPushHz": 1000,
+          "_tileWidth": 6,
+          "_tileHeight": 4
+        }
+      },
+      {
+        "id": "node_16",
+        "label": "accX f(t)",
+        "typeId": "Viz.Plot:line",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_maxSamples": 500,
+          "_title": "value",
+          "_yAuto": true,
+          "_yMin": -1,
+          "_yMax": 1,
+          "_maxPushHz": 1000,
+          "_tileWidth": 6,
+          "_tileHeight": 4
+        }
+      },
+      {
+        "id": "node_17",
+        "label": "accY f(t)",
+        "typeId": "Viz.Plot:line",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_maxSamples": 500,
+          "_title": "value",
+          "_yAuto": true,
+          "_yMin": -1,
+          "_yMax": 1,
+          "_maxPushHz": 1000,
+          "_tileWidth": 6,
+          "_tileHeight": 4
+        }
+      },
+      {
+        "id": "node_18",
+        "label": "accZ f(t)",
+        "typeId": "Viz.Plot:line",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_maxSamples": 500,
+          "_title": "value",
+          "_yAuto": true,
+          "_yMin": -1,
+          "_yMax": 1,
+          "_maxPushHz": 1000,
+          "_tileWidth": 6,
+          "_tileHeight": 4
+        }
+      },
+      {
+        "id": "node_19",
+        "label": "speed f(t)",
+        "typeId": "Viz.Plot:line",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_maxSamples": 500,
+          "_title": "value",
+          "_yAuto": true,
+          "_yMin": -1,
+          "_yMax": 1,
+          "_maxPushHz": 1000,
+          "_tileWidth": 6,
+          "_tileHeight": 4
+        }
+      },
+      {
+        "id": "node_20",
+        "label": "load f(t)",
+        "typeId": "Viz.Plot:line",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_maxSamples": 500,
+          "_title": "value",
+          "_yAuto": true,
+          "_yMin": -1,
+          "_yMax": 1,
+          "_maxPushHz": 1000,
+          "_tileWidth": 6,
+          "_tileHeight": 4
+        }
+      },
+      {
+        "id": "node_21",
+        "label": "Scalar Buffer",
+        "typeId": "DSP.Stream:buffer",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_frameSize": 512,
+          "_hopLength": 256,
+          "_frameCount": 7563
+        }
+      },
+      {
+        "id": "node_22",
+        "label": "Window",
+        "typeId": "DSP.Window:window",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_windowType": 0,
+          "_alpha": 0.5
+        }
+      },
+      {
+        "id": "node_23",
+        "label": "FFT",
+        "typeId": "DSP.Transform:fft",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_nfft": 512,
+          "_outputType": 1
+        }
+      },
+      {
+        "id": "node_24",
+        "label": "current FFT",
+        "typeId": "Viz.Plot:spectrum",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_fillStyle": "area",
+          "_scaleType": "linear",
+          "_inputType": "magnitude",
+          "_dBRange": 100,
+          "_tileWidth": 12,
+          "_tileHeight": 5
+        }
+      },
+      {
+        "id": "node_25",
+        "label": "Scalar Buffer",
+        "typeId": "DSP.Stream:buffer",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_frameSize": 512,
+          "_hopLength": 256,
+          "_frameCount": 7563
+        }
+      },
+      {
+        "id": "node_26",
+        "label": "Window",
+        "typeId": "DSP.Window:window",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_windowType": 0,
+          "_alpha": 0.5
+        }
+      },
+      {
+        "id": "node_27",
+        "label": "FFT",
+        "typeId": "DSP.Transform:fft",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_nfft": 512,
+          "_outputType": 1
+        }
+      },
+      {
+        "id": "node_28",
+        "label": "accX FFT",
+        "typeId": "Viz.Plot:spectrum",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_fillStyle": "area",
+          "_scaleType": "linear",
+          "_inputType": "magnitude",
+          "_dBRange": 100,
+          "_tileWidth": 12,
+          "_tileHeight": 5
+        }
+      },
+      {
+        "id": "node_29",
+        "label": "Scalar Buffer",
+        "typeId": "DSP.Stream:buffer",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_frameSize": 512,
+          "_hopLength": 256,
+          "_frameCount": 7563
+        }
+      },
+      {
+        "id": "node_30",
+        "label": "Window",
+        "typeId": "DSP.Window:window",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_windowType": 0,
+          "_alpha": 0.5
+        }
+      },
+      {
+        "id": "node_31",
+        "label": "FFT",
+        "typeId": "DSP.Transform:fft",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_nfft": 512,
+          "_outputType": 1
+        }
+      },
+      {
+        "id": "node_32",
+        "label": "accY FFT",
+        "typeId": "Viz.Plot:spectrum",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_fillStyle": "area",
+          "_scaleType": "linear",
+          "_inputType": "magnitude",
+          "_dBRange": 100,
+          "_tileWidth": 12,
+          "_tileHeight": 5
+        }
+      },
+      {
+        "id": "node_33",
+        "label": "Scalar Buffer",
+        "typeId": "DSP.Stream:buffer",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_frameSize": 512,
+          "_hopLength": 256,
+          "_frameCount": 7563
+        }
+      },
+      {
+        "id": "node_34",
+        "label": "Window",
+        "typeId": "DSP.Window:window",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_windowType": 0,
+          "_alpha": 0.5
+        }
+      },
+      {
+        "id": "node_35",
+        "label": "FFT",
+        "typeId": "DSP.Transform:fft",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_nfft": 512,
+          "_outputType": 1
+        }
+      },
+      {
+        "id": "node_36",
+        "label": "accZ FFT",
+        "typeId": "Viz.Plot:spectrum",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking",
+          "_fillStyle": "area",
+          "_scaleType": "linear",
+          "_inputType": "magnitude",
+          "_dBRange": 100,
+          "_tileWidth": 12,
+          "_tileHeight": 5
+        }
+      },
+      {
+        "id": "node_38",
+        "label": "Rotor Sag (gravity cause)",
+        "typeId": "Physics.Mechanical.Fault:rotor-sag",
+        "data": {
+          "enabled": true,
+          "asyncMode": "blocking"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "node_5:value->node_6:armatureVoltage",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "value",
+          "toSlot": "armatureVoltage",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_5",
+          "port": "value"
+        },
+        "to": {
+          "node": "node_6",
+          "port": "armatureVoltage"
+        }
+      },
+      {
+        "id": "node_3:rotation->node_4:rotation",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "rotation",
+          "toSlot": "rotation",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_3",
+          "port": "rotation"
+        },
+        "to": {
+          "node": "node_4",
+          "port": "rotation"
+        }
+      },
+      {
+        "id": "node_4:matrix->node_6:parentWorld",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "matrix",
+          "toSlot": "parentWorld",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_4",
+          "port": "matrix"
+        },
+        "to": {
+          "node": "node_6",
+          "port": "parentWorld"
+        }
+      },
+      {
+        "id": "node_4:matrix->node_7:parentWorld",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "matrix",
+          "toSlot": "parentWorld",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_4",
+          "port": "matrix"
+        },
+        "to": {
+          "node": "node_7",
+          "port": "parentWorld"
+        }
+      },
+      {
+        "id": "node_4:matrix->node_11:parentWorld",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "matrix",
+          "toSlot": "parentWorld",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_4",
+          "port": "matrix"
+        },
+        "to": {
+          "node": "node_11",
+          "port": "parentWorld"
+        }
+      },
+      {
+        "id": "node_8:applyTo->node_7:fault_0",
+        "typeId": "Core.Graph:apply-to",
+        "data": {
+          "type": "applyTo"
+        },
+        "from": {
+          "node": "node_8",
+          "port": "applyTo"
+        },
+        "to": {
+          "node": "node_7",
+          "port": "fault_0"
+        }
+      },
+      {
+        "id": "node_9:applyTo->node_7:fault_1",
+        "typeId": "Core.Graph:apply-to",
+        "data": {
+          "type": "applyTo"
+        },
+        "from": {
+          "node": "node_9",
+          "port": "applyTo"
+        },
+        "to": {
+          "node": "node_7",
+          "port": "fault_1"
+        }
+      },
+      {
+        "id": "node_7:applyTo->node_6:fault_0",
+        "typeId": "Core.Graph:apply-to",
+        "data": {
+          "type": "applyTo"
+        },
+        "from": {
+          "node": "node_7",
+          "port": "applyTo"
+        },
+        "to": {
+          "node": "node_6",
+          "port": "fault_0"
+        }
+      },
+      {
+        "id": "node_6:angularVelocity->node_10:input",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "angularVelocity",
+          "toSlot": "input",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_6",
+          "port": "angularVelocity"
+        },
+        "to": {
+          "node": "node_10",
+          "port": "input"
+        }
+      },
+      {
+        "id": "node_10:output->node_7:angularVelocity",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "output",
+          "toSlot": "angularVelocity",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_10",
+          "port": "output"
+        },
+        "to": {
+          "node": "node_7",
+          "port": "angularVelocity"
+        }
+      },
+      {
+        "id": "node_6:forceY->node_11:forceY",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "forceY",
+          "toSlot": "forceY",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_6",
+          "port": "forceY"
+        },
+        "to": {
+          "node": "node_11",
+          "port": "forceY"
+        }
+      },
+      {
+        "id": "node_6:forceZ->node_11:forceZ",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "forceZ",
+          "toSlot": "forceZ",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_6",
+          "port": "forceZ"
+        },
+        "to": {
+          "node": "node_11",
+          "port": "forceZ"
+        }
+      },
+      {
+        "id": "node_11:acceleration->node_12:acceleration",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "acceleration",
+          "toSlot": "acceleration",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_11",
+          "port": "acceleration"
+        },
+        "to": {
+          "node": "node_12",
+          "port": "acceleration"
+        }
+      },
+      {
+        "id": "node_12:measuredAcceleration->node_13:vec3",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "measuredAcceleration",
+          "toSlot": "vec3",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_12",
+          "port": "measuredAcceleration"
+        },
+        "to": {
+          "node": "node_13",
+          "port": "vec3"
+        }
+      },
+      {
+        "id": "node_6:armatureCurrent->node_14:armatureCurrent",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "armatureCurrent",
+          "toSlot": "armatureCurrent",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_6",
+          "port": "armatureCurrent"
+        },
+        "to": {
+          "node": "node_14",
+          "port": "armatureCurrent"
+        }
+      },
+      {
+        "id": "node_2:scene_out->node_6:scene",
+        "typeId": "Core.Graph:relation",
+        "data": {
+          "type": "scene"
+        },
+        "from": {
+          "node": "node_2",
+          "port": "scene_out"
+        },
+        "to": {
+          "node": "node_6",
+          "port": "scene"
+        }
+      },
+      {
+        "id": "node_14:measuredCurrent->node_15:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "measuredCurrent",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_14",
+          "port": "measuredCurrent"
+        },
+        "to": {
+          "node": "node_15",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_13:x->node_16:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "x",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_13",
+          "port": "x"
+        },
+        "to": {
+          "node": "node_16",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_13:y->node_17:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "y",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_13",
+          "port": "y"
+        },
+        "to": {
+          "node": "node_17",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_13:z->node_18:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "z",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_13",
+          "port": "z"
+        },
+        "to": {
+          "node": "node_18",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_6:angularVelocity->node_19:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "angularVelocity",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_6",
+          "port": "angularVelocity"
+        },
+        "to": {
+          "node": "node_19",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_7:loadTorque->node_20:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "loadTorque",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_7",
+          "port": "loadTorque"
+        },
+        "to": {
+          "node": "node_20",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_14:measuredCurrent->node_21:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "measuredCurrent",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_14",
+          "port": "measuredCurrent"
+        },
+        "to": {
+          "node": "node_21",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_21:frame->node_22:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "frame",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_21",
+          "port": "frame"
+        },
+        "to": {
+          "node": "node_22",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_22:windowed->node_23:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "windowed",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_22",
+          "port": "windowed"
+        },
+        "to": {
+          "node": "node_23",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_23:spectrum->node_24:magnitudes",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "spectrum",
+          "toSlot": "magnitudes",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_23",
+          "port": "spectrum"
+        },
+        "to": {
+          "node": "node_24",
+          "port": "magnitudes"
+        }
+      },
+      {
+        "id": "node_13:x->node_25:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "x",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_13",
+          "port": "x"
+        },
+        "to": {
+          "node": "node_25",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_25:frame->node_26:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "frame",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_25",
+          "port": "frame"
+        },
+        "to": {
+          "node": "node_26",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_26:windowed->node_27:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "windowed",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_26",
+          "port": "windowed"
+        },
+        "to": {
+          "node": "node_27",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_27:spectrum->node_28:magnitudes",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "spectrum",
+          "toSlot": "magnitudes",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_27",
+          "port": "spectrum"
+        },
+        "to": {
+          "node": "node_28",
+          "port": "magnitudes"
+        }
+      },
+      {
+        "id": "node_13:y->node_29:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "y",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_13",
+          "port": "y"
+        },
+        "to": {
+          "node": "node_29",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_29:frame->node_30:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "frame",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_29",
+          "port": "frame"
+        },
+        "to": {
+          "node": "node_30",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_30:windowed->node_31:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "windowed",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_30",
+          "port": "windowed"
+        },
+        "to": {
+          "node": "node_31",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_31:spectrum->node_32:magnitudes",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "spectrum",
+          "toSlot": "magnitudes",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_31",
+          "port": "spectrum"
+        },
+        "to": {
+          "node": "node_32",
+          "port": "magnitudes"
+        }
+      },
+      {
+        "id": "node_13:z->node_33:value",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "z",
+          "toSlot": "value",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_13",
+          "port": "z"
+        },
+        "to": {
+          "node": "node_33",
+          "port": "value"
+        }
+      },
+      {
+        "id": "node_33:frame->node_34:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "frame",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_33",
+          "port": "frame"
+        },
+        "to": {
+          "node": "node_34",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_34:windowed->node_35:signal",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "windowed",
+          "toSlot": "signal",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_34",
+          "port": "windowed"
+        },
+        "to": {
+          "node": "node_35",
+          "port": "signal"
+        }
+      },
+      {
+        "id": "node_35:spectrum->node_36:magnitudes",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "spectrum",
+          "toSlot": "magnitudes",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_35",
+          "port": "spectrum"
+        },
+        "to": {
+          "node": "node_36",
+          "port": "magnitudes"
+        }
+      },
+      {
+        "id": "node_38:applyTo->node_6:fault_1",
+        "typeId": "Core.Graph:apply-to",
+        "data": {
+          "type": "applyTo"
+        },
+        "from": {
+          "node": "node_38",
+          "port": "applyTo"
+        },
+        "to": {
+          "node": "node_6",
+          "port": "fault_1"
+        }
+      },
+      {
+        "id": "node_6:world->node_12:parentWorld",
+        "typeId": "Core.Execution:channel",
+        "data": {
+          "slot": "world",
+          "toSlot": "parentWorld",
+          "delayed": false,
+          "enabled": true
+        },
+        "from": {
+          "node": "node_6",
+          "port": "world"
+        },
+        "to": {
+          "node": "node_12",
+          "port": "parentWorld"
+        }
+      }
+    ]
+  },
+  "dashboards": [
+    {
+      "id": "main",
+      "name": "Main",
+      "tiles": [
+        {
+          "nodeId": "node_15",
+          "renderableType": "Viz.Plot:line",
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_16",
+          "renderableType": "Viz.Plot:line",
+          "x": 4,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_17",
+          "renderableType": "Viz.Plot:line",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_18",
+          "renderableType": "Viz.Plot:line",
+          "x": 0,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_19",
+          "renderableType": "Viz.Plot:line",
+          "x": 4,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_20",
+          "renderableType": "Viz.Plot:line",
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_24",
+          "renderableType": "Viz.Plot:spectrum",
+          "x": 0,
+          "y": 8,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_28",
+          "renderableType": "Viz.Plot:spectrum",
+          "x": 4,
+          "y": 8,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_32",
+          "renderableType": "Viz.Plot:spectrum",
+          "x": 0,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "nodeId": "node_36",
+          "renderableType": "Viz.Plot:spectrum",
+          "x": 4,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ]
+    }
+  ]
+}

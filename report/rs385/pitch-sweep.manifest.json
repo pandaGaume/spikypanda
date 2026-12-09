@@ -1,0 +1,518 @@
+{
+ "report": "DV-CR-RS385-PS-001",
+ "revision": "B",
+ "artifacts": [
+  {
+   "id": "EUT-graph",
+   "file": "graphs/rs385-pitch-sweep.spikypanda",
+   "mediaType": "application/json",
+   "description": "Graph measured (Studio save graph (4).json)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "3e4c9a589eb7afc3077938d564850ca34c4db658e645fc7b8b8093e0d942751a",
+   "bytes": 59339
+  },
+  {
+   "id": "D00",
+   "file": "data/pitch-sweep/raw/pitch_0.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 0 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "6a0f2d0d6a54994ed84b07b477c291629af46c826ceb2539b8ae071fdbe41c9a",
+   "bytes": 1205288
+  },
+  {
+   "id": "D15",
+   "file": "data/pitch-sweep/raw/pitch_15.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 15 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "8fc924f6da71d2a7002b6c87e274bce3dd60573e9b5b71d59fe159352edffa1f",
+   "bytes": 1242052
+  },
+  {
+   "id": "D30",
+   "file": "data/pitch-sweep/raw/pitch_30.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 30 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "32eaac98c064b5a9062ad0881e8cef28d9991c33549694861ef960bd44f8cdfb",
+   "bytes": 1241138
+  },
+  {
+   "id": "D45",
+   "file": "data/pitch-sweep/raw/pitch_45.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 45 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "dd94866189daf53babdd67f3d22ed61d90ee4d3e686cc80f9aa857632817132c",
+   "bytes": 1234794
+  },
+  {
+   "id": "D60",
+   "file": "data/pitch-sweep/raw/pitch_60.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 60 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "dd34eace961f9791a29a8b584a100844ca3242f826835b732c56f1783048e23b",
+   "bytes": 1244500
+  },
+  {
+   "id": "D75",
+   "file": "data/pitch-sweep/raw/pitch_75.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 75 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "f8f4dd482a5092dafd1eeb6d11cd3e594865f2e971c60ada304299caa4a58b7a",
+   "bytes": 1248660
+  },
+  {
+   "id": "D90",
+   "file": "data/pitch-sweep/raw/pitch_90.json",
+   "mediaType": "application/json",
+   "description": "sweep_run result, pitch 90 deg (not versioned)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "a8c9a65e9a2e8ac565d59d4d6b79034c27d7731f2399cb3a116f4f1868d6f46a",
+   "bytes": 1246462
+  },
+  {
+   "id": "T-A-out",
+   "file": "data/pitch-sweep/derived/indicators-rev-a.json",
+   "mediaType": "application/json",
+   "description": "Indicators, revision A method",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "D00",
+    "D15",
+    "D30",
+    "D45",
+    "D60",
+    "D75",
+    "D90"
+   ],
+   "sha256": "4636f4fed58c1ebc6dfb0e6d0b20fd2f1488ca0c1f97abc6f7eda14e9552e23f",
+   "bytes": 4787
+  },
+  {
+   "id": "T-B-out",
+   "file": "data/pitch-sweep/derived/indicators-rev-b.json",
+   "mediaType": "application/json",
+   "description": "Indicators, revision B method",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "D00",
+    "D15",
+    "D30",
+    "D45",
+    "D60",
+    "D75",
+    "D90"
+   ],
+   "sha256": "c9997ca5ec6eaa9c1d08694bee0b8aa3a7aceead9c9d6bdd52c936876c8ede3f",
+   "bytes": 27414
+  },
+  {
+   "id": "T-B-checks",
+   "file": "data/pitch-sweep/derived/checks-rev-b.json",
+   "mediaType": "application/json",
+   "description": "Integrity and law checks",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out"
+   ],
+   "sha256": "717715654bb1acfdcb82966f2a70c359c977fcfd8736831bbcc20b8b141c38b1",
+   "bytes": 7179
+  },
+  {
+   "id": "S-sweep2",
+   "file": "scripts/pitch-sweep/acquisition/sweep2.mjs",
+   "mediaType": "text/plain",
+   "description": "Acquisition script (MCP)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "1b92e2568321d0c720575ab1140c01000047f1f2b0e3a0e04a153a228f453071",
+   "bytes": 2701
+  },
+  {
+   "id": "S-session",
+   "file": "scripts/pitch-sweep/acquisition/session.mjs",
+   "mediaType": "text/plain",
+   "description": "MCP session helper",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "87f246f4be4eea69e6f2778805161b575ace1ae5b43b17200a16d2041aa9efc8",
+   "bytes": 1593
+  },
+  {
+   "id": "S-ids",
+   "file": "scripts/pitch-sweep/acquisition/ids.mjs",
+   "mediaType": "text/plain",
+   "description": "Node id resolver",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "c09d13ea77221f85446a9626f51aec547d5c60238482b004632a34efa0711237",
+   "bytes": 1186
+  },
+  {
+   "id": "S-rev-a-analyze",
+   "file": "scripts/pitch-sweep/acquisition/rev-a-analyze.py",
+   "mediaType": "text/plain",
+   "description": "Revision A processing",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "6ba664bd71eca174c72ea12eb5be942d3e25612fe2e65835bba6967195c90804",
+   "bytes": 1294
+  },
+  {
+   "id": "S-analyze",
+   "file": "scripts/pitch-sweep/analyze.py",
+   "mediaType": "text/plain",
+   "description": "Revision B processing",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "14420391497c2579c14d5b032d05aff683aa813c0f6ef1b197472368581f4c16",
+   "bytes": 12511
+  },
+  {
+   "id": "S-figures",
+   "file": "scripts/pitch-sweep/figures.py",
+   "mediaType": "text/plain",
+   "description": "Figures 7 to 11",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "6485379cb47766c141d962220858cc90be018417f161d84602b7599679e7a484",
+   "bytes": 6675
+  },
+  {
+   "id": "S-build_report",
+   "file": "scripts/pitch-sweep/build_report.py",
+   "mediaType": "text/plain",
+   "description": "This document",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "b59fd4a0461355c4c2a049826a38f3735b3213f433c508563f74037a654e77e1",
+   "bytes": 71885
+  },
+  {
+   "id": "F-fig1-graph-studio",
+   "file": "images/pitch-sweep/fig1-graph-studio.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "f31af7788eea7c83878584b4fe8f624b81a7c6ad707b1895d661d04b6a4db602",
+   "bytes": 325395
+  },
+  {
+   "id": "F-fig4-current-1x-vs-pitch",
+   "file": "images/pitch-sweep/fig4-current-1x-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "17c002e710d8ffbad4d1bab5fe70b4689823d36706faf539ac44ba98a07f82ad",
+   "bytes": 53730
+  },
+  {
+   "id": "F-fig5-sag-vs-pitch",
+   "file": "images/pitch-sweep/fig5-sag-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "8bdd9f76d03885659bcf291fabb0f21bc1c9970e50438b60d6b467a8f60acfea",
+   "bytes": 42265
+  },
+  {
+   "id": "F-fig6-imu-gravity-vs-pitch",
+   "file": "images/pitch-sweep/fig6-imu-gravity-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "edb5a5828668b2912e600bfe7548e823559152d2abc919e01e49dcb24684cd61",
+   "bytes": 64587
+  },
+  {
+   "id": "F-widgets-current-by-pitch",
+   "file": "images/pitch-sweep/widgets-current-by-pitch.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "02639c4a2cd1cffcd89129ee5c59c739c024eab2d73ec1c99d6cd99465626f84",
+   "bytes": 888709
+  },
+  {
+   "id": "F-widgets-fft-pitch-0",
+   "file": "images/pitch-sweep/widgets-fft-pitch-0.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "3d3baa902522b5b5ea9c167b87c2f16e9824eefc6001c58bd0bfaad416fd1e0b",
+   "bytes": 74165
+  },
+  {
+   "id": "F-widgets-fft-pitch-90",
+   "file": "images/pitch-sweep/widgets-fft-pitch-90.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "0f36dc54ca7f1d3039df083d1990a549fbcdc235156c98d2299bf82607f3dad4",
+   "bytes": 63396
+  },
+  {
+   "id": "F-widgets-time-pitch-0",
+   "file": "images/pitch-sweep/widgets-time-pitch-0.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "6624cef70a8369956cb9964c16f05035e3e089970ce325a5d0cfa265934450d8",
+   "bytes": 693611
+  },
+  {
+   "id": "F-widgets-time-pitch-90",
+   "file": "images/pitch-sweep/widgets-time-pitch-90.png",
+   "mediaType": "image/png",
+   "description": "Widget capture or graph export (revision A assets)",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "EUT-graph"
+   ],
+   "sha256": "028dc05ec598acc865712c2a831da556611026d0f86cb8ae6080a177e0ca63f8",
+   "bytes": 439558
+  },
+  {
+   "id": "F-fig07-current-1x-vs-pitch.png",
+   "file": "images/pitch-sweep/rev-b/fig07-current-1x-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "5c2704a82f83d6b010871838839378b86c4c900bd9194a2b843a038bc4485a24",
+   "bytes": 69359
+  },
+  {
+   "id": "F-fig07-current-1x-vs-pitch.svg",
+   "file": "images/pitch-sweep/rev-b/fig07-current-1x-vs-pitch.svg",
+   "mediaType": "image/svg+xml",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "e0a21e6c0d4b7a2767b1c3e3805170a3761dfd2ecc1c27ac3971b3a520844c2b",
+   "bytes": 28574
+  },
+  {
+   "id": "F-fig08-current-2x-vs-pitch.png",
+   "file": "images/pitch-sweep/rev-b/fig08-current-2x-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "e6eb9b55d8312b9c54567e39702e8ee02fb24f48a656cb0aa7336d7abafe6df9",
+   "bytes": 57801
+  },
+  {
+   "id": "F-fig08-current-2x-vs-pitch.svg",
+   "file": "images/pitch-sweep/rev-b/fig08-current-2x-vs-pitch.svg",
+   "mediaType": "image/svg+xml",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "902490bfc8e79fa120e2679686eeb81c135d2f5d38f2e2d65ac8942095f471c5",
+   "bytes": 15468
+  },
+  {
+   "id": "F-fig09-sag-and-force-vs-pitch.png",
+   "file": "images/pitch-sweep/rev-b/fig09-sag-and-force-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "9e9710a8b4777fb7117ae1edef77835fce3ed2f62d4a229ba6e4e773ab257a06",
+   "bytes": 83872
+  },
+  {
+   "id": "F-fig09-sag-and-force-vs-pitch.svg",
+   "file": "images/pitch-sweep/rev-b/fig09-sag-and-force-vs-pitch.svg",
+   "mediaType": "image/svg+xml",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "631cc8909438f70c642c699ccea36d40bf0ab930a87e772470daa5035d23b7db",
+   "bytes": 31001
+  },
+  {
+   "id": "F-fig10-imu-mean-vs-pitch.png",
+   "file": "images/pitch-sweep/rev-b/fig10-imu-mean-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "12db60ea1d9e15f538914b5f3539bc60928bbfd7e009df85f8ac05db3865eed3",
+   "bytes": 72646
+  },
+  {
+   "id": "F-fig10-imu-mean-vs-pitch.svg",
+   "file": "images/pitch-sweep/rev-b/fig10-imu-mean-vs-pitch.svg",
+   "mediaType": "image/svg+xml",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "90c4e3a5cd39161c0af1e0a042c8fc0d8d27707302050d213bb471e45b44de56",
+   "bytes": 19733
+  },
+  {
+   "id": "F-fig11-accel-1x-vs-pitch.png",
+   "file": "images/pitch-sweep/rev-b/fig11-accel-1x-vs-pitch.png",
+   "mediaType": "image/png",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "d85740cce1a58a76cb73052640ca90e96a0bed8c32c2cc2178ea809bfb106c98",
+   "bytes": 79508
+  },
+  {
+   "id": "F-fig11-accel-1x-vs-pitch.svg",
+   "file": "images/pitch-sweep/rev-b/fig11-accel-1x-vs-pitch.svg",
+   "mediaType": "image/svg+xml",
+   "description": "Revision B figure",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "6cb22ef068cb7c7acf4a942da25553971b5158b583bb6d3b62d657601c25e0a7",
+   "bytes": 17338
+  },
+  {
+   "id": "REPORT-docx",
+   "file": "rs385-pitch-sweep.fr.docx",
+   "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "description": "This report, revision B",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [
+    "T-B-out",
+    "T-B-checks"
+   ],
+   "sha256": "f498fa77a2daa5c36f175f191eeebabf8090060e9ac2ee2ffb7985022c499058",
+   "bytes": 2833252
+  },
+  {
+   "id": "REPORT-model",
+   "file": "pitch-sweep.report.json",
+   "mediaType": "application/json",
+   "description": "Structured report model",
+   "version": "B",
+   "created": "2026-12-09",
+   "sources": [],
+   "sha256": "433ba152c1ade45e9eef70ad339fe44a934929d1925b33abea3ba606f1559585",
+   "bytes": 6210
+  }
+ ]
+}
