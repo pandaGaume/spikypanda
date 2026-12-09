@@ -1,14 +1,14 @@
 {
  "report": "DV-CR-RS385-PS-001",
- "revision": "B",
+ "revision": "C",
  "artifacts": [
   {
    "id": "EUT-graph",
    "file": "graphs/rs385-pitch-sweep.spikypanda",
    "mediaType": "application/json",
    "description": "Graph measured (Studio save graph (4).json)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
    "sha256": "3e4c9a589eb7afc3077938d564850ca34c4db658e645fc7b8b8093e0d942751a",
    "bytes": 59339
@@ -18,8 +18,8 @@
    "file": "data/pitch-sweep/raw/pitch_0.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 0 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -31,8 +31,8 @@
    "file": "data/pitch-sweep/raw/pitch_15.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 15 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -44,8 +44,8 @@
    "file": "data/pitch-sweep/raw/pitch_30.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 30 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -57,8 +57,8 @@
    "file": "data/pitch-sweep/raw/pitch_45.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 45 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -70,8 +70,8 @@
    "file": "data/pitch-sweep/raw/pitch_60.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 60 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -83,8 +83,8 @@
    "file": "data/pitch-sweep/raw/pitch_75.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 75 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -96,8 +96,8 @@
    "file": "data/pitch-sweep/raw/pitch_90.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 90 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -109,8 +109,8 @@
    "file": "data/pitch-sweep/derived/indicators-rev-a.json",
    "mediaType": "application/json",
    "description": "Indicators, revision A method",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "D00",
     "D15",
@@ -128,8 +128,8 @@
    "file": "data/pitch-sweep/derived/indicators-rev-b.json",
    "mediaType": "application/json",
    "description": "Indicators, revision B method",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "D00",
     "D15",
@@ -147,8 +147,8 @@
    "file": "data/pitch-sweep/derived/checks-rev-b.json",
    "mediaType": "application/json",
    "description": "Integrity and law checks",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out"
    ],
@@ -156,12 +156,26 @@
    "bytes": 7179
   },
   {
+   "id": "T-C-integration",
+   "file": "data/pitch-sweep/derived/integration-rev-c.json",
+   "mediaType": "application/json",
+   "description": "Integration schemes and their effect on the 1x acceleration",
+   "version": "C",
+   "created": "2026-12-10",
+   "sources": [
+    "EUT-graph",
+    "T-B-out"
+   ],
+   "sha256": "4a099eb545449f5422b9f2c080b471f9e4667a27933adad3690141b8acca76bc",
+   "bytes": 2073
+  },
+  {
    "id": "S-sweep2",
    "file": "scripts/pitch-sweep/acquisition/sweep2.mjs",
    "mediaType": "text/plain",
    "description": "Acquisition script (MCP)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
    "sha256": "1b92e2568321d0c720575ab1140c01000047f1f2b0e3a0e04a153a228f453071",
    "bytes": 2701
@@ -171,8 +185,8 @@
    "file": "scripts/pitch-sweep/acquisition/session.mjs",
    "mediaType": "text/plain",
    "description": "MCP session helper",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
    "sha256": "87f246f4be4eea69e6f2778805161b575ace1ae5b43b17200a16d2041aa9efc8",
    "bytes": 1593
@@ -182,8 +196,8 @@
    "file": "scripts/pitch-sweep/acquisition/ids.mjs",
    "mediaType": "text/plain",
    "description": "Node id resolver",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
    "sha256": "c09d13ea77221f85446a9626f51aec547d5c60238482b004632a34efa0711237",
    "bytes": 1186
@@ -193,8 +207,8 @@
    "file": "scripts/pitch-sweep/acquisition/rev-a-analyze.py",
    "mediaType": "text/plain",
    "description": "Revision A processing",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
    "sha256": "6ba664bd71eca174c72ea12eb5be942d3e25612fe2e65835bba6967195c90804",
    "bytes": 1294
@@ -204,8 +218,8 @@
    "file": "scripts/pitch-sweep/analyze.py",
    "mediaType": "text/plain",
    "description": "Revision B processing",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
    "sha256": "14420391497c2579c14d5b032d05aff683aa813c0f6ef1b197472368581f4c16",
    "bytes": 12511
@@ -215,30 +229,41 @@
    "file": "scripts/pitch-sweep/figures.py",
    "mediaType": "text/plain",
    "description": "Figures 7 to 11",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
    "sha256": "6485379cb47766c141d962220858cc90be018417f161d84602b7599679e7a484",
    "bytes": 6675
+  },
+  {
+   "id": "S-integration",
+   "file": "scripts/pitch-sweep/integration.py",
+   "mediaType": "text/plain",
+   "description": "Revision C integration check",
+   "version": "C",
+   "created": "2026-12-10",
+   "sources": [],
+   "sha256": "103c1b5d482c3d52b08be27c0db8eaec092bb4fbb2b98c557006dfffe154c753",
+   "bytes": 3530
   },
   {
    "id": "S-build_report",
    "file": "scripts/pitch-sweep/build_report.py",
    "mediaType": "text/plain",
    "description": "This document",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
-   "sha256": "b59fd4a0461355c4c2a049826a38f3735b3213f433c508563f74037a654e77e1",
-   "bytes": 71885
+   "sha256": "c9f8402f66f304fd44d3f799a1cc1ababa88f5321960bebd0c1c8f1a544381d8",
+   "bytes": 75887
   },
   {
    "id": "F-fig1-graph-studio",
    "file": "images/pitch-sweep/fig1-graph-studio.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -250,8 +275,8 @@
    "file": "images/pitch-sweep/fig4-current-1x-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -263,8 +288,8 @@
    "file": "images/pitch-sweep/fig5-sag-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -276,8 +301,8 @@
    "file": "images/pitch-sweep/fig6-imu-gravity-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -289,8 +314,8 @@
    "file": "images/pitch-sweep/widgets-current-by-pitch.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -302,8 +327,8 @@
    "file": "images/pitch-sweep/widgets-fft-pitch-0.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -315,8 +340,8 @@
    "file": "images/pitch-sweep/widgets-fft-pitch-90.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -328,8 +353,8 @@
    "file": "images/pitch-sweep/widgets-time-pitch-0.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -341,8 +366,8 @@
    "file": "images/pitch-sweep/widgets-time-pitch-90.png",
    "mediaType": "image/png",
    "description": "Widget capture or graph export (revision A assets)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -354,8 +379,8 @@
    "file": "images/pitch-sweep/rev-b/fig07-current-1x-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -368,8 +393,8 @@
    "file": "images/pitch-sweep/rev-b/fig07-current-1x-vs-pitch.svg",
    "mediaType": "image/svg+xml",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -382,8 +407,8 @@
    "file": "images/pitch-sweep/rev-b/fig08-current-2x-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -396,8 +421,8 @@
    "file": "images/pitch-sweep/rev-b/fig08-current-2x-vs-pitch.svg",
    "mediaType": "image/svg+xml",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -410,8 +435,8 @@
    "file": "images/pitch-sweep/rev-b/fig09-sag-and-force-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -424,8 +449,8 @@
    "file": "images/pitch-sweep/rev-b/fig09-sag-and-force-vs-pitch.svg",
    "mediaType": "image/svg+xml",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -438,8 +463,8 @@
    "file": "images/pitch-sweep/rev-b/fig10-imu-mean-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -452,8 +477,8 @@
    "file": "images/pitch-sweep/rev-b/fig10-imu-mean-vs-pitch.svg",
    "mediaType": "image/svg+xml",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -466,8 +491,8 @@
    "file": "images/pitch-sweep/rev-b/fig11-accel-1x-vs-pitch.png",
    "mediaType": "image/png",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -480,8 +505,8 @@
    "file": "images/pitch-sweep/rev-b/fig11-accel-1x-vs-pitch.svg",
    "mediaType": "image/svg+xml",
    "description": "Revision B figure",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
@@ -493,26 +518,26 @@
    "id": "REPORT-docx",
    "file": "rs385-pitch-sweep.fr.docx",
    "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-   "description": "This report, revision B",
-   "version": "B",
-   "created": "2026-12-09",
+   "description": "This report, revision C",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "T-B-out",
     "T-B-checks"
    ],
-   "sha256": "f498fa77a2daa5c36f175f191eeebabf8090060e9ac2ee2ffb7985022c499058",
-   "bytes": 2833252
+   "sha256": "6edc79cf23e85c833134d5051c8d82a44ceb3f1b3f4c27281e19d2952bc734c5",
+   "bytes": 2834841
   },
   {
    "id": "REPORT-model",
    "file": "pitch-sweep.report.json",
    "mediaType": "application/json",
    "description": "Structured report model",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [],
-   "sha256": "433ba152c1ade45e9eef70ad339fe44a934929d1925b33abea3ba606f1559585",
-   "bytes": 6210
+   "sha256": "1f3a61f053d69f97ee31885e51f2ebd7a9b267372530d33b1588368258f229f4",
+   "bytes": 6971
   }
  ]
 }

@@ -1,4 +1,4 @@
-"""Build the RS-385 pitch sweep characterization report, revision B (Word, French).
+"""Build the RS-385 pitch sweep characterization report, revision C (Word, French).
 
 Inputs:  data/pitch-sweep/derived/*.json (analyze.py), images/pitch-sweep/ (widget captures
          and rev-b figures from figures.py), graphs/rs385-pitch-sweep.spikypanda.
@@ -35,11 +35,11 @@ OUT_MODEL = ROOT / "pitch-sweep.report.json"
 OUT_MANIFEST = ROOT / "pitch-sweep.manifest.json"
 
 REF = "DV-CR-RS385-PS-001"
-REV = "B"
+REV = "C"
 STATUS = "DRAFT (brouillon)"
 STATUS_SHORT = "DRAFT"
 ORG = "DotVision, Engineering & Research"
-TODAY = date(2026, 12, 9)
+TODAY = date(2026, 12, 10)
 
 # DotVision identity: logo (near-black 0C1214, cyan 21B2E7) and the palette of
 # the 2026 investor deck (navy 0B2138, blue 0E7CAE, slate 5C6E7C, ice EFF5F9).
@@ -73,6 +73,7 @@ ind = json.loads((DERIVED / "indicators-rev-b.json").read_text(encoding="utf-8")
 rows = ind["rows"]
 chk_doc = json.loads((DERIVED / "checks-rev-b.json").read_text(encoding="utf-8"))
 chk, integ = chk_doc["checks"], chk_doc["integrity"]
+integ_c = json.loads((DERIVED / "integration-rev-c.json").read_text(encoding="utf-8"))
 rev_a = json.loads((DERIVED / "indicators-rev-a.json").read_text(encoding="utf-8"))
 graph = json.loads((ROOT / "graphs" / "rs385-pitch-sweep.spikypanda").read_text(encoding="utf-8"))
 nodes = {n["id"]: n for n in graph["model"]["nodes"]}
@@ -95,6 +96,9 @@ drift_max = max(abs(r["current_1x_half_drift"]) for r in rows if r["current_1x_h
 uA_max = max(r["current_1x_uA"] for r in rows)
 uB = R0["current_1x_uB"]
 revA0 = rev_a[0]
+bias_pct = integ_c["scheme_vs_exact_rel"][0] * 100
+fit_pct = integ_c["measured_vs_scheme_max_rel"] * 100
+hc = integ_c["housing"]
 attitude = nodes["node_3"]["data"]
 
 # ── Document helpers ────────────────────────────────────────────────────
@@ -573,7 +577,8 @@ h1("1. Maîtrise du document")
 doc.paragraphs[-1].paragraph_format.page_break_before = True
 table(["Rév.", "Date", "Nature", "Traçabilité"], [
     ["A", "09/12/2026", "Première rédaction, structure libre, en français.", "commit b7308a4, fichier rs385-pitch-sweep.fr.docx"],
-    ["B", "09/12/2026", "Refonte selon le skill industrial-scientific-report v1.0.0 ; indicateurs recalculés sur les séries brutes (méthode corrigée) ; corrections listées en section 12.", "ce document ; pitch-sweep.manifest.json"],
+    ["B", "09/12/2026", "Refonte selon le skill industrial-scientific-report v1.0.0 ; indicateurs recalculés sur les séries brutes (méthode corrigée) ; corrections listées en section 12.", "commit 99feb21"],
+    ["C", "10/12/2026", "Solveur et schémas d'intégration renseignés (section 5) ; effet du pas de temps sur l'accélération 1x chiffré (sections 10.5 et 12, A10 et A11).", "ce document ; pitch-sweep.manifest.json"],
 ], widths=[1.2, 2.2, 8.3, 4.8], caption="Historique des révisions.")
 table(["Rôle", "Nom"], [
     ["Rédaction", ORG + " (préparation assistée par outil)"],
@@ -607,7 +612,8 @@ bullets(box=True, items=[
     ("Accéléromètre, composante continue. ", "La gravité passe de l'axe Z à l'axe X selon g·cos(pitch) et −g·sin(pitch), "
      f"avec des écarts inférieurs à {fr(max(abs(v) for v in imu['aZ_residual'])*1e3,2)} × 10⁻³ m/s²."),
     ("Accéléromètre, composante 1x. ", f"{fr(R0['aY_1x'],3)} à {fr(R90['aY_1x'],3)} m/s² : elle vient du balourd. Sa hausse de {fr((acc['aY_1x_ratio_90_over_0']-1)*100,2)} % "
-     f"s'explique par la vitesse, qui augmente avec le pitch, selon (ω/ω₀)⁴ (attendu : {fr((acc['expected_accel_ratio_90_over_0']-1)*100,2)} %)."),
+     f"s'explique par la vitesse, qui augmente avec le pitch, selon (ω/ω₀)⁴ (attendu : {fr((acc['expected_accel_ratio_90_over_0']-1)*100,2)} %). "
+     f"Ces amplitudes sont surestimées de {fr(bias_pct,1)} % par le pas de temps (section 10.5)."),
 ])
 para(bold_lead="Anomalies. ", text="La force radiale Z moyenne sur le moteur contient un terme de "
      f"{fr(np.mean(fz_unexp),4)} N · cos(pitch) qui n'est expliqué ni par le poids de la turbine ni par la force magnétique de la flèche (section 12, A1). "
@@ -684,8 +690,16 @@ table(["Élément", "Valeur"], [
     ["Charge mécanique", "couple de ventilateur de la turbine, k·ω²"],
     ["Plateforme d'exécution", "Studio SpikyPanda (node-editor-v2) dans un navigateur, servi par le broker MCP local 1.16.0 sur le port 3000, slot spikypanda-build ; Windows 11 Pro"],
     ["Logiciel", "dépôt spikypanda, état de la branche main au commit e74179f (9 décembre 2026, 15:47) ; modifications non commitées éventuelles non tracées"],
-    ["Solveur d'intégration", "Non relevé pendant l'essai"],
+    ["Solveur d'intégration", "Runge-Kutta adaptatif d'ordre 5(4) de Cash-Karp (type « rk4-adaptive »), tolérance 10⁻⁶ ; détail dans le tableau suivant"],
 ], widths=[4, 12.5], caption="Environnement simulé et plateforme.")
+para("Le solveur n'a pas été relevé pendant l'essai. Il est reconstitué à partir du graphe mesuré et du code au commit e74179f : aucun nœud solveur n'est relié à la scène, "
+     "le Studio attache donc le solveur par défaut. Ce solveur n'avance que l'état du moteur ; les autres nœuds dynamiques calculent eux-mêmes leur évolution.")
+table(["Grandeur", "Nœud", "Schéma d'intégration", "Pas"], [
+    ["Courant, vitesse", "DC Motor (Dynamic)", "Cash-Karp 5(4) explicite et adaptatif ; tolérance 10⁻⁶ (relative et absolue) ; tension, couple et flux figés pendant le pas de session", "adaptatif, au plus 80 µs (le pas de session)"],
+    ["Angle du rotor", "DC Motor (Dynamic)", "Euler : angle + ω · dt, avec la vitesse en fin de pas", "80 µs"],
+    ["Angle de la turbine", "Turbine Payload", "Euler : angle + ω · dt", "80 µs"],
+    ["Position, vitesse du carter (3 axes)", "Housing Mechanics", "Euler implicite, d'ordre 1 ; force figée pendant le pas de session", f"{fr(hc['substep_s']*1e6,1)} µs au plus, soit {hc['substeps_per_step']} sous-pas par pas de session"],
+], widths=[3.4, 3.3, 6.4, 3.4], size=8, caption="Schémas d'intégration numérique du graphe.")
 
 # ── 6. Instrumentation ──────────────────────────────────────────────────
 h1("6. Instrumentation et architecture de mesure")
@@ -756,6 +770,7 @@ table(["Id", "Opération", "Entrée", "Sortie", "Paramètres"], [
     ["T-A", "Indicateurs, révision A (scripts/pitch-sweep/acquisition/rev-a-analyze.py)", "D00 à D90", "derived/indicators-rev-a.json", "moyenne sur 5 000 échantillons ; amplitude par DFT à une seule fréquence, signal centré, fenêtre rectangulaire"],
     ["T-B", "Indicateurs, révision B (scripts/pitch-sweep/analyze.py)", "D00 à D90", "derived/indicators-rev-b.json, checks-rev-b.json", "moindres carrés sur [1, cos, sin à f₁, cos, sin à 2f₁] ; 5 blocs de 1 000 échantillons pour l'incertitude de type A"],
     ["T-F", "Figures 7 à 11 (scripts/pitch-sweep/figures.py)", "indicators-rev-b.json", "images/pitch-sweep/rev-b/*.svg, *.png", "200 dpi"],
+    ["T-C", "Schémas d'intégration (scripts/pitch-sweep/integration.py)", "indicators-rev-b.json, graphe", "derived/integration-rev-c.json", "réponse exacte du schéma discret du carter à f₁, comparée à la solution continue et aux données"],
 ], widths=[1.2, 5, 2.4, 3.6, 4.3], size=8, caption="Traitements appliqués.")
 para("La fréquence de rotation f₁ est la vitesse moyenne divisée par 2π, pour chaque angle. L'enregistrement couvre "
      f"{fr(R0['rotations_in_capture'],2)} à {fr(R90['rotations_in_capture'],2)} tours, un nombre non entier : la méthode A laisse fuir la composante 1x dans la moyenne et dans l'estimation à 2f₁. "
@@ -842,7 +857,9 @@ analysis_block(f"10.5 Accélération 1x et balourd (figure {n_f11})",
                "La force de balourd vaut m·r·ω² ; le carter, ressort amorti à 500 Hz, la transforme en déplacement F·H(f)/k ; l'accéléromètre lit ω² fois ce déplacement. L'accélération 1x varie donc comme ω⁴·H(f) : "
                f"+{fr((acc['expected_accel_ratio_90_over_0']-1)*100,2)} % attendu, contre +{fr((acc['aY_1x_ratio_90_over_0']-1)*100,2)} % observé. Le pitch n'agit sur la vibration 1x qu'à travers la vitesse. "
                "L'hypothèse H3 est vérifiée à cette correction près.",
-               f"Tableau {T_MECA} ; checks-rev-b.json, accel_1x_vs_omega ; paramètres du carter (tableau {T_PARAMS}).",
+               f"Tableau {T_MECA} ; checks-rev-b.json, accel_1x_vs_omega ; integration-rev-c.json ; paramètres du carter (tableau {T_PARAMS}).",
+               f"Le pas de temps fausse l'amplitude : à f₁, le schéma du carter (Euler implicite, force figée pendant 80 µs) donne une accélération {fr(bias_pct,1)} % plus haute que la solution exacte du même carter. "
+               f"La réponse calculée de ce schéma reproduit le rapport accélération / force des données à {fr(fit_pct,3)} % près, aux sept angles. Le biais est presque le même à 0° et à 90° ({fr(bias_pct,2)} et {fr(integ_c['scheme_vs_exact_rel'][-1]*100,2)} %), donc la loi en pitch n'en dépend pas. "
                "Le balourd (sévérité 0,2) domine les accélérations 1x : toute autre signature 1x liée à la gravité y est masquée dans ce montage.",
                "Pour étudier une signature vibratoire liée à la gravité, réduire ou couper le balourd.")
 analysis_block("10.6 Vitesse et courant moyens",
@@ -866,9 +883,11 @@ table(["Composante (courant 1x)", "Type", "Évaluation", "Valeur"], [
 ], widths=[6.5, 1.2, 4.5, 4.3], size=8.5, caption="Bilan d'incertitude de la composante 1x du courant.")
 para("Les blocs ne sont pas des répétitions indépendantes de l'essai : la composante A mesure la stabilité de l'enregistrement, pas la répétabilité. "
      "Les accélérations (σ = 0,001 m/s²) et les grandeurs internes sans bruit ont des incertitudes d'estimation négligeables devant les effets discutés ; elles ne sont pas détaillées.")
-para("Non évalués :", bold_lead="")
+para("Non évalués, ou seulement en partie :", bold_lead="")
 bullets([
-    ("Erreur numérique du solveur. ", "le solveur et sa tolérance n'ont pas été relevés ; aucune étude de convergence en pas de temps."),
+    ("Erreur numérique du solveur. ", f"évaluée seulement pour l'accélération 1x (surestimée de {fr(bias_pct,1)} %, section 10.5). Près de la résonance, l'Euler implicite ajoute aussi de l'amortissement : "
+     f"ζ effectif {fr(hc['effective_zeta'],3)} au lieu de {fr(hc['nominal_zeta'],2)}. Pour le courant et la vitesse, aucune étude de convergence en pas de temps n'a été faite sur ce graphe ; "
+     "le solveur a été vérifié à part sur le transitoire du moteur seul (report/phase7/phase7-solver-certification.md)."),
     ("Incertitude de modèle. ", "aucune comparaison avec un moteur réel ; la raideur de roulement (2 000 N/m) et la raideur UMP (4 000 N/m) sont des choix de modèle. "
      "Avec la raideur précédente de 100 000 N/m, la flèche était de 1,3 µm (révision A)."),
     ("Répétabilité. ", "une seule exécution par angle, une seule graine."),
@@ -889,6 +908,8 @@ table(["Id", "Description", "Effet", "Suite"], [
     ["A7", "Rév. A, tableau des nœuds : attitude « yaw 21,2°, pitch −83,91° ».", f"Le fichier enregistré porte yaw {fr(attitude['_yaw'],2)}°, pitch {fr(attitude['_pitch'],1)}° ; la valeur citée venait d'un autre état du Studio.", "corrigé"],
     ["A8", "Rév. A : le lien moteur vers IMU devait encore être enregistré.", "Le fichier mesuré contient ce lien (node_6.world vers node_12.parentWorld).", "corrigé"],
     ["A9", "Séries brutes et captures dans un dossier temporaire de session après l'essai.", "Risque de perte ; copiées dans data/pitch-sweep/ avec empreintes.", "corrigé"],
+    ["A10", "Rév. B : solveur d'intégration « non relevé ».", "L'essai n'était pas reproductible à partir du seul rapport ; renseigné en section 5.", "corrigé"],
+    ["A11", "Accélération 1x dépendante du pas de temps (Euler implicite du carter, force figée).", f"Amplitudes 1x de accY surestimées de {fr(bias_pct,1)} % ; loi en pitch inchangée.", "R3"],
 ], widths=[1, 7.5, 5.8, 2.2], size=8, caption="Anomalies et écarts relevés.")
 
 # ── 13. Acceptance ──────────────────────────────────────────────────────
@@ -917,7 +938,7 @@ h1("15. Recommandations")
 table(["Id", "Recommandation", "Motif"], [
     ["R1", "Enregistrer séparément chaque contribution à la force radiale Z et à l'excentricité agrégée par le moteur, pour identifier le terme de l'anomalie A1.", "A1"],
     ["R2", "Refaire le balayage avec une remise à zéro par angle, plusieurs graines et une durée d'enregistrement plus longue.", "sections 10.1 et 11"],
-    ["R3", "Relever le solveur et faire une étude de convergence en pas de temps (40, 80, 160 µs).", "section 11"],
+    ["R3", "Faire une étude de convergence en pas de temps (20, 40, 80 µs) et intégrer le carter avec un schéma d'ordre supérieur, ou avec le solveur commun.", "A11, section 11"],
     ["R4", "Comparer à un banc RS-385 réel incliné de 0 à 90° (courant 1x, IMU), après mesure de la raideur de roulement.", "section 11, incertitude de modèle"],
     ["R5", "Réduire ou couper le balourd pour étudier une éventuelle signature vibratoire liée à la gravité.", "section 10.5"],
     ["R6", "Désigner un vérificateur technique et une autorité d'approbation, et fixer la confidentialité.", "section 1"],
@@ -950,8 +971,9 @@ for p in P:
 add("T-A-out", "data/pitch-sweep/derived/indicators-rev-a.json", "application/json", "Indicators, revision A method", [f"D{p:02d}" for p in P])
 add("T-B-out", "data/pitch-sweep/derived/indicators-rev-b.json", "application/json", "Indicators, revision B method", [f"D{p:02d}" for p in P])
 add("T-B-checks", "data/pitch-sweep/derived/checks-rev-b.json", "application/json", "Integrity and law checks", ["T-B-out"])
+add("T-C-integration", "data/pitch-sweep/derived/integration-rev-c.json", "application/json", "Integration schemes and their effect on the 1x acceleration", ["EUT-graph", "T-B-out"])
 for script, desc in (("acquisition/sweep2.mjs", "Acquisition script (MCP)"), ("acquisition/session.mjs", "MCP session helper"), ("acquisition/ids.mjs", "Node id resolver"),
-                     ("acquisition/rev-a-analyze.py", "Revision A processing"), ("analyze.py", "Revision B processing"), ("figures.py", "Figures 7 to 11"), ("build_report.py", "This document")):
+                     ("acquisition/rev-a-analyze.py", "Revision A processing"), ("analyze.py", "Revision B processing"), ("figures.py", "Figures 7 to 11"), ("integration.py", "Revision C integration check"), ("build_report.py", "This document")):
     add("S-" + Path(script).stem, f"scripts/pitch-sweep/{script}", "text/plain", desc, [])
 for f in sorted((IMG).glob("*.png")):
     add("F-" + f.stem, f"images/pitch-sweep/{f.name}", "image/png", "Widget capture or graph export (revision A assets)", ["EUT-graph"])
@@ -962,7 +984,7 @@ for f in sorted((IMG / "rev-b").glob("*")):
 h1("17. Annexes")
 h2("17.1 Reproduction")
 para("Recalcul des indicateurs, des figures et de ce document à partir des séries brutes (depuis report/rs385) :")
-for cmd in ("python -I scripts/pitch-sweep/analyze.py", "python -I scripts/pitch-sweep/figures.py", "python -I scripts/pitch-sweep/build_report.py"):
+for cmd in ("python -I scripts/pitch-sweep/analyze.py", "python -I scripts/pitch-sweep/figures.py", "python -I scripts/pitch-sweep/integration.py", "python -I scripts/pitch-sweep/build_report.py"):
     para(cmd, mono=True, size=9)
 para("Nouvelle acquisition : ouvrir le Studio servi par le broker (http://localhost:3000/node-editor-v2/index.html), charger graphs/rs385-pitch-sweep.spikypanda, "
      "garder les tuiles des widgets visibles à l'écran, puis exécuter scripts/pitch-sweep/acquisition/sweep2.mjs avec Node, depuis un dossier de travail : le script écrit sweep2/ et widgets-pitch/ dans le dossier courant.")
@@ -994,14 +1016,16 @@ doc.save(OUT_DOCX)
 model = {
     "ReportMetadata": {"id": REF, "revision": REV, "status": "DRAFT", "category": "CR", "language": "fr", "date": TODAY.isoformat(),
                        "organization": ORG, "confidentiality": None, "reviewer": None, "approver": None,
-                       "skill": "industrial-scientific-report 1.0.0", "supersedes": {"revision": "A", "commit": "b7308a4"}},
+                       "skill": "industrial-scientific-report 1.0.0", "supersedes": {"revision": "B", "commit": "99feb21"}},
     "EquipmentUnderTest": {"id": "EUT-graph", "kind": "numerical model", "nodes": len(graph["model"]["nodes"]), "connections": len(graph["model"]["connections"])},
-    "ExperimentalProtocol": {"id": "PROT-1", "script": "S-sweep2", "pitches_deg": P, "dt_s": 8e-5, "settleSteps": 5000, "captureSteps": 5000, "repetitions": 1},
+    "ExperimentalProtocol": {"id": "PROT-1", "script": "S-sweep2", "pitches_deg": P, "dt_s": 8e-5, "settleSteps": 5000, "captureSteps": 5000, "repetitions": 1,
+                             "integration": {"motor": integ_c["motor"], "housing": hc, "source": integ_c["source"]}},
     "DatasetReference": [a for a in artifacts if a["id"].startswith("D")],
     "ProcessingOperation": [
         {"id": "T-A", "inputs": [f"D{p:02d}" for p in P], "output": "T-A-out", "script": "S-rev-a-analyze"},
         {"id": "T-B", "inputs": [f"D{p:02d}" for p in P], "output": ["T-B-out", "T-B-checks"], "script": "S-analyze"},
-        {"id": "T-F", "inputs": ["T-B-out", "T-B-checks"], "output": "rev-b figures", "script": "S-figures"}],
+        {"id": "T-F", "inputs": ["T-B-out", "T-B-checks"], "output": "rev-b figures", "script": "S-figures"},
+        {"id": "T-C", "inputs": ["EUT-graph", "T-B-out"], "output": "T-C-integration", "script": "S-integration"}],
     "Hypothesis": [{"id": "H1", "status": "supported in model"}, {"id": "H2", "status": "supported in model"},
                    {"id": "H3", "status": "supported with omega^4 correction"}, {"id": "H4", "status": "rejected as stated"}],
     "ComputedIndicator": [{"id": "IND-I1x-0", "value_A": i1_0, "U_k2_A": R0["current_1x_U_k2"], "source": "T-B-out"},
@@ -1009,14 +1033,14 @@ model = {
                           {"id": "IND-FZ-unexplained", "value_N_per_cos": float(np.mean(fz_unexp)), "source": "T-B-checks"},
                           {"id": "IND-acc1x-ratio", "observed": acc["aY_1x_ratio_90_over_0"], "expected": acc["expected_accel_ratio_90_over_0"], "source": "T-B-checks"}],
     "ScientificFigure": [{"id": f"FIG{n}", "number": n} for n in range(1, fig_no[0] + 1)],
-    "Anomaly": [{"id": f"A{i}"} for i in range(1, 10)],
+    "Anomaly": [{"id": f"A{i}"} for i in range(1, 12)],
     "Conclusion": [{"id": "C1", "evidence": ["IND-I1x-0", "IND-cos-residual", "FIG7"]}, {"id": "C2", "evidence": ["T-B-checks", "FIG10"]},
                    {"id": "C3", "evidence": ["IND-acc1x-ratio", "FIG11"]}, {"id": "C4", "evidence": ["IND-FZ-unexplained", "FIG9"]}],
     "Recommendation": [{"id": f"R{i}"} for i in range(1, 7)],
     "AcceptanceCriterion": [],
 }
 OUT_MODEL.write_text(json.dumps(model, indent=1, ensure_ascii=False), encoding="utf-8")
-add("REPORT-docx", OUT_DOCX.name, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "This report, revision B", ["T-B-out", "T-B-checks"])
+add("REPORT-docx", OUT_DOCX.name, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "This report, revision C", ["T-B-out", "T-B-checks"])
 add("REPORT-model", OUT_MODEL.name, "application/json", "Structured report model", [])
 OUT_MANIFEST.write_text(json.dumps({"report": REF, "revision": REV, "artifacts": artifacts}, indent=1, ensure_ascii=False), encoding="utf-8")
 print(f"{OUT_DOCX.name}: {fig_no[0]} figures, {tab_no[0]} tables, {eq_no[0]} equations, {len(artifacts)} artifacts")

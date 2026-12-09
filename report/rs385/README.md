@@ -7,10 +7,10 @@
 | `images/rs385-tilt.svg` | The 1x current against shaft tilt, with the cosine law. |
 | `images/rs385-scrubber.svg` | The turbine scrubber under microgravity and under a vertical shaft. |
 | `graphs/rs385-complete.spikypanda` | The full montage as an editable graph, placement included. |
-| `rs385-pitch-sweep.fr.docx` | Characterization report DV-CR-RS385-PS-001, revision B (French): pitch 0 to 90 degrees on the model, built with the industrial-scientific-report skill. |
+| `rs385-pitch-sweep.fr.docx` | Characterization report DV-CR-RS385-PS-001, revision C (French): pitch 0 to 90 degrees on the model, built with the industrial-scientific-report skill. |
 | `pitch-sweep.manifest.json`, `pitch-sweep.report.json` | Its artifacts with SHA-256, and its structured model (hypotheses, indicators, anomalies, conclusions). |
 | `graphs/rs385-pitch-sweep.spikypanda` | The graph measured by the pitch sweep (Studio save, IMU on the motor frame). |
-| `scripts/pitch-sweep/` | Acquisition (MCP `sweep_run`), `analyze.py`, `figures.py`, `build_report.py`: the report regenerates from the raw series. |
+| `scripts/pitch-sweep/` | Acquisition (MCP `sweep_run`), `analyze.py`, `figures.py`, `integration.py`, `build_report.py`: the report regenerates from the raw series. |
 | `data/pitch-sweep/` | Raw series and widget captures; ignored by git, checked by the hashes of the manifest. |
 
 Per-step detail stays in `report/phase6` through `report/phase9`. Everything

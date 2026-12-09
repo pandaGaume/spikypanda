@@ -1,19 +1,19 @@
 {
  "ReportMetadata": {
   "id": "DV-CR-RS385-PS-001",
-  "revision": "B",
+  "revision": "C",
   "status": "DRAFT",
   "category": "CR",
   "language": "fr",
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "organization": "DotVision, Engineering & Research",
   "confidentiality": null,
   "reviewer": null,
   "approver": null,
   "skill": "industrial-scientific-report 1.0.0",
   "supersedes": {
-   "revision": "A",
-   "commit": "b7308a4"
+   "revision": "B",
+   "commit": "99feb21"
   }
  },
  "EquipmentUnderTest": {
@@ -37,7 +37,25 @@
   "dt_s": 8e-05,
   "settleSteps": 5000,
   "captureSteps": 5000,
-  "repetitions": 1
+  "repetitions": 1,
+  "integration": {
+   "motor": {
+    "scheme": "Cash-Karp RK4(5), adaptive",
+    "tolerance": 1e-06,
+    "max_step_s": 0.01,
+    "min_step_s": 1e-09,
+    "selected_by": "registry default"
+   },
+   "housing": {
+    "scheme": "implicit Euler, force held",
+    "substep_s": 1.5915494309189537e-05,
+    "substeps_per_step": 6,
+    "effective_fn_hz": 499.49078968517944,
+    "effective_zeta": 0.04494482546597456,
+    "nominal_zeta": 0.02
+   },
+   "source": "reconstructed from the graph and the source at e74179f; not logged during the run"
+  }
  },
  "DatasetReference": [
   {
@@ -45,8 +63,8 @@
    "file": "data/pitch-sweep/raw/pitch_0.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 0 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -58,8 +76,8 @@
    "file": "data/pitch-sweep/raw/pitch_15.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 15 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -71,8 +89,8 @@
    "file": "data/pitch-sweep/raw/pitch_30.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 30 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -84,8 +102,8 @@
    "file": "data/pitch-sweep/raw/pitch_45.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 45 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -97,8 +115,8 @@
    "file": "data/pitch-sweep/raw/pitch_60.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 60 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -110,8 +128,8 @@
    "file": "data/pitch-sweep/raw/pitch_75.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 75 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -123,8 +141,8 @@
    "file": "data/pitch-sweep/raw/pitch_90.json",
    "mediaType": "application/json",
    "description": "sweep_run result, pitch 90 deg (not versioned)",
-   "version": "B",
-   "created": "2026-12-09",
+   "version": "C",
+   "created": "2026-12-10",
    "sources": [
     "EUT-graph"
    ],
@@ -172,6 +190,15 @@
    ],
    "output": "rev-b figures",
    "script": "S-figures"
+  },
+  {
+   "id": "T-C",
+   "inputs": [
+    "EUT-graph",
+    "T-B-out"
+   ],
+   "output": "T-C-integration",
+   "script": "S-integration"
   }
  ],
  "Hypothesis": [
@@ -289,6 +316,12 @@
   },
   {
    "id": "A9"
+  },
+  {
+   "id": "A10"
+  },
+  {
+   "id": "A11"
   }
  ],
  "Conclusion": [
