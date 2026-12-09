@@ -55,10 +55,17 @@ export function describeRegistry(registry: NodeRegistry, locales: ReadonlyArray<
 export function searchRegistry(registry: NodeRegistry, args: Record<string, unknown>): { signed: number; total: number; matches: ReturnType<typeof searchSignatures> } {
     const metas = registryMetas(registry);
     const outputs = Array.isArray(args.requiredOutputs)
-        ? (args.requiredOutputs as Array<{ quantity?: unknown; unit?: unknown }>).filter((o) => typeof o?.quantity === "string").map((o) => ({ quantity: String(o.quantity), ...(typeof o.unit === "string" ? { unit: o.unit } : {}) }))
+        ? (args.requiredOutputs as Array<{ quantity?: unknown; unit?: unknown }>)
+              .filter((o) => typeof o?.quantity === "string")
+              .map((o) => ({ quantity: String(o.quantity), ...(typeof o.unit === "string" ? { unit: o.unit } : {}) }))
         : [];
     const capabilities = Array.isArray(args.capabilities) ? (args.capabilities as unknown[]).map(String) : [];
-    const matches = searchSignatures(metas, { requiredOutputs: outputs, capabilities, text: typeof args.text === "string" ? args.text : undefined, limit: typeof args.limit === "number" ? args.limit : undefined });
+    const matches = searchSignatures(metas, {
+        requiredOutputs: outputs,
+        capabilities,
+        text: typeof args.text === "string" ? args.text : undefined,
+        limit: typeof args.limit === "number" ? args.limit : undefined,
+    });
     return { signed: metas.filter((m) => m.signature).length, total: metas.length, matches };
 }
 
@@ -73,7 +80,8 @@ export function catalogueTools(): Array<{ name: string; description: string; inp
     return [
         {
             name: "registry_list_nodes",
-            description: "List every node type the activated plugins registered, with ports, declared interop standards, signature and resolved documentation. This is the catalogue to consult before wiring anything.",
+            description:
+                "List registered node types with ports, declared units, stream or signal kinds, signatures, standards and resolved documentation paths. This lists the current host registry, not installed packages.",
             inputSchema: {
                 type: "object",
                 properties: { locale: { type: "string", description: 'Preferred documentation locale, e.g. "fr". Falls back to English.' } },
@@ -81,11 +89,16 @@ export function catalogueTools(): Array<{ name: string; description: string; inp
         },
         {
             name: "registry_search",
-            description: "Search the catalogue by what a plan must produce: node types whose signature outputs the required quantities (and units), carries the capabilities, or whose purpose mentions the words; best first, with the signature of each. The question a planner asks before choosing nodes.",
+            description:
+                "Search registered signatures by required output quantities and units, capability tags or purpose text. Return ranked matches and the number of types carrying a signature; unsigned types cannot establish a semantic match.",
             inputSchema: {
                 type: "object",
                 properties: {
-                    requiredOutputs: { type: "array", description: '[{ quantity, unit? }] the outputs the plan needs, e.g. { quantity: "Concentration", unit: "ppm" }', items: { type: "object", properties: { quantity: { type: "string" }, unit: { type: "string" } }, required: ["quantity"] } },
+                    requiredOutputs: {
+                        type: "array",
+                        description: '[{ quantity, unit? }] the outputs the plan needs, e.g. { quantity: "Concentration", unit: "ppm" }',
+                        items: { type: "object", properties: { quantity: { type: "string" }, unit: { type: "string" } }, required: ["quantity"] },
+                    },
                     capabilities: { type: "array", description: "tags the type should carry, e.g. exchange, prediction", items: { type: "string" } },
                     text: { type: "string", description: "free words looked for in the purpose" },
                     limit: { type: "number", description: "at most this many, default 10" },
@@ -94,7 +107,8 @@ export function catalogueTools(): Array<{ name: string; description: string; inp
         },
         {
             name: "registry_describe_node",
-            description: "Describe one node type: its ports with their declared units and stream/signal kind, its signature, and its documentation. Use before adding a node to check what it expects.",
+            description:
+                "Describe one registered type with its ports, declared units and stream or signal kinds, signature and documentation paths. Use this contract before instantiating or wiring it.",
             inputSchema: {
                 type: "object",
                 properties: {

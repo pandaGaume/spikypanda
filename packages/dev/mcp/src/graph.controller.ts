@@ -64,6 +64,11 @@ interface Capture {
     readonly series: number[][];
 }
 
+interface PropertyUpdate {
+    readonly node: NodeUI;
+    readonly entries: ReadonlyArray<{ key: string; value: unknown }>;
+}
+
 /**
  * Make one reflected property safe to serialize.
  *
@@ -261,6 +266,17 @@ export class GraphController {
             default:
                 break;
         }
+        const capturePrefix = "spk://capture/";
+        if (uri.startsWith(capturePrefix)) {
+            let captureId: string;
+            try {
+                captureId = decodeURIComponent(uri.slice(capturePrefix.length));
+            } catch {
+                return undefined;
+            }
+            const capture = this._captureRead({ captureId });
+            return capture.ok ? jsonResource(uri, capture.data) : undefined;
+        }
         const node = this._nodeByUri(uri);
         return node ? jsonResource(uri, this._describeNode(node)) : undefined;
     }
@@ -389,8 +405,7 @@ export class GraphController {
                 return this._captureRead(args);
 
             case "capture_clear":
-                this._captures.delete(String(args.captureId ?? "default"));
-                return ok({ cleared: String(args.captureId ?? "default"), remaining: [...this._captures.keys()] });
+                return this._captureClear(args);
 
             case "plugin_load":
                 return this._pluginLoad(args);
@@ -490,9 +505,18 @@ export class GraphController {
      */
     private _nodeSetProperties(args: Record<string, unknown>, entries: ReadonlyArray<{ key: string; value: unknown }>): ControllerResult {
         const nodeId = String(args.nodeId ?? "");
+        const update = this._preparePropertyUpdate(nodeId, entries);
+        if ("error" in update) return fail(update.error);
+        const error = this._applyPropertyUpdates([update]);
+        if (error) return fail(error);
+        return ok({ nodeId, applied: entries.map((e) => e.key), properties: this._describeNode(update.node).properties });
+    }
+
+    /** Validate the whole request before any node is mutated. */
+    private _preparePropertyUpdate(nodeId: string, entries: ReadonlyArray<{ key: string; value: unknown }>): PropertyUpdate | { error: string } {
         const node = this._nodeById(nodeId);
-        if (!node) return fail(`unknown node: ${nodeId}`);
-        if (entries.length === 0) return fail("no properties given");
+        if (!node) return { error: `unknown node: ${nodeId}` };
+        if (entries.length === 0) return { error: "no properties given" };
 
         // Validated against the same view the caller was given, accessor names
         // included, so what `node_describe` offers is exactly what can be set.
@@ -500,17 +524,68 @@ export class GraphController {
         const declared = new Map(described.map((p) => [p.key, p]));
         for (const { key } of entries) {
             const property = declared.get(key);
-            if (!property) return fail(`node "${nodeId}" has no property "${key}"`);
+            if (!property) return { error: `node "${nodeId}" has no property "${key}"` };
             if (property.editable === false) {
-                return fail(`property "${key}" is read-only${property.hint ? `: ${property.hint}` : ""}`);
+                return { error: `property "${key}" is read-only${property.hint ? `: ${property.hint}` : ""}` };
             }
         }
+        return { node, entries };
+    }
 
-        for (const { key, value } of entries) node.item.setProperty(key, value);
-
-        this._changed(uriForNode(nodeId));
+    /**
+     * Commit a validated batch and notify only after every write succeeds.
+     * Setters can still throw or silently refuse a scalar value; restore the
+     * configured properties in reverse order when that happens. A node's own
+     * setter notifications and external side effects are not transactions.
+     */
+    private _applyPropertyUpdates(updates: ReadonlyArray<PropertyUpdate>): string | undefined {
+        const written: Array<{ node: NodeUI; key: string; value: unknown }> = [];
+        try {
+            for (const { node, entries } of updates) {
+                for (const { key, value } of entries) {
+                    const before = this._propertyValue(node, key);
+                    // Store the attempted write too: a setter may mutate and
+                    // then throw, so its previous value must also be restored.
+                    written.push({ node, key, value: Array.isArray(before) ? before.slice() : before });
+                    node.item.setProperty(key, value);
+                    if ((value === null || typeof value !== "object") && !Object.is(value, before) && Object.is(this._propertyValue(node, key), before)) {
+                        throw new Error(`node "${node.id}" rejected property "${key}": the value did not change`);
+                    }
+                }
+            }
+        } catch (error) {
+            const rollbackErrors: string[] = [];
+            for (const { node, key, value } of written.reverse()) {
+                try {
+                    node.item.setProperty(key, value);
+                    const restored = this._propertyValue(node, key);
+                    const matches =
+                        Array.isArray(value) && Array.isArray(restored)
+                            ? value.length === restored.length && value.every((v, i) => Object.is(v, restored[i]))
+                            : Object.is(value, restored);
+                    if (!matches) rollbackErrors.push(`${node.id}.${key}`);
+                } catch {
+                    rollbackErrors.push(`${node.id}.${key}`);
+                }
+            }
+            const message = error instanceof Error ? error.message : String(error);
+            if (rollbackErrors.length > 0) {
+                for (const node of new Set(written.map((entry) => entry.node))) this._changed(uriForNode(node.id));
+                this._changed(URI_GRAPH);
+                return `${message}; could not restore ${rollbackErrors.join(", ")}`;
+            }
+            return message;
+        }
+        for (const node of new Set(updates.map((update) => update.node))) this._changed(uriForNode(node.id));
         this._changed(URI_GRAPH);
-        return ok({ nodeId, applied: entries.map((e) => e.key), properties: this._describeNode(node).properties });
+        return undefined;
+    }
+
+    /** Read the live value, with Inspectable-only properties as a fallback. */
+    private _propertyValue(node: NodeUI, key: string): unknown {
+        const data = (node.item as unknown as { data: unknown }).data;
+        if (data !== null && typeof data === "object" && key in data) return (data as Record<string, unknown>)[key];
+        return this._describeNode(node).properties.find((property) => property.key === key)?.value;
     }
 
     /**
@@ -555,6 +630,12 @@ export class GraphController {
         });
     }
 
+    private _captureClear(args: Record<string, unknown>): ControllerResult {
+        const captureId = String(args.captureId ?? "default");
+        if (this._captures.delete(captureId)) this._changed(uriForCapture(captureId));
+        return ok({ cleared: captureId, remaining: [...this._captures.keys()] });
+    }
+
     /**
      * Sample every armed capture at time `t`.
      *
@@ -578,14 +659,18 @@ export class GraphController {
     private _graphConfigure(args: Record<string, unknown>): ControllerResult {
         const raw = Array.isArray(args.nodes) ? args.nodes : [];
         const applied: unknown[] = [];
+        const updates: PropertyUpdate[] = [];
         for (const entry of raw) {
             if (entry === null || typeof entry !== "object") continue;
             const spec = entry as Record<string, unknown>;
-            const result = this._nodeSetProperties(spec, this._entriesOf(spec.properties));
-            if (result.ok === false) return result;
+            const update = this._preparePropertyUpdate(String(spec.nodeId ?? ""), this._entriesOf(spec.properties));
+            if ("error" in update) return fail(update.error);
+            updates.push(update);
             applied.push({ nodeId: String(spec.nodeId ?? ""), keys: Object.keys((spec.properties ?? {}) as object) });
         }
         if (applied.length === 0) return fail("`nodes` must list at least one { nodeId, properties }");
+        const error = this._applyPropertyUpdates(updates);
+        if (error) return fail(error);
         return ok({ applied });
     }
 

@@ -75,6 +75,21 @@ class DecoratedStub {
     public noise = 0;
 }
 
+/** Models both silent validation and a setter that throws after its write. */
+class GuardedStub {
+    private _gain = 2;
+
+    @editable("number")
+    public get gain(): number {
+        return this._gain;
+    }
+    public set gain(value: number) {
+        if (value < 0) return;
+        this._gain = value;
+        if (value === 13) throw new Error("unsupported gain");
+    }
+}
+
 function makeRunner() {
     const motor = new MotorStub();
     const declared = new DeclaredStub();
@@ -214,6 +229,96 @@ describe("node configuration", () => {
     });
 });
 
+describe("graph configuration", () => {
+    it("validates every node before applying any property", async () => {
+        const { runner, motor } = makeRunner();
+        const controller = new GraphController(runner);
+        const changed: string[] = [];
+        controller.onChanged = (uri) => changed.push(uri);
+
+        const result = await controller.executeToolAsync("", "graph_configure", {
+            nodes: [
+                { nodeId: "motor", properties: { gravity: 1.62 } },
+                { nodeId: "missing", properties: { frequency: 60 } },
+            ],
+        });
+
+        expect(result.ok).toBe(false);
+        expect(motor.gravity).toBe(9.81);
+        expect(changed).toEqual([]);
+    });
+
+    it("refuses a later read-only property without changing an earlier node", async () => {
+        const { runner, motor, decorated } = makeRunner();
+        const controller = new GraphController(runner);
+        const result = await controller.executeToolAsync("", "graph_configure", {
+            nodes: [
+                { nodeId: "motor", properties: { gravity: 0 } },
+                { nodeId: "pmsm", properties: { frequency: 60, torque: 3 } },
+            ],
+        });
+        expect(result.ok).toBe(false);
+        expect(motor.gravity).toBe(9.81);
+        expect(decorated.frequency).toBe(50);
+        expect(decorated.torque).toBe(0);
+    });
+
+    it("notifies only after the complete valid configuration is visible", async () => {
+        const { runner, motor, decorated } = makeRunner();
+        const controller = new GraphController(runner);
+        const observed: number[][] = [];
+        controller.onChanged = () => observed.push([motor.gravity, decorated.frequency]);
+
+        const out = payload(
+            await controller.executeToolAsync("", "graph_configure", {
+                nodes: [
+                    { nodeId: "motor", properties: { gravity: 0 } },
+                    { nodeId: "pmsm", properties: { frequency: 60 } },
+                ],
+            })
+        );
+
+        expect(out.applied).toEqual([
+            { nodeId: "motor", keys: ["gravity"] },
+            { nodeId: "pmsm", keys: ["frequency"] },
+        ]);
+        expect(observed.length).toBeGreaterThan(0);
+        expect(observed.every(([gravity, frequency]) => gravity === 0 && frequency === 60)).toBe(true);
+    });
+
+    it.each([-1, 13])("restores earlier writes when a setter refuses or throws for %s", async (gain) => {
+        const { runner, motor } = makeRunner();
+        const guarded = new GuardedStub();
+        (runner.viewer.nodes as unknown as Array<unknown>).push(makeNode("guarded", guarded));
+        const controller = new GraphController(runner);
+        const changed: string[] = [];
+        controller.onChanged = (uri) => changed.push(uri);
+
+        const result = await controller.executeToolAsync("", "graph_configure", {
+            nodes: [
+                { nodeId: "motor", properties: { gravity: 0, yawDeg: 90 } },
+                { nodeId: "guarded", properties: { gain } },
+            ],
+        });
+
+        expect(result.ok).toBe(false);
+        expect(motor.gravity).toBe(9.81);
+        expect(motor.yawDeg).toBe(0);
+        expect(guarded.gain).toBe(2);
+        expect(changed).toEqual([]);
+    });
+
+    it("accepts a requested value that already matches the node", async () => {
+        const { runner, motor } = makeRunner();
+        const controller = new GraphController(runner);
+        const result = await controller.executeToolAsync("", "graph_configure", {
+            nodes: [{ nodeId: "motor", properties: { gravity: 9.81 } }],
+        });
+        expect(result.ok).toBe(true);
+        expect(motor.gravity).toBe(9.81);
+    });
+});
+
 describe("reflected values that are not transport material", () => {
     /**
      * Found against the live studio, not here: real nodes hold live objects in
@@ -258,6 +363,38 @@ describe("reflected values that are not transport material", () => {
 });
 
 describe("capture", () => {
+    it("serves the notified capture URI with the same window as capture_read", async () => {
+        const { runner } = makeRunner();
+        const controller = new GraphController(runner);
+        const changed: string[] = [];
+        controller.onChanged = (uri) => changed.push(uri);
+        const captureId = "brushless/run 1";
+        const uri = "spk://capture/brushless%2Frun%201";
+        await controller.executeToolAsync("", "capture_arm", { captureId, signals: [{ nodeId: "motor", property: "current" }] });
+        expect(changed).toContain(uri);
+        const armed = await controller.readResourceAsync(uri);
+        expect(armed?.mimeType).toBe("application/json");
+        expect(JSON.parse(armed!.text).samples).toBe(0);
+
+        await controller.executeToolAsync("", "sim_run", { steps: 3, dt: 0.1 });
+        const resource = await controller.readResourceAsync(uri);
+        const window = payload(await controller.executeToolAsync("", "capture_read", { captureId }));
+        expect(resource?.uri).toBe(uri);
+        expect(JSON.parse(resource!.text)).toEqual(window);
+        expect(window.samples).toBe(3);
+
+        await controller.executeToolAsync("", "capture_clear", { captureId });
+        expect(changed[changed.length - 1]).toBe(uri);
+        expect(await controller.readResourceAsync(uri)).toBeUndefined();
+    });
+
+    it("leaves missing and malformed capture URIs unresolved", async () => {
+        const { runner } = makeRunner();
+        const controller = new GraphController(runner);
+        expect(await controller.readResourceAsync("spk://capture/missing")).toBeUndefined();
+        expect(await controller.readResourceAsync("spk://capture/%broken")).toBeUndefined();
+    });
+
     it("records one aligned sample per tick", async () => {
         const { runner } = makeRunner();
         const controller = new GraphController(runner);

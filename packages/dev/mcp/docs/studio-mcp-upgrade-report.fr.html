@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph Studio : mise à jour MCP et évolutions restantes</title>
+  <style>
+    :root { color-scheme: light; --ink: #172431; --muted: #526170; --line: #d7e0e7; --paper: #f3f6f8; --accent: #09677a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1080px; margin: 36px auto; padding: 40px 48px; background: white; border: 1px solid var(--line); border-radius: 12px; }
+    h1 { max-width: 25ch; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.18; letter-spacing: -.025em; }
+    h2 { margin-top: 2.4rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: 1.35rem; }
+    h3 { margin-bottom: .35rem; font-size: 1.05rem; }
+    p, li { max-width: 86ch; }
+    .date, .muted { color: var(--muted); }
+    .lead { font-size: 1.14rem; max-width: 75ch; }
+    .note { padding: 14px 18px; border-left: 4px solid var(--accent); background: #edf6f8; }
+    table { width: 100%; margin: 1.2rem 0; border-collapse: collapse; text-align: left; font-size: .94rem; }
+    th, td { padding: 11px 13px; vertical-align: top; border: 1px solid var(--line); }
+    th { background: #edf2f5; font-weight: 650; }
+    code { padding: .08em .25em; background: #edf2f5; border-radius: 3px; font-size: .88em; overflow-wrap: anywhere; }
+    a { color: var(--accent); }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; background: #e6f4eb; color: #1d5e36; font-size: .85rem; font-weight: 650; }
+    .pending { background: #fff3d8; color: #805300; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+    @media (max-width: 720px) { main { margin: 0; padding: 24px 18px; border: 0; border-radius: 0; } table { display: block; overflow-x: auto; } }
+    @media print { body { background: white; font-size: 10pt; } main { margin: 0; max-width: none; padding: 0; border: 0; } h2, h3 { break-after: avoid; } tr, .note { break-inside: avoid; } a { color: inherit; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="date">SpikyPanda · 5 décembre 2026</p>
+    <h1>Graph Studio : mise à jour MCP et évolutions restantes</h1>
+    <p class="lead">Le protocole de publication de Graph Studio fonctionne avec le broker 1.16.0. La mise à jour aligne les bibliothèques utilisées, corrige les défauts de connexion et de configuration reproduits pendant l'audit, et révise les grammaires françaises et anglaises.</p>
+    <p class="note">Ce rapport porte sur l'instrumentation du Studio. La campagne brushless, l'équivalence axe vertical / microgravité et l'apprentissage n'ont pas été exécutés dans cette intervention.</p>
+  </header>
+
+  <section aria-labelledby="versions">
+    <h2 id="versions">Versions et périmètre</h2>
+    <p>Les dernières versions publiées ont été consultées sur le registre npm le 5 décembre 2026 : <a href="https://registry.npmjs.org/@cyanmycelium%2fmcp-broker/1.16.0">broker 1.16.0</a>, <a href="https://registry.npmjs.org/@cyanmycelium%2fmcp-core/1.6.0">core 1.6.0</a> et <a href="https://registry.npmjs.org/@cyanmycelium%2fmcp-broker-provider/0.5.0">provider 0.5.0</a>.</p>
+    <table>
+      <thead><tr><th>Composant</th><th>Avant l'intervention</th><th>Version installée et résolue après mise à jour</th></tr></thead>
+      <tbody>
+        <tr><td><code>@cyanmycelium/mcp-broker</code></td><td>1.3.1 dans SpikyPanda</td><td>1.16.0</td></tr>
+        <tr><td><code>@cyanmycelium/mcp-core</code></td><td>0.7.0</td><td>1.6.0</td></tr>
+        <tr><td><code>@cyanmycelium/mcp-broker-provider</code></td><td>0.2.0 résolu depuis le package MCP ; copie racine 0.1.1</td><td>0.5.0</td></tr>
+      </tbody>
+    </table>
+    <p>La publication conserve <code>DirectTransport</code> sur <code>/provider/&lt;slot&gt;</code> et l'accès client sur <code>/&lt;slot&gt;/mcp</code>. La configuration cible directement <code>spikypanda</code> et <code>_broker</code> : elle ne dépend pas du slot agrégé <code>_all</code>, déprécié par le broker 1.16.</p>
+    <p>Aucun nouvel outil MCP ni nouveau modèle physique n'est ajouté. Le rapport historique <code>broker-field-report.html</code> conserve son état et son URL publiés ; le présent document décrit la nouvelle intervention.</p>
+  </section>
+
+  <section aria-labelledby="audit">
+    <h2 id="audit">Vérification de l'existant avant modification</h2>
+    <p>Un broker 1.16.0 déjà disponible dans le dépôt local du broker a été lancé sur l'interface de boucle locale. Le Studio a publié un slot de test distinct, <code>spikypanda-audit</code>, depuis son navigateur réel.</p>
+    <table>
+      <thead><tr><th>Vérification</th><th>Résultat observé</th><th>Portée</th></tr></thead>
+      <tbody>
+        <tr><td>Catalogue MCP</td><td>25 outils, 4 ressources listées, 195 types de nœuds</td><td>Surface du bundle servi avant reconstruction.</td></tr>
+        <tr><td>Protocole avec session</td><td><code>initialize</code> et <code>tools/list</code> répondent en HTTP 200 avec la révision 2025-03-26.</td><td>Connexion réelle au provider du Studio.</td></tr>
+        <tr><td>Protocole sans session 2026-07-28</td><td><code>tools/list</code> répond en HTTP 200 avec les métadonnées de protocole requises.</td><td>La révision doit figurer dans <code>params._meta</code> ; le seul en-tête ne suffit pas.</td></tr>
+        <tr><td>Configuration d'un PMSM</td><td>Ajout du nœud, lecture des propriétés, écriture des conditions initiales et refus d'une écriture sur un courant calculé.</td><td>Commandes effectuées par MCP, sur le graphe affiché.</td></tr>
+        <tr><td>Simulation et acquisition</td><td>200 pas de 50 µs ; 200 échantillons par signal, sur 4 signaux finis, avec les mêmes horodatages.</td><td>Courant quadrature, courant de phase, vitesse et angle. Ce contrôle vérifie la chaîne d'acquisition, pas la fidélité physique du moteur.</td></tr>
+      </tbody>
+    </table>
+    <p>Trois défauts ont été reproduits : un lot de configuration rejeté sur le deuxième nœud laissait le premier modifié à 3 Ω ; une URI de capture notifiée répondait « Resource not found » ; l'acquisition d'une sortie du container PMSM était refusée car elle n'est pas une propriété de ce container.</p>
+  </section>
+
+  <section aria-labelledby="correctifs">
+    <h2 id="correctifs">Correctifs de cette mise à jour</h2>
+    <table>
+      <thead><tr><th>Point</th><th>Changement</th><th>Limite conservée</th></tr></thead>
+      <tbody>
+        <tr><td>Publication et délai de connexion</td><td>Le délai couvre le démarrage du serveur ; un échec libère la publication. Les erreurs après ouverture et les déconnexions sont signalées. Le journal de l'interface décrit l'ouverture du socket.</td><td>L'ouverture du WebSocket ne prouve pas qu'un client a déjà effectué son initialisation MCP.</td></tr>
+        <tr><td>Configuration groupée</td><td>Tous les nœuds, noms de propriétés et droits d'écriture du lot sont vérifiés avant application. Les valeurs demandées sont restaurées si un setter échoue ou refuse silencieusement une modification scalaire.</td><td>Les notifications internes et effets externes d'un setter ne deviennent pas transactionnels. Les bornes physiques et validations propres au nœud restent de sa responsabilité.</td></tr>
+        <tr><td>Ressources dynamiques</td><td>Les captures notifiées deviennent lisibles sous <code>spk://capture/{captureId}</code>. Des templates déclarent les URI de captures et de nœuds pour le routage de core 1.6. L'effacement d'une capture invalide sa ressource.</td><td>La capture continue à lire les propriétés des nœuds.</td></tr>
+        <tr><td>Grammaires</td><td>Révision des descriptions et paramètres en français et en anglais, alignement des copies JSON et TypeScript, contrôle des noms et de la couverture.</td><td>Les descriptions exposent les limites actuelles d'acquisition et de balayage ; elles ne promettent pas les évolutions ci-dessous.</td></tr>
+      </tbody>
+    </table>
+    <p>La révision couvre 29 noms d'outils distincts : 25 pour le Studio et 7 pour le runtime, dont 3 outils de catalogue partagés. Chaque surface utilise la partie de grammaire qui la concerne. Les miroirs JSON et TypeScript sont vérifiés ensemble.</p>
+  </section>
+
+  <section aria-labelledby="validation-finale">
+    <h2 id="validation-finale">Validation après mise à jour</h2>
+    <p><span class="tag">Contrôles réussis</span></p>
+    <p>Le broker utilisé pour ces vérifications est le paquet npm 1.16.0 installé dans SpikyPanda, lancé uniquement sur l'interface locale. Le navigateur a rechargé le bundle MCP reconstruit, avec les nouvelles bibliothèques et grammaires.</p>
+    <table>
+      <thead><tr><th>Contrôle après modification</th><th>Résultat</th></tr></thead>
+      <tbody>
+        <tr><td>Compilation et construction</td><td>Compilation TypeScript du package MCP et bundle Webpack de production réussis. Bundle et source map copiés dans le répertoire servi ; références du navigateur actualisées.</td></tr>
+        <tr><td>Tests MCP</td><td>59 tests réussis dans 4 suites : 35 sur le contrôleur Studio, 5 sur le runtime, 10 sur les grammaires et 9 sur le cycle de publication.</td></tr>
+        <tr><td>Grammaires EN/FR</td><td>Couverture complète, parité JSON/TypeScript et vérification McpGrammar.check. Traductions effectives des paramètres imbriqués et des templates contrôlées avec core 1.6.</td></tr>
+        <tr><td>Contrôle de code et formatage</td><td>ESLint sur les 13 fichiers TypeScript modifiés : aucune erreur ; deux avertissements no-console pour les diagnostics de connexion. Analyse syntaxique et formatage sans projet ESLint ; les types sont vérifiés séparément par la compilation stricte.</td></tr>
+        <tr><td>Protocoles et navigateur</td><td>25 outils accessibles par le broker installé. Initialisation avec session 2025-11-25 réussie. En protocole stateless 2026-07-28 : server/discover, tools/list et appel réel à sim_status réussis.</td></tr>
+        <tr><td>Simulation et captures</td><td>200 pas de 50 µs sur un PMSM : 200 échantillons par signal, 4 séries entièrement finies et alignées. La ressource spk://capture/audit%20final retourne exactement le contenu de capture_read ; la ressource du nœud est aussi lisible.</td></tr>
+        <tr><td>Configuration rejetée</td><td>Une erreur sur le deuxième nœud laisse maintenant le premier à sa valeur initiale, 2 Ω. Les tests couvrent aussi les setters qui lèvent une exception ou refusent une valeur.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="evolutions">
+    <h2 id="evolutions">Évolutions restantes, par priorité</h2>
+    <h3>Priorité 1 : fiabilité des données de la campagne brushless</h3>
+    <ul>
+      <li><strong>Mesures des containers.</strong> Le container PMSM expose ses courants et accélérations par des ports, tandis que <code>capture_arm</code> lit des propriétés. Utiliser un montage explicite de feuilles mesurables ou définir un contrat d'acquisition des sorties de containers.</li>
+      <li><strong>Unités et échantillonnage.</strong> Compléter les unités des mesures qui n'en déclarent pas et documenter la relation entre pas demandé, sous-pas du moteur, cadence de commande et fréquence d'acquisition. Vérifier l'anti-repliement avant les analyses spectrales.</li>
+      <li><strong>Cellules indépendantes.</strong> <code>sweep_run</code> conserve l'état de la session d'une cellule à la suivante. Pour une campagne indépendante, effectuer une remise à zéro, une configuration, une stabilisation puis une acquisition par cellule ; une option de balayage indépendant reste à définir.</li>
+    </ul>
+    <h3>Priorité 2 : campagnes longues et exploitation durable</h3>
+    <ul>
+      <li><strong>Volume des captures.</strong> Définir des plafonds et une lecture paginée ou par blocs. Le Studio conserve actuellement la fenêtre complète en mémoire et la restitue en une réponse.</li>
+      <li><strong>Exécution coopérative.</strong> Découper les longues simulations et balayages pour rendre la main au navigateur, puis propager l'annulation et les délais de requête jusqu'au calcul. Le délai de connexion corrigé n'est pas un budget d'exécution de simulation.</li>
+      <li><strong>Reconnexion.</strong> <code>DirectTransport</code> ne reconnecte pas automatiquement après un redémarrage du broker. Une relance explicite reste possible ; une politique automatisée de reprise reste une évolution à concevoir.</li>
+      <li><strong>Traçabilité de l'interface.</strong> Le serveur annonce encore <code>0.0.0</code> comme version d'application lors de l'initialisation. Définir une identité de version issue du package et automatiser la production des miroirs TypeScript des grammaires rendrait les campagnes plus faciles à reproduire.</li>
+      <li><strong>Vérification du package.</strong> La configuration ESLint globale ne déclare pas le projet TypeScript MCP et charge de nombreux projets sans rapport. Définir un contrôle de types et de lint propre au package permettrait de retrouver une vérification courte et reproductible.</li>
+    </ul>
+    <h3>Étape scientifique suivante</h3>
+    <p>Une fois l'acquisition stabilisée, construire l'atlas brushless comparant axe horizontal, inclinaisons, axe vertical dans les deux sens et microgravité simulée. La validation de cet atlas et la comparaison des apprentissages restent des travaux distincts, qui ne sont pas déclarés réalisés par cette mise à jour MCP.</p>
+  </section>
+
+  <footer>
+    <p>Rapport local de mise à jour de <code>@spiky-panda/mcp</code>. Sources principales : <code>provider.ts</code>, <code>graph.controller.ts</code>, <code>graph.behavior.ts</code>, <code>runtime.behavior.ts</code>, grammaires et tests du package. Aucune publication externe du présent rapport.</p>
+  </footer>
+</main>
+</body>
+</html>

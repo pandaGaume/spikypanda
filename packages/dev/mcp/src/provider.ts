@@ -4,9 +4,9 @@
  * A browser cannot be an MCP server in the ordinary sense: it listens on
  * nothing. The broker inverts the connection. The studio dials out over a
  * WebSocket and registers itself in a named slot, and clients reach that slot
- * through the broker's own endpoints. The broker relays and holds no state, so
- * it can be restarted, replaced or bypassed without any of the layers below
- * knowing.
+ * through the broker's own endpoints. The broker owns transport and session
+ * routing; graph state stays in the studio. Replacing the broker does not
+ * change the graph controller's API.
  *
  * `DirectTransport`, not `MultiplexTransport`. The studio publishes exactly one
  * server into one slot, and the slot has its own URL, `/provider/<slot>`, so the
@@ -24,10 +24,7 @@
  * bundle.
  */
 import { DirectTransport } from "@cyanmycelium/mcp-broker-provider";
-import { McpGrammar } from "@cyanmycelium/mcp-core";
 import { McpServerBuilder } from "@cyanmycelium/mcp-core/server";
-import grammarEn from "./grammars/spk-en.js";
-import grammarFr from "./grammars/spk-fr.js";
 import type { GraphRunner } from "spikypanda-nodeeditor";
 import { GraphAdapter } from "./graph.adapter.js";
 import type { PluginLoader } from "./graph.controller.js";
@@ -54,8 +51,8 @@ export interface PublishOptions {
     /**
      * Locale for tool descriptions, "en" or "fr". Defaults to English.
      *
-     * Selection is per session in mcp-core, resolved from the connecting
-     * client, so this only sets the fallback when the client says nothing.
+     * Selects the descriptions served by this publication. It does not infer
+     * a language from the client name or from the graph being simulated.
      */
     readonly locale?: string;
     /**
@@ -87,22 +84,6 @@ const DEFAULT_SLOT = "spikypanda";
 const DEFAULT_TUNNEL = "ws://localhost:3000/provider";
 
 /**
- * Resolve once the transport reports itself open, or on timeout.
- *
- * Polled rather than event-driven because the transport's `onOpen` may already
- * have fired by the time we look, and a listener registered after the fact
- * would wait forever for an event that has been and gone.
- */
-async function waitForOpen(transport: { isOpen: boolean }, timeoutMs: number): Promise<boolean> {
-    const deadline = Date.now() + timeoutMs;
-    while (Date.now() < deadline) {
-        if (transport.isOpen) return true;
-        await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    return transport.isOpen;
-}
-
-/**
  * Publish a studio's graph into a broker slot.
  *
  * Takes the runner the editor is already driving, so the session exposed is the
@@ -112,37 +93,63 @@ async function waitForOpen(transport: { isOpen: boolean }, timeoutMs: number): P
 export async function publishToBroker(runner: GraphRunner, options: PublishOptions = {}): Promise<Publication> {
     const slot = options.slot ?? DEFAULT_SLOT;
     const tunnelUrl = options.tunnelUrl ?? DEFAULT_TUNNEL;
+    const timeoutMs = options.connectTimeoutMs ?? 5000;
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("connectTimeoutMs must be a positive number");
 
     const adapter = new GraphAdapter(runner, { pluginLoader: options.pluginLoader });
     const behavior = new GraphBehavior(adapter);
 
-    // Grammars override the behavior's own descriptions; a tool without an
-    // entry keeps the schema's wording, which is why only the tools that
-    // needed sharpening have one.
+    // Both locales describe the same API. Selection is explicit for this
+    // publication so a translated description never changes execution.
     const fallback = options.locale === "fr" ? "fr" : "en";
     const transport = new DirectTransport(`${tunnelUrl}/${slot}`);
     const server = new McpServerBuilder()
         .withName(options.name ?? "spikypanda-studio")
         .withTransport(transport)
-        .withGrammar("en", McpGrammar.fromJSON(grammarEn))
-        .withGrammar("fr", McpGrammar.fromJSON(grammarFr))
-        .withGrammarResolver(() => fallback)
+        .withGrammarResolver(() => `default:${fallback}`)
         .register(behavior)
         .build();
 
-    await server.start();
+    let stopping = false;
+    const unsubscribeError = server.onTransportError?.subscribe((error) => {
+        console.warn(`[spk/mcp] broker slot "${slot}": ${error.message}`);
+    });
+    const unsubscribeClose = server.onDisconnected?.subscribe(() => {
+        if (!stopping) console.warn(`[spk/mcp] broker slot "${slot}" disconnected; publish again after the broker is available`);
+    });
+    const stop = async (): Promise<void> => {
+        stopping = true;
+        unsubscribeError?.();
+        unsubscribeClose?.();
+        try {
+            await server.stop();
+        } finally {
+            // Before the first open, the server has no active transport to
+            // close. Release the connecting socket on timeout as well.
+            transport.close();
+        }
+    };
 
-    // `start()` resolves whether or not the socket came up, so the tunnel is
-    // given a bounded moment to report itself open. The check is deliberately
-    // lenient: `isOpen` has been seen reading false on a tunnel the broker
-    // considered live, so failing hard on it would reject working setups. What
-    // it does catch is the loud case, no broker listening at all.
-    await waitForOpen(transport, options.connectTimeoutMs ?? 5000);
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+        await Promise.race([
+            server.start(),
+            new Promise<never>((_resolve, reject) => {
+                timeout = setTimeout(() => reject(new Error(`broker slot "${slot}" did not open within ${timeoutMs} ms`)), timeoutMs);
+            }),
+        ]);
+        if (!transport.isOpen) throw new Error(`broker slot "${slot}" closed before publication completed`);
+    } catch (error) {
+        await stop();
+        throw error;
+    } finally {
+        if (timeout !== undefined) clearTimeout(timeout);
+    }
 
     return {
         adapter,
         behavior,
         isConnected: () => transport.isOpen,
-        stop: () => server.stop(),
+        stop,
     };
 }

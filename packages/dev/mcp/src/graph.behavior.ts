@@ -17,14 +17,27 @@
  * anything else. A `sim_toggle_gravity` would put state outside the graph,
  * where neither the view nor another client could see it.
  */
-import { McpBehavior, type McpBehaviorOptions, type McpResource, type McpTool } from "@cyanmycelium/mcp-core";
+import { McpBehavior, type McpBehaviorOptions, type McpResource, type McpResourceTemplate, type McpTool } from "@cyanmycelium/mcp-core";
 import type { GraphAdapter } from "./graph.adapter.js";
 import { catalogueTools } from "./catalogue.js";
+import { grammarProfilesFor } from "./grammars/profiles.js";
 import { URI_GRAPH, URI_GRAPH_STATE, URI_PLUGINS, URI_REGISTRY } from "./resource.uri.js";
 
 /** Reused by every tool that addresses a single node. */
 const NODE_ID_PROPERTY = {
     nodeId: { type: "string", description: "Node id from `graph_describe`. Labels are never accepted: they are not unique." },
+} as const;
+
+const NODE_CONFIGURATION_SCHEMA = {
+    type: "object",
+    properties: { ...NODE_ID_PROPERTY, properties: { type: "object", description: "Property keys from node_describe and their requested values, in the node's declared units." } },
+    required: ["nodeId", "properties"],
+} as const;
+
+const CAPTURE_SIGNAL_SCHEMA = {
+    type: "object",
+    properties: { ...NODE_ID_PROPERTY, property: { type: "string", description: "Numeric property key from node_describe. A port name alone is not a property." } },
+    required: ["nodeId", "property"],
 } as const;
 
 export class GraphBehavior extends McpBehavior {
@@ -43,6 +56,27 @@ export class GraphBehavior extends McpBehavior {
         ];
     }
 
+    protected override _buildTemplate(): McpResourceTemplate[] {
+        return [
+            {
+                uriTemplate: "spk://graph/node/{nodeId}",
+                name: "Graph node",
+                description: "Properties of a live graph node. Encode the node id as a URI path component.",
+                mimeType: "application/json",
+            },
+            {
+                uriTemplate: "spk://capture/{captureId}",
+                name: "Capture",
+                description: "The recorded samples of an armed capture, with aligned simulation timestamps and signal values.",
+                mimeType: "application/json",
+            },
+        ];
+    }
+
+    protected override _buildGrammars() {
+        return grammarProfilesFor({ tools: this._buildTools(), resources: this._buildResources(), templates: this._buildTemplate() });
+    }
+
     protected override _buildTools(): McpTool[] {
         return [...this._catalogueTools(), ...this._graphTools(), ...this._nodeTools(), ...this._simulationTools(), ...this._captureTools()];
     }
@@ -51,18 +85,22 @@ export class GraphBehavior extends McpBehavior {
         return [
             {
                 name: "plugin_list",
-                description: "Summarise the node catalogue by category. The registry records node types, not the plugin that contributed them, so category is a proxy for provenance rather than provenance itself.",
+                description:
+                    "Summarise the studio catalogue by node category. Categories are a proxy for provenance; the registry does not record which plugin registered each type.",
                 inputSchema: { type: "object", properties: {} },
             },
             {
                 name: "plugin_load",
                 description:
-                    "Load a plugin bundle into the running studio and activate it. The catalogue grows immediately and the palette follows, so a new domain becomes available without restarting or reloading. Reports which node types were added; a plugin that adds none is reported as such rather than as a plain success.",
+                    "Load and activate a plugin bundle in the studio through the host loader. Return activated and missing plugins, added type ids and their count. A loaded bundle may add no type; inspect addedCount.",
                 inputSchema: {
                     type: "object",
                     properties: {
-                        url: { type: "string", description: "URL of the bundle, relative to the studio page or absolute. Must be same-origin unless the server sends CORS headers." },
-                        globalName: { type: "string", description: "The UMD global the bundle publishes, e.g. \"SpkPluginTensegrity\"." },
+                        url: {
+                            type: "string",
+                            description: "URL of the bundle, relative to the studio page or absolute. Must be same-origin unless the server sends CORS headers.",
+                        },
+                        globalName: { type: "string", description: 'The UMD global the bundle publishes, e.g. "SpkPluginTensegrity".' },
                         id: { type: "string", description: "Plugin id passed to activate(). Defaults to `globalName`." },
                     },
                     required: ["url", "globalName"],
@@ -77,12 +115,14 @@ export class GraphBehavior extends McpBehavior {
         return [
             {
                 name: "graph_describe",
-                description: "The current graph in the editor's own serialized form: nodes with their ids, types and positions, and the connections between them. Start here to obtain node ids.",
+                description:
+                    "Return the graph currently shown by the studio, in the editor serialization format, with node ids, types, layout and connections. Obtain node ids here before addressing instances.",
                 inputSchema: { type: "object", properties: {} },
             },
             {
                 name: "graph_load",
-                description: "Replace the graph with a serialized one. Discards every armed capture, since the nodes they referenced no longer exist.",
+                description:
+                    "Replace the studio graph with a serialized document. Refuse missing node types; load their plugin first. Successful loading discards all armed captures. This changes the visible graph.",
                 inputSchema: {
                     type: "object",
                     properties: { graph: { description: "Serialized graph, as the string produced by `graph_save` or as the equivalent object." } },
@@ -91,12 +131,13 @@ export class GraphBehavior extends McpBehavior {
             },
             {
                 name: "graph_save",
-                description: "Serialize the current graph in the editor's own format, suitable for `graph_load`.",
+                description: "Serialize the current studio graph and return it in the graph field, suitable for graph_load. This does not save a file on disk.",
                 inputSchema: { type: "object", properties: {} },
             },
             {
                 name: "graph_add_node",
-                description: "Instantiate a node from the catalogue by type id. Ports come from the node's own registry declaration, never from the caller: a hand-written shape could describe a graph the runtime cannot honour.",
+                description:
+                    "Instantiate a registered type in the visible graph, with ports and runtime data provided by its registry factory. Return the new instance id and its property description.",
                 inputSchema: {
                     type: "object",
                     properties: {
@@ -109,7 +150,8 @@ export class GraphBehavior extends McpBehavior {
             },
             {
                 name: "graph_connect",
-                description: "Connect an output port to an input port. The link type is resolved from the two port types, so it is never given. Refused when the types are incompatible.",
+                description:
+                    "Connect an output port to an input port on the visible graph. Port names come from node_list_ports. The editor resolves link type and compatibility; an invalid node, port or link is refused.",
                 inputSchema: {
                     type: "object",
                     properties: {
@@ -131,7 +173,8 @@ export class GraphBehavior extends McpBehavior {
             },
             {
                 name: "sweep_run",
-                description: "Run a grid of configurations and return one recorded window per cell. Each cell is configured, settled without recording, then captured, which is the same discipline as a hand-written sweep harness: a window that straddles the transient and the steady state measures neither. Prefer this over a manual loop of configure/run/read, which costs three round trips per cell.",
+                description:
+                    "Run configurations sequentially on the current studio session. For each cell, configure nodes, run settleSteps without recording, then capture captureSteps. Session state and simulation time continue between cells; this is not an independent reset per cell. Existing captures are discarded. The call is synchronous and returns full windows without decimation; use bounded batches to control execution time and response size.",
                 inputSchema: {
                     type: "object",
                     properties: {
@@ -142,12 +185,12 @@ export class GraphBehavior extends McpBehavior {
                                 type: "object",
                                 properties: {
                                     label: { type: "string", description: "Free-form name echoed back in the results." },
-                                    nodes: { type: "array", description: "Same shape as `graph_configure`." },
+                                    nodes: { type: "array", description: "Node ids and property maps to configure for this cell.", items: NODE_CONFIGURATION_SCHEMA },
                                 },
                                 required: ["nodes"],
                             },
                         },
-                        signals: { type: "array", description: "Signals to record in every cell, as { nodeId, property }." },
+                        signals: { type: "array", description: "Numeric node properties to record in every cell, as { nodeId, property }.", items: CAPTURE_SIGNAL_SCHEMA },
                         dt: { type: "number", description: "Seconds per tick." },
                         settleSteps: { type: "integer", description: "Ticks to run before recording, so transients decay. Not recorded." },
                         captureSteps: { type: "integer", description: "Ticks to record. For a periodic reading, span a whole number of periods." },
@@ -157,18 +200,15 @@ export class GraphBehavior extends McpBehavior {
             },
             {
                 name: "graph_configure",
-                description: "Apply properties across several nodes in one call. Validated entirely before anything is written, so a rejected entry leaves nothing half applied. Use this for a sweep cell rather than a sequence of single writes, which would make intermediate inconsistent states observable.",
+                description:
+                    "Configure several nodes in one call. Validate all ids, property names and editability before writing. If a setter fails, restore configured values where possible and report the failure. Setter side effects outside these values are not transactional. Inspect returned properties for accepted or transformed values.",
                 inputSchema: {
                     type: "object",
                     properties: {
                         nodes: {
                             type: "array",
                             description: "One entry per node: { nodeId, properties: { key: value } }.",
-                            items: {
-                                type: "object",
-                                properties: { ...NODE_ID_PROPERTY, properties: { type: "object", description: "Property keys and their new values." } },
-                                required: ["nodeId", "properties"],
-                            },
+                            items: NODE_CONFIGURATION_SCHEMA,
                         },
                     },
                     required: ["nodes"],
@@ -181,13 +221,14 @@ export class GraphBehavior extends McpBehavior {
         return [
             {
                 name: "node_describe",
-                description: "One node's display name and its properties, each with type, current value, whether it is editable and, when it is not, the hint explaining why. `propertySource` says whether these were declared by the node or reflected from its public fields; reflected properties are still writable, but their type and editability are inferred rather than chosen.",
+                description:
+                    "Describe one visible node: its instance id, type, ports and properties with current values, editor kinds, declared units and editability. propertySource distinguishes declared metadata from reflection. Live object values may be represented by type tags.",
                 inputSchema: { type: "object", properties: { ...NODE_ID_PROPERTY }, required: ["nodeId"] },
             },
             {
                 name: "registry_thing_model",
                 description:
-                    "W3C WoT Thing Model of one node type: its properties as JSON Schema affordances with their UCUM unit and QUDT annotations, and its ports as links. A Thing Model rather than a Thing Description because a catalogue type has no instance and therefore no address to form a link to.",
+                    "Build a W3C WoT Thing Model for one registered type, using its declared property schemas, UCUM units, available QUDT annotations and port links. It describes a type without instance addresses or forms.",
                 inputSchema: {
                     type: "object",
                     properties: {
@@ -200,17 +241,18 @@ export class GraphBehavior extends McpBehavior {
             {
                 name: "node_thing_description",
                 description:
-                    "W3C WoT Thing Description 1.1 of one live node: each declared property as an affordance carrying its JSON Schema type, its UCUM unit, its QUDT quantity kind, its bounds and its read-only status. Use it to hand a node's interface to a tool that speaks WoT rather than this protocol.",
+                    "Build the W3C WoT Thing Description 1.1 of a live node. Include declared properties, read-only status, bounds, UCUM units and available QUDT annotations, with forms pointing to its resource URI.",
                 inputSchema: { type: "object", properties: { ...NODE_ID_PROPERTY }, required: ["nodeId"] },
             },
             {
                 name: "node_list_ports",
-                description: "Input and output port names of one node instance, as the editor renders them.",
+                description:
+                    "List the exact input and output port names of one visible node. This describes ports; use node_describe to find numeric properties available for capture.",
                 inputSchema: { type: "object", properties: { ...NODE_ID_PROPERTY }, required: ["nodeId"] },
             },
             {
                 name: "node_get_property",
-                description: "Read one property of one node, with its declared type and editability.",
+                description: "Read one property with its current value, declared type, unit and editability. Properties and output ports are separate contracts.",
                 inputSchema: {
                     type: "object",
                     properties: { ...NODE_ID_PROPERTY, key: { type: "string", description: "Property key from `node_describe`." } },
@@ -219,16 +261,22 @@ export class GraphBehavior extends McpBehavior {
             },
             {
                 name: "node_set_property",
-                description: "Write one property. Refused with the node's own hint when the property is declared read-only. This is how gravity, orientation and fault severity are set: they are node properties, not dedicated commands.",
+                description:
+                    "Write one editable property through the node setter. Gravity, attitude and fault severity are configured as node properties. Return the resulting property description; the setter may transform the requested value.",
                 inputSchema: {
                     type: "object",
-                    properties: { ...NODE_ID_PROPERTY, key: { type: "string", description: "Property key." }, value: { description: "New value, matching the property's declared type." } },
-                    required: ["nodeId", "key"],
+                    properties: {
+                        ...NODE_ID_PROPERTY,
+                        key: { type: "string", description: "Property key." },
+                        value: { description: "New value, matching the property's declared type." },
+                    },
+                    required: ["nodeId", "key", "value"],
                 },
             },
             {
                 name: "node_set_properties",
-                description: "Write several properties of one node as a unit. Every entry is validated before any is applied, so the node is never left partly configured.",
+                description:
+                    "Configure several properties of one node after validating their names and editability. Report setter failures and attempt to restore configured values. Setter side effects outside these values are not transactional; inspect returned properties.",
                 inputSchema: {
                     type: "object",
                     properties: { ...NODE_ID_PROPERTY, properties: { type: "object", description: "Property keys and their new values." } },
@@ -242,24 +290,31 @@ export class GraphBehavior extends McpBehavior {
         return [
             {
                 name: "sim_status",
-                description: "Runner state, whether a live session exists, current simulation time, tick index and rate.",
+                description:
+                    "Return the visible runner state, hasSession, simulation time t in seconds, tickIndex and simRate in hertz when a session exists. An idle runner normally has no session.",
                 inputSchema: { type: "object", properties: {} },
             },
             {
                 name: "sim_run",
-                description: "Advance the session by an explicit number of ticks. Starts a session from t = 0 when the runner is idle (as Play does), and pauses the runner if it was playing, so only one driver advances time. Stepping is explicit rather than wall-clock driven so a run is reproducible. Armed captures are sampled at every tick, which is the only moment intermediate values exist. Allow enough steps for transients to settle before reading: a controller loop needs its settling time, and a low-pass filter several of its time constants.",
+                description:
+                    "Advance the visible studio runner by explicit ticks and sample armed captures after each tick. Pause Play first; create a session at t=0 when idle. Subsequent calls continue the same session. Execution is synchronous, with no tool-level tick or sample limit; use bounded calls and a time step appropriate for the model. Report when the session stops advancing.",
                 inputSchema: {
                     type: "object",
                     properties: {
                         steps: { type: "integer", description: "Number of ticks to advance. Must be positive." },
-                        dt: { type: "number", description: "Seconds per tick. Must be positive. Match the graph's own time step; too coarse a dt changes the result rather than merely coarsening it." },
+                        dt: {
+                            type: "number",
+                            description:
+                                "Seconds per tick. Must be positive. Match the graph's own time step; too coarse a dt changes the result rather than merely coarsening it.",
+                        },
                     },
                     required: ["steps", "dt"],
                 },
             },
             {
                 name: "sim_reset",
-                description: "Stop the runner and return to the initial state. Does not clear armed captures.",
+                description:
+                    "Stop the visible runner and tear down its session. The next sim_run creates a fresh session automatically. Armed capture definitions and their existing samples remain; re-arm or clear them before a new independent recording.",
                 inputSchema: { type: "object", properties: {} },
             },
         ];
@@ -269,15 +324,16 @@ export class GraphBehavior extends McpBehavior {
         return [
             {
                 name: "capture_arm",
-                description: "Record one or more node properties on every subsequent `sim_run` tick. A port only holds its value at the current tick, so any windowed reading (lock-in, FFT, RMS) needs this: arm, step, then read back. Arming resets an existing capture rather than appending, which would splice two unrelated spans of time into one apparently continuous series.",
+                description:
+                    "Arm numeric node properties for sampling during subsequent sim_run ticks. Arming an existing capture name replaces its window. Read values through capture_read or its capture resource. Captures do not record ordinary Play ticks or every internal solver substep. Memory grows with the requested samples; no automatic decimation or export file is provided.",
                 inputSchema: {
                     type: "object",
                     properties: {
-                        captureId: { type: "string", description: "Name for this capture. Defaults to \"default\"." },
+                        captureId: { type: "string", description: 'Name for this capture. Defaults to "default".' },
                         signals: {
                             type: "array",
                             description: "Signals to record, as { nodeId, property }.",
-                            items: { type: "object", properties: { ...NODE_ID_PROPERTY, property: { type: "string", description: "Property key to sample." } }, required: ["nodeId", "property"] },
+                            items: CAPTURE_SIGNAL_SCHEMA,
                         },
                     },
                     required: ["signals"],
@@ -285,13 +341,14 @@ export class GraphBehavior extends McpBehavior {
             },
             {
                 name: "capture_read",
-                description: "Return the recorded window: the simulation time of every sample and one value series per signal, index-aligned. A property that was missing or non-numeric at a tick records NaN rather than being skipped, so series never misalign.",
-                inputSchema: { type: "object", properties: { captureId: { type: "string", description: "Capture name. Defaults to \"default\"." } } },
+                description:
+                    "Return the full capture window with simulation timestamps t in seconds and one value array per signal, aligned by index. Missing or non-numeric samples retain their positions: internally NaN, serialized as null in JSON. No decimation or pagination is applied.",
+                inputSchema: { type: "object", properties: { captureId: { type: "string", description: 'Capture name. Defaults to "default".' } } },
             },
             {
                 name: "capture_clear",
-                description: "Discard a capture and stop sampling it.",
-                inputSchema: { type: "object", properties: { captureId: { type: "string", description: "Capture name. Defaults to \"default\"." } } },
+                description: "Delete one capture and stop recording it. Other captures and the current simulation session remain.",
+                inputSchema: { type: "object", properties: { captureId: { type: "string", description: 'Capture name. Defaults to "default".' } } },
             },
         ];
     }

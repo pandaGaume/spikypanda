@@ -1,12 +1,12 @@
 /* global NODEEDITOR, SpikypandaCore */
 
-// Node Editor v2 — orchestrator
+// Node Editor v2, orchestrator
 //
 // Pure-vanilla wiring: locates the three host elements (toolbar, viewer,
 // property), instantiates GraphViewer in the viewer host, and stubs out
 // Palette + NodePropertyEditor (to be replaced by real components in the
 // next iteration). All wiring between components goes through public
-// events (onSelectionChanged etc.) — no shared state, no framework.
+// events (onSelectionChanged etc.), no shared state, no framework.
 
 (async function () {
     "use strict";
@@ -16,12 +16,12 @@
     const propertyHost = document.getElementById("property");
 
     // ── Permissions ──────────────────────────────────────────────────────
-    // SECURITY NOTE — the URL hash is a DEV-only harness, hackable by
+    // SECURITY NOTE, the URL hash is a DEV-only harness, hackable by
     // anyone (just edit the address bar). In production the Permissions
     // instance must come from a trusted source (server-rendered config,
     // signed JWT decoded server-side, app-level auth) and the server
     // must independently enforce every mutation. Client-side gating is
-    // UX affordance only — it makes disabled controls look disabled, it
+    // UX affordance only, it makes disabled controls look disabled, it
     // does not secure anything.
     const hashMatch = /perms=([rwx-]{3})/.exec(window.location.hash);  // DEV-only
     const perms = new NODEEDITOR.Permissions(hashMatch ? hashMatch[1] : "rwx");
@@ -328,14 +328,14 @@
     //                UE5 Event-Graph analogue.
     //   - Stop / Step : as on a tape transport.
     // The "once" icon is a filled play triangle butted against a thicker
-    // bar so the eye reads it as "play, then stop right away" — visually
+    // bar so the eye reads it as "play, then stop right away", visually
     // distinct from the free-running Play arrow.
     const inferrer = new NODEEDITOR.GraphInferrer(viewer);
     const runner = new NODEEDITOR.GraphRunner(viewer);
     window.__nev2.inferrer = inferrer;
     window.__nev2.runner = runner;
 
-    // ── window.Studio — the studio's supported surface ────────────────────
+    // ── window.Studio, the studio's supported surface ────────────────────
     //
     // `__nev2` is a debug handle: it grew field by field, its shape is not a
     // contract and it exposes internals nobody outside should hold. `Studio`
@@ -543,8 +543,14 @@
             const slot = asked && asked !== "1" ? asked : undefined;
             window.Studio.publishMcp(slot ? { slot } : {})
                 .then((pub) => {
+                    if (!pub.isConnected()) {
+                        void pub.stop();
+                        throw new Error("MCP provider transport closed before publication completed");
+                    }
                     window.__nev2.mcp = pub;
-                    console.log(`[nev2/mcp] published to broker slot "${slot || "spikypanda"}"`);
+                    // An open WebSocket is not proof that the broker accepted
+                    // the slot. Post-open refusals are reported by the provider.
+                    console.log(`[nev2/mcp] provider transport opened for broker slot "${slot || "spikypanda"}"`);
                     // Release the slot when the page goes away. Without this a
                     // reload leaves the previous registration in place and the
                     // broker refuses the new one with "already connected",
@@ -606,7 +612,7 @@
         speedSel.addEventListener("change", () => runner.setSpeed(parseFloat(speedSel.value)));
         wrap.appendChild(speedSel);
 
-        // Sim-rate readout (REPLACES the legacy dropdown — P8 / 2026-06-09).
+        // Sim-rate readout (REPLACES the legacy dropdown, P8 / 2026-06-09).
         // The runner derives its mode + simRate from the graph's leaves
         // at session bootstrap (max(requiredHz) over IHasSampleRateRequirement
         // opt-ins, floor MIN_EFFECTIVE_HZ). The user no longer picks the
@@ -665,7 +671,7 @@
     addBtn("Export Model", () => viewer.downloadExport());
 
     // Skin selector: switch the editor theme live. The transparent_*
-    // skins make the canvas background transparent — that is what you
+    // skins make the canvas background transparent, that is what you
     // want before "Export SVG", which renders with the active skin so
     // the SVG drops cleanly onto an external page background.
     // setSkin() retargets the whole app shell (see setSkinTarget above).
@@ -724,7 +730,7 @@
     // ── DocsViewer + Graph/Docs tab bar ──────────────────────────────────
     // The center column swaps between the graph and the per-node docs.
     // Selecting a node updates the docs body but does NOT auto-switch
-    // tabs — the user keeps their wiring focus until they explicitly
+    // tabs, the user keeps their wiring focus until they explicitly
     // open Docs. A dot on the Docs tab signals "this selection has a
     // doc available", so users know it's worth clicking.
     const docsHost = document.getElementById("docs");
@@ -772,7 +778,7 @@
     // ── Palette → DocsViewer (single click) ──────────────────────────────
     // Browsing gesture: clicking a palette entry opens its doc in the
     // Docs tab without touching the graph. Auto-switches to the Docs
-    // tab — the user just asked for it.
+    // tab, the user just asked for it.
     palette.onPreview = (type, meta) => {
         docsViewer.show(type);
         docsTab.classList.toggle("has-content", docsViewer.hasDocs(type));
@@ -804,7 +810,7 @@
     //
     // HTML5 drag-and-drop quirk: during `dragover` (and `dragenter`),
     // `dataTransfer.getData(type)` is INTENTIONALLY restricted by the
-    // spec for cross-origin security — it always returns `""`. Only the
+    // spec for cross-origin security, it always returns `""`. Only the
     // type list (`dataTransfer.types`) is readable. We use two helpers:
     //   - `paletteDragHasMime`  : presence check, safe in dragover.
     //   - `paletteTypeFromDrop` : reads the value, only valid in drop.
