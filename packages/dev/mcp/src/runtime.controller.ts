@@ -12,6 +12,7 @@
  * come from. The default keeps them in memory; a host gives its own (a
  * workspace on disk, a bucket).
  */
+import type { ICallerSubject } from "@cyanmycelium/mcp-broker-provider";
 import { buildDocumentJson, instantiateDocument, parseDocument, runDocument, validateDocumentSpec, DocumentBuildError, DocumentError, type DocumentConnectionSpec, type DocumentNodeSpec, type IDocumentSetting, type NodeRegistry } from "spikypanda-core";
 import { describeRegistry, localesOf, searchRegistry } from "./catalogue.js";
 import { EventLog } from "./events.js";
@@ -55,6 +56,13 @@ export interface RuntimeControllerOptions {
      */
     events?: EventLog;
 }
+
+/**
+ * The tools that change something: a document written to the store, a graph
+ * instantiated, a session run. Each call to one of them leaves a `tool.called`
+ * event in the log. Reading the catalogue or validating a spec leaves none.
+ */
+const ACTING_TOOLS: ReadonlySet<string> = new Set(["document_build", "document_instantiate", "session_run"]);
 
 const DEFAULT_MAX_SAMPLES = 4096;
 const DEFAULT_MAX_TICKS = 2_000_000;
@@ -137,7 +145,44 @@ export class RuntimeController {
         return undefined;
     }
 
-    public async executeToolAsync(toolName: string, args: Record<string, unknown>): Promise<ControllerResult> {
+    /**
+     * Run one tool.
+     *
+     * `caller` is who the broker says is calling, when an operator rule
+     * (`authorization.callerDisclosure`, broker 1.16.0) discloses it to this
+     * provider's identity on this slot. It is recorded with each acting tool's
+     * event, and absent from the event when nothing was disclosed: the
+     * controller never guesses an author. Empty `ids` means the broker attests
+     * an anonymous caller, and is recorded as such.
+     *
+     * The log is readable by every client of the slot, so an operator who
+     * grants disclosure here also makes the caller's ids readable there.
+     */
+    public async executeToolAsync(toolName: string, args: Record<string, unknown>, caller?: ICallerSubject): Promise<ControllerResult> {
+        if (!ACTING_TOOLS.has(toolName)) return this._execute(toolName, args);
+        let result: ControllerResult | undefined;
+        try {
+            result = await this._execute(toolName, args);
+            return result;
+        } finally {
+            this._events.append("tool.called", {
+                tool: toolName,
+                ok: result?.ok ?? false,
+                ...(caller
+                    ? {
+                          caller: {
+                              ids: [...caller.ids],
+                              disclosure: caller.disclosure,
+                              correlationId: caller.correlationId,
+                              ...(caller.traceId !== undefined ? { traceId: caller.traceId } : {}),
+                          },
+                      }
+                    : {}),
+            });
+        }
+    }
+
+    private async _execute(toolName: string, args: Record<string, unknown>): Promise<ControllerResult> {
         try {
             switch (toolName) {
                 case "registry_list_nodes":

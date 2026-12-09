@@ -2,9 +2,11 @@
 
 ## `studio-mcp-upgrade-report.fr.html`
 
-[Rapport de mise à jour MCP du Studio, 5 décembre 2026](studio-mcp-upgrade-report.fr.html)
+[Rapport de mise à jour MCP du Studio, 5 décembre 2026, complété le 9 décembre](studio-mcp-upgrade-report.fr.html)
 en français : versions installées, contrôles de compatibilité, correctifs,
-grammaires et évolutions restantes pour les campagnes de simulation.
+grammaires, provider 0.6.0 (appelant divulgué par le broker, inscrit dans le
+journal du runtime ; jamais reçu par le Studio dans le navigateur) et
+évolutions restantes pour les campagnes de simulation.
 
 Ce rapport local est distinct du compte rendu historique ci-dessous et n'en
 remplace pas l'artefact publié.

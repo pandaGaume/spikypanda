@@ -24,7 +24,7 @@
     },
     "sideEffects": false,
     "dependencies": {
-        "@cyanmycelium/mcp-broker-provider": "^0.5.0",
+        "@cyanmycelium/mcp-broker-provider": "^0.6.0",
         "@cyanmycelium/mcp-core": "^1.6.0",
         "@spiky-panda/core": "*",
         "@spiky-panda/nodeeditor": "*"

@@ -6,6 +6,7 @@
  * studio's controller now answers the catalogue through the same functions.
  */
 import { describe, expect, it } from "@jest/globals";
+import { RuntimeAdapter } from "spikypanda-mcp/runtime.behavior";
 import { RuntimeController } from "spikypanda-mcp/runtime.controller";
 import { runtimeTools } from "spikypanda-mcp/runtime.tools";
 import { buildJobRegistry } from "spikypanda-factory";
@@ -102,5 +103,52 @@ describe("the runtime's MCP surface, no editor", () => {
         const tooLong = await c.executeToolAsync("session_run", { name: "cabin", dt: 0.001, duration: 1e9, probes: [{ node: "cabin", property: "co2Ppm" }] });
         expect(tooLong.ok).toBe(false);
         expect(tooLong.ok ? "" : tooLong.error).toContain("at most");
+    });
+
+    describe("the caller the broker disclosed (provider 0.6.0)", () => {
+        const CALLER_KEY = "io.cyanmycelium/caller";
+        const disclosed = { correlationId: "c-1", traceId: "0af7651916cd43dd8448eb211c80319c", subject: { ids: ["user:alice", "client:claude-code"] }, disclosure: "factory-room" };
+        const request = (meta?: Record<string, unknown>) => ({ sequence: 1, requestId: 1, method: "tools/call", ...(meta ? { meta } : {}) });
+        const lastEvent = (a: RuntimeAdapter) => {
+            const events = a.controller.events.read().events;
+            return events[events.length - 1];
+        };
+
+        it("records who built a document, with the broker's correlation and trace ids", async () => {
+            const a = new RuntimeAdapter(registry);
+            await a.executeToolAsync("spk://", "document_build", { spec: CABIN_SPEC, name: "cabin" }, request({ [CALLER_KEY]: disclosed }));
+            expect(lastEvent(a)).toMatchObject({
+                kind: "tool.called",
+                tool: "document_build",
+                ok: true,
+                caller: { ids: ["user:alice", "client:claude-code"], disclosure: "factory-room", correlationId: "c-1", traceId: disclosed.traceId },
+            });
+        });
+
+        it("records no author when nothing was disclosed, or when the value is malformed", async () => {
+            const a = new RuntimeAdapter(registry);
+            await a.executeToolAsync("spk://", "document_build", { spec: CABIN_SPEC, name: "cabin" }, request());
+            expect(lastEvent(a)).toMatchObject({ kind: "tool.called", tool: "document_build", ok: true });
+            expect(lastEvent(a)).not.toHaveProperty("caller");
+            // A caller reference without a subject: the broker told nothing.
+            await a.executeToolAsync("spk://", "document_instantiate", { name: "cabin" }, request({ [CALLER_KEY]: { ref: "r", correlationId: "c-2", traceId: "t" } }));
+            expect(lastEvent(a)).not.toHaveProperty("caller");
+            // A forged shape is refused whole.
+            await a.executeToolAsync("spk://", "document_instantiate", { name: "cabin" }, request({ [CALLER_KEY]: { ...disclosed, subject: { ids: [42] } } }));
+            expect(lastEvent(a)).not.toHaveProperty("caller");
+        });
+
+        it("keeps an attested anonymous caller as empty ids, and records failed calls", async () => {
+            const a = new RuntimeAdapter(registry);
+            await a.executeToolAsync("spk://", "session_run", { name: "none", dt: 1, duration: 1, probes: [{ node: "a", property: "b" }] }, request({ [CALLER_KEY]: { ...disclosed, subject: { ids: [] } } }));
+            expect(lastEvent(a)).toMatchObject({ tool: "session_run", ok: false, caller: { ids: [] } });
+        });
+
+        it("leaves no event for reading or validating", async () => {
+            const a = new RuntimeAdapter(registry);
+            await a.executeToolAsync("spk://", "registry_list_nodes", {}, request({ [CALLER_KEY]: disclosed }));
+            await a.executeToolAsync("spk://", "document_validate", { spec: CABIN_SPEC }, request({ [CALLER_KEY]: disclosed }));
+            expect(a.controller.events.read().events).toEqual([]);
+        });
     });
 });

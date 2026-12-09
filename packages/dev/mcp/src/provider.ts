@@ -22,6 +22,15 @@
  * CyanMycelium topology rather than protocol, and it is why the broker is a
  * process to run (`npx @cyanmycelium/mcp-broker`) and not a dependency to
  * bundle.
+ *
+ * The studio never learns who calls it. Broker 1.16.0 discloses the caller
+ * (`params._meta["io.cyanmycelium/caller"]`, read with `callerSubjectOf()`
+ * from provider 0.6.0) only to a provider identity an operator rule names, and
+ * that identity is proven by the `X-Provider-Token` handshake header, which a
+ * browser WebSocket cannot send. A studio page is therefore an anonymous
+ * provider, and its tool calls carry no author. A Node host publishing
+ * `RuntimeBehavior` with a secret does receive it, and records it in
+ * `spk://events`.
  */
 import { DirectTransport } from "@cyanmycelium/mcp-broker-provider";
 import { McpServerBuilder } from "@cyanmycelium/mcp-core/server";

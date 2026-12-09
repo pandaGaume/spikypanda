@@ -38,7 +38,7 @@
         "test:watch": "jest --watch"
     },
     "dependencies": {
-        "@cyanmycelium/mcp-broker-provider": "^0.5.0",
+        "@cyanmycelium/mcp-broker-provider": "^0.6.0",
         "@cyanmycelium/mcp-core": "^1.6.0",
         "marked": "^12.0.2",
         "nexusui": "^2.1.6",

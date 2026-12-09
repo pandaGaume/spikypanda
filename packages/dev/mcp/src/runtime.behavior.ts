@@ -4,7 +4,9 @@
  * container, a twin), and what the studio's surface contains as a subset.
  * Schemas only; the adapter executes through `RuntimeController`.
  */
+import { callerSubjectOf } from "@cyanmycelium/mcp-broker-provider";
 import {
+    type IMcpRequestContext,
     McpAdapterBase,
     McpBehavior,
     McpToolResults,
@@ -36,8 +38,13 @@ export class RuntimeAdapter extends McpAdapterBase {
         return value === undefined ? undefined : { uri, mimeType: "application/json", text: JSON.stringify(value) };
     }
 
-    public async executeToolAsync(_uri: string, toolName: string, args: Record<string, unknown>): Promise<McpToolResult> {
-        const result = await this.controller.executeToolAsync(toolName, args ?? {});
+    /**
+     * The request's `_meta` carries the caller the broker disclosed, if any
+     * (provider 0.6.0, `callerSubjectOf`). A malformed value is refused whole
+     * and the call goes on without an author.
+     */
+    public async executeToolAsync(_uri: string, toolName: string, args: Record<string, unknown>, request?: IMcpRequestContext): Promise<McpToolResult> {
+        const result = await this.controller.executeToolAsync(toolName, args ?? {}, callerSubjectOf(request?.meta));
         return result.ok ? McpToolResults.json(result.data) : McpToolResults.error(result.error);
     }
 }

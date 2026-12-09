@@ -31,7 +31,7 @@
 <body>
 <main>
   <header>
-    <p class="date">SpikyPanda · 5 décembre 2026</p>
+    <p class="date">SpikyPanda · 5 décembre 2026, complété le 9 décembre 2026</p>
     <h1>Graph Studio : mise à jour MCP et évolutions restantes</h1>
     <p class="lead">Le protocole de publication de Graph Studio fonctionne avec le broker 1.16.0. La mise à jour aligne les bibliothèques utilisées, corrige les défauts de connexion et de configuration reproduits pendant l'audit, et révise les grammaires françaises et anglaises.</p>
     <p class="note">Ce rapport porte sur l'instrumentation du Studio. La campagne brushless, l'équivalence axe vertical / microgravité et l'apprentissage n'ont pas été exécutés dans cette intervention.</p>
@@ -96,6 +96,28 @@
         <tr><td>Protocoles et navigateur</td><td>25 outils accessibles par le broker installé. Initialisation avec session 2025-11-25 réussie. En protocole stateless 2026-07-28 : server/discover, tools/list et appel réel à sim_status réussis.</td></tr>
         <tr><td>Simulation et captures</td><td>200 pas de 50 µs sur un PMSM : 200 échantillons par signal, 4 séries entièrement finies et alignées. La ressource spk://capture/audit%20final retourne exactement le contenu de capture_read ; la ressource du nœud est aussi lisible.</td></tr>
         <tr><td>Configuration rejetée</td><td>Une erreur sur le deuxième nœud laisse maintenant le premier à sa valeur initiale, 2 Ω. Les tests couvrent aussi les setters qui lèvent une exception ou refusent une valeur.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="provider-060">
+    <h2 id="provider-060">Complément du 9 décembre : provider 0.6.0</h2>
+    <p>Le registre npm a publié <a href="https://registry.npmjs.org/@cyanmycelium%2fmcp-broker-provider/0.6.0">provider 0.6.0</a> le 7 décembre. Broker 1.16.0 et core 1.6.0 restent les dernières versions. Le seul ajout du provider est <code>callerSubjectOf(meta)</code>, qui lit l'appelant que le broker divulgue dans <code>params._meta["io.cyanmycelium/caller"]</code> lorsqu'une règle opérateur <code>authorization.callerDisclosure</code> nomme l'identité du provider et son slot.</p>
+    <table>
+      <thead><tr><th>Point</th><th>Changement</th><th>Limite conservée</th></tr></thead>
+      <tbody>
+        <tr><td>Dépendances</td><td><code>@cyanmycelium/mcp-broker-provider</code> passe à <code>^0.6.0</code> à la racine et dans le package MCP ; la version résolue est 0.6.0, sans copie imbriquée.</td><td>Aucun changement de transport : <code>DirectTransport</code> sur <code>/provider/&lt;slot&gt;</code>.</td></tr>
+        <tr><td>Runtime publié depuis Node</td><td><code>RuntimeAdapter</code> lit l'appelant dans le contexte de requête de core 1.6. Chaque appel de <code>document_build</code>, <code>document_instantiate</code> ou <code>session_run</code> ajoute un événement <code>tool.called</code> à <code>spk://events</code>, avec l'outil, le succès et, si le broker l'a divulgué, l'appelant : <code>ids</code>, <code>disclosure</code>, <code>correlationId</code>, <code>traceId</code>.</td><td>Sans divulgation, ou avec une valeur malformée, l'événement ne porte aucun appelant. Des <code>ids</code> vides signifient un appelant anonyme attesté par le broker. La lecture du catalogue et la validation ne laissent pas d'événement.</td></tr>
+        <tr><td>Studio dans le navigateur</td><td>Aucun changement de comportement ; la raison est écrite dans <code>provider.ts</code>.</td><td>Le broker ne divulgue l'appelant qu'à un provider authentifié par l'en-tête <code>X-Provider-Token</code>, qu'un WebSocket de navigateur ne peut pas envoyer. Le Studio reste un provider anonyme et ses appels n'ont pas d'auteur connu.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Le journal <code>spk://events</code> est lisible par tous les clients du slot. Un opérateur qui accorde la divulgation sur ce slot rend donc aussi les identifiants des appelants lisibles par ces clients.</p>
+    <table>
+      <thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead>
+      <tbody>
+        <tr><td>Tests MCP</td><td>65 tests réussis dans 5 suites : les 59 précédents, 4 tests unitaires de l'appelant (divulgué, absent, malformé, anonyme, outils de lecture) et 2 tests derrière un vrai broker 1.16.0.</td></tr>
+        <tr><td>Broker réel</td><td>Le broker de test tourne dans un processus séparé (<code>packages/tests/mcp/helpers/test-broker.mjs</code>). Sur le slot couvert par la règle, l'appel de <code>alice</code> est inscrit avec <code>user:alice</code> et <code>client:claude-code</code> ; sur un slot non couvert, l'appel de <code>bob</code> est inscrit sans appelant.</td></tr>
+        <tr><td>Studio servi par le broker</td><td>Bundle reconstruit et copié, références passées à <code>mcp-provider-0-6-0</code>. Studio servi par le broker 1.16.0 en boucle locale : slot <code>spikypanda</code> ouvert, aucune erreur console. Avec session 2025-11-25 : <code>initialize</code>, 25 outils, <code>sim_status</code> réel. Sans session 2026-07-28 : <code>server/discover</code>, <code>tools/list</code> (25 outils) et <code>sim_status</code> réussis.</td></tr>
       </tbody>
     </table>
   </section>
