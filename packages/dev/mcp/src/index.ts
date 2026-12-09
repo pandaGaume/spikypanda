@@ -43,6 +43,12 @@ export { GraphAdapter } from "./graph.adapter.js";
 export { GraphBehavior } from "./graph.behavior.js";
 export type { PortState, NodeTypeState, RegistryState, PluginsState, GraphState, SimulationState, NodeState, NodePropertyState } from "./state.js";
 
+// The dashboard widgets as images (2026-12-09).
+export { WidgetBehavior } from "./widget.behavior.js";
+export { WidgetAdapter } from "./widget.adapter.js";
+export { WidgetController, type WidgetHost, type WidgetControllerOptions, type WidgetSnapshot, type WidgetSnapshotResult } from "./widget.controller.js";
+export { rasterizeElement, type WidgetImage, type WidgetRasterizer } from "./widget.raster.js";
+
 export { publishToBroker, type PublishOptions, type Publication } from "./provider.js";
 // The runtime's surface, with no editor: the catalogue, documents and sessions (2026-09-21).
 export { RuntimeBehavior, RuntimeAdapter } from "./runtime.behavior.js";

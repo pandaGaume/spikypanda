@@ -260,6 +260,18 @@ export default {
                 "settings.value": "Valeur demandée dans l’unité déclarée par le nœud.",
             },
         },
+        widget_list: {
+            description:
+                "Lister les tuiles de widgets du tableau de bord du studio : id du nœud, libellé, type de widget et taille à l’écran en pixels CSS. Seuls les nœuds placés en tuile peuvent être rendus par widget_snapshot.",
+        },
+        widget_snapshot: {
+            description:
+                "Rendre des tuiles du tableau de bord en PNG telles qu’elles sont dessinées, avec l’en-tête, les axes et la légende. Chaque tuile est d’abord redessinée à partir de la session courante ; lancer la simulation avant. Renvoie une liste JSON des tuiles, puis une image par tuile dans le même ordre. Une tuile en échec est listée dans failed ; la méthode canvas signifie que les parties HTML manquent.",
+            properties: {
+                nodeIds: "Ids des nœuds des tuiles à rendre, lus dans widget_list. Omettre pour toutes les tuiles.",
+                scale: "Rapport de pixels du PNG, de 1 à 4. 2 par défaut.",
+            },
+        },
     },
     resources: {
         "spk://plugins": {

@@ -11,6 +11,12 @@ journal du runtime ; jamais reçu par le Studio dans le navigateur) et
 Ce rapport local est distinct du compte rendu historique ci-dessous et n'en
 remplace pas l'artefact publié.
 
+## `widget-snapshot.md`
+
+[Widget snapshots over MCP](widget-snapshot.md), 9 December 2026: the
+`widget_list` and `widget_snapshot` tools, which render the dashboard tiles to
+PNG as drawn, how a tile is rendered, its limits and its wiring.
+
 ## `broker-field-report.html`
 
 Integration report written for the `@cyanmycelium/mcp-broker` maintainers, covering

@@ -38,6 +38,9 @@ import type { GraphRunner } from "spikypanda-nodeeditor";
 import { GraphAdapter } from "./graph.adapter.js";
 import type { PluginLoader } from "./graph.controller.js";
 import { GraphBehavior } from "./graph.behavior.js";
+import { WidgetAdapter } from "./widget.adapter.js";
+import { WidgetBehavior } from "./widget.behavior.js";
+import type { WidgetHost } from "./widget.controller.js";
 
 /** Where the studio publishes itself, and under what name. */
 export interface PublishOptions {
@@ -70,12 +73,20 @@ export interface PublishOptions {
      * registries the host owns and a document to inject a script into.
      */
     readonly pluginLoader?: PluginLoader;
+    /**
+     * The dashboard the studio draws, enabling `widget_list` and
+     * `widget_snapshot`. Without it the widget behavior is not registered and
+     * its tools are not listed.
+     */
+    readonly widgets?: WidgetHost;
 }
 
 /** A running publication, and the handle to take it down. */
 export interface Publication {
     readonly adapter: GraphAdapter;
     readonly behavior: GraphBehavior;
+    /** The widget behavior, when a dashboard was handed over. */
+    readonly widgets?: WidgetBehavior;
     /**
      * What the transport reports about its own connection.
      *
@@ -111,13 +122,15 @@ export async function publishToBroker(runner: GraphRunner, options: PublishOptio
     // Both locales describe the same API. Selection is explicit for this
     // publication so a translated description never changes execution.
     const fallback = options.locale === "fr" ? "fr" : "en";
+    const widgets = options.widgets ? new WidgetBehavior(new WidgetAdapter(options.widgets)) : undefined;
     const transport = new DirectTransport(`${tunnelUrl}/${slot}`);
-    const server = new McpServerBuilder()
+    const builder = new McpServerBuilder()
         .withName(options.name ?? "spikypanda-studio")
         .withTransport(transport)
         .withGrammarResolver(() => `default:${fallback}`)
-        .register(behavior)
-        .build();
+        .register(behavior);
+    if (widgets) builder.register(widgets);
+    const server = builder.build();
 
     let stopping = false;
     const unsubscribeError = server.onTransportError?.subscribe((error) => {
@@ -158,6 +171,7 @@ export async function publishToBroker(runner: GraphRunner, options: PublishOptio
     return {
         adapter,
         behavior,
+        widgets,
         isConnected: () => transport.isOpen,
         stop,
     };

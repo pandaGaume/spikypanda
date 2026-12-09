@@ -396,6 +396,8 @@
             // Hand the loader across, which is what enables `plugin_load`.
             return window.SpkMcp.publishToBroker(runner, {
                 pluginLoader: (spec) => window.Studio.loadPlugin(spec),
+                // The dashboard on screen, which enables widget_list and widget_snapshot.
+                widgets: dashboard,
                 ...(tunnelUrl ? { tunnelUrl } : {}),
                 ...(options || {}),
             });

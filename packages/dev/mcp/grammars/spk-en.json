@@ -227,6 +227,16 @@
                 "settings.property": "Editable property key; initial-condition settings take effect on reset.",
                 "settings.value": "Requested property value in the node declared unit."
             }
+        },
+        "widget_list": {
+            "description": "List the widget tiles on the studio dashboard: node id, label, widget type and size on screen in CSS pixels. Only tiled nodes can be rendered by widget_snapshot."
+        },
+        "widget_snapshot": {
+            "description": "Render dashboard tiles to PNG as they are drawn, with header, axes and legend. Each tile is repainted from the current session first; run the simulation before. Return a JSON list of the tiles, then one image per tile in the same order. A tile that fails is listed in failed; method canvas means the HTML parts are missing.",
+            "properties": {
+                "nodeIds": "Node ids of the tiles to render, from widget_list. Omit for every tile.",
+                "scale": "Pixel ratio of the PNG, from 1 to 4. Default 2."
+            }
         }
     },
     "resources": {

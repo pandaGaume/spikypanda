@@ -7,6 +7,8 @@ import type { GraphRunner } from "spikypanda-nodeeditor";
 import { GraphAdapter } from "spikypanda-mcp/graph.adapter";
 import { GraphBehavior } from "spikypanda-mcp/graph.behavior";
 import { RuntimeBehavior } from "spikypanda-mcp/runtime.behavior";
+import { WidgetAdapter } from "spikypanda-mcp/widget.adapter";
+import { WidgetBehavior } from "spikypanda-mcp/widget.behavior";
 import en from "spikypanda-mcp/grammars/spk-en";
 import fr from "spikypanda-mcp/grammars/spk-fr";
 
@@ -26,10 +28,11 @@ function propertyPaths(schema: Schema, prefix = ""): string[] {
 function surfaces() {
     const studio = new GraphBehavior(new GraphAdapter({} as GraphRunner));
     const runtime = RuntimeBehavior.on(new NodeRegistry());
-    const tools = [...new Map([...studio.getTools(), ...runtime.getTools()].map((tool) => [tool.name, tool])).values()];
+    const widget = new WidgetBehavior(new WidgetAdapter({ tiles: () => [] }));
+    const tools = [...new Map([...studio.getTools(), ...runtime.getTools(), ...widget.getTools()].map((tool) => [tool.name, tool])).values()];
     const resources = [...new Map([...studio.getResources(), ...runtime.getResources()].map((resource) => [resource.uri, resource])).values()];
     const templates = [...studio.getResourceTemplates(), ...runtime.getResourceTemplates()];
-    return { studio, runtime, tools, resources, templates };
+    return { studio, runtime, widget, tools, resources, templates };
 }
 
 function localizedServer(behavior: GraphBehavior | RuntimeBehavior, locale: string): McpServer {
@@ -83,9 +86,9 @@ describe("MCP grammar coverage and installed-core localisation", () => {
         }
     });
 
-    it("keeps Studio and runtime profiles restricted to their own published surfaces", () => {
-        const { studio, runtime } = surfaces();
-        for (const behavior of [studio, runtime]) {
+    it("keeps Studio, runtime and widget profiles restricted to their own published surfaces", () => {
+        const { studio, runtime, widget } = surfaces();
+        for (const behavior of [studio, runtime, widget]) {
             expect(behavior.listGrammarKeys()).toEqual(["default:en", "default:fr"]);
             for (const locale of ["en", "fr"]) {
                 const grammar = behavior.getGrammar(`default:${locale}`)!;

@@ -87,6 +87,22 @@ export interface ISerializedDashboard {
 }
 
 /**
+ * A mounted tile, as a reader outside the dashboard sees it: an MCP snapshot
+ * service that renders what is on screen, without reaching into the grid.
+ */
+export interface IDashboardTile {
+    /** Graph node id the tile mounts. */
+    readonly nodeId: string;
+    /** The node's label, as the tile header shows it. */
+    readonly label: string;
+    readonly renderableType: string;
+    /** The whole tile as drawn: header and body. */
+    readonly element: HTMLElement;
+    /** Flush the node's buffer into its renderer now, without waiting for a frame. */
+    repaint(): void;
+}
+
+/**
  * Dashboard panel: a GridStack-backed grid of tiles where each tile
  * mounts a graph node implementing `IRenderable`. The Dashboard owns
  * the GridStack instance, runs a single rAF loop that fan-outs to each
@@ -229,6 +245,7 @@ export class Dashboard {
             node,
             renderable,
             item: gridItem,
+            contentEl: content,
             bodyEl: body,
             observer,
         });
@@ -256,6 +273,21 @@ export class Dashboard {
     /** True when the given graph node is currently tiled. */
     public hasTile(nodeId: string): boolean {
         return this._tiles.has(nodeId);
+    }
+
+    /**
+     * The mounted tiles, in the order they were added. A repaint is exposed
+     * because the animation loop is not a guarantee: a hidden page gets no
+     * frames, and a reader that wants the current state calls it first.
+     */
+    public tiles(): IDashboardTile[] {
+        return [...this._tiles.entries()].map(([nodeId, tile]) => ({
+            nodeId,
+            label: tile.node.label,
+            renderableType: tile.renderable.renderableType,
+            element: tile.contentEl,
+            repaint: () => tile.renderable.repaint(),
+        }));
     }
 
     /** Unmount every tile and stop the rAF loop. Idempotent. */
@@ -349,6 +381,7 @@ interface MountedTile {
     node: NodeUI;
     renderable: IRenderable;
     item: GridItemHTMLElement;
+    contentEl: HTMLElement;
     bodyEl: HTMLElement;
     observer: ResizeObserver;
 }

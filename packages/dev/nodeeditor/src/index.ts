@@ -76,4 +76,4 @@ export type { LoadPluginOptions, LoadPluginFromUrlOptions, LoadPluginResult } fr
 export type { PortDirection, PortType, PortDef, NodeDef, Vec2, SerializedGraph, SerializedNode, SerializedConnection } from "./types";
 
 export { Dashboard, isRenderable } from "./dashboard";
-export type { IRenderable, ISerializedTile, ISerializedDashboard } from "./dashboard";
+export type { IRenderable, IDashboardTile, ISerializedTile, ISerializedDashboard } from "./dashboard";
